@@ -5,8 +5,10 @@
 --             compared with other drivers' long runs on the same compound in the session,
 --             averaged over the driver's stints weighted by laps
 -- Valid lap: timed, not deleted, not an in/out lap, dry tyres, not under yellow/red/SC/VSC
--- (where known), within 107% of the driver's best in the session. Only drivers who raced
--- that weekend (team from race results). Fuel loads are unknown, so both measures are noisy:
+-- (where known), within 107% of the driver's best in the session. Team: the driver's race
+-- entry that weekend, or before the race (live forecasts) their latest race entry this or
+-- last season; drivers with none (one-off practice drivers) are left out. Fuel loads are
+-- unknown, so both measures are noisy:
 -- the after-practice stage learns how much to trust them.
 
 CREATE OR REPLACE TABLE ${catalog}.gold.driver_practice_pace
@@ -59,11 +61,19 @@ long AS (
   SELECT session_id, driver_id, sum(rel * laps) / sum(laps) AS long_pct, sum(laps) AS long_laps
   FROM stint_rel WHERE drivers_on_compound >= 4
   GROUP BY ALL
+),
+team AS (
+  SELECT b.session_id, b.driver_id, e.constructor_id
+  FROM best_rel b
+  JOIN ${catalog}.silver.entries e
+    ON e.driver_id = b.driver_id AND e.is_race_entry
+   AND e.season * 100 + e.round <= b.season * 100 + b.round AND e.season >= b.season - 1
+  QUALIFY row_number() OVER (
+    PARTITION BY b.session_id, b.driver_id ORDER BY e.season DESC, e.round DESC) = 1
 )
-SELECT b.season, b.round, b.session_code, b.driver_id, r.constructor_id,
+SELECT b.season, b.round, b.session_code, b.driver_id, t.constructor_id,
        b.best_pct, b.n_laps, l.long_pct, coalesce(l.long_laps, 0) AS long_laps,
        abs(b.best_pct) > 5 AS is_outlier
 FROM best_rel b
-JOIN ${catalog}.silver.results r
-  ON r.season = b.season AND r.round = b.round AND r.session_code = 'R' AND r.driver_id = b.driver_id
+JOIN team t ON t.session_id = b.session_id AND t.driver_id = b.driver_id
 LEFT JOIN long l ON l.session_id = b.session_id AND l.driver_id = b.driver_id;

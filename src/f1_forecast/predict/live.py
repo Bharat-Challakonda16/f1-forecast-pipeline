@@ -92,6 +92,22 @@ def quali_result(ctx: Ctx, season: int, rnd: int) -> pd.DataFrame | None:
         SELECT driver_id, position, least(q1_ms, q2_ms, q3_ms) AS best_ms
         FROM {CATALOG}.silver.qualifying
         WHERE season = {season} AND round = {rnd} AND session_code = 'Q'""")
+    if q.empty:
+        # Jolpica is only fetched after the weekend; on race day the official order comes
+        # from OpenF1 (driver numbers mapped through this season's latest entries).
+        q = ctx.q(f"""
+            WITH e AS (
+              SELECT driver_id, car_number FROM {CATALOG}.silver.entries
+              WHERE season = {season} AND is_race_entry
+              QUALIFY row_number() OVER (PARTITION BY car_number ORDER BY round DESC) = 1)
+            SELECT e.driver_id, int(r.position) AS position,
+                   1000 * array_min(filter(from_json(r.duration, 'array<double>'),
+                                           x -> x IS NOT NULL)) AS best_ms
+            FROM {CATALOG}.bronze.openf1_session_result r
+            JOIN {CATALOG}.silver.sessions s ON s.openf1_session_key = int(r.session_key)
+            JOIN e ON e.car_number = int(r.driver_number)
+            WHERE s.season = {season} AND s.round = {rnd} AND s.session_code = 'Q'
+              AND r.position IS NOT NULL""")
     q["position"] = pd.to_numeric(q["position"])
     q["best_ms"] = pd.to_numeric(q["best_ms"])
     return q if q["best_ms"].notna().sum() >= 10 else None
@@ -152,6 +168,37 @@ def strategies(race) -> dict[str, list[dict]]:
             for r in g.head(TOP_STRATEGIES).itertuples()
         ]
     return out
+
+
+def weather_summary(ev) -> dict:
+    """What the forecast assumed about the weather, for the app."""
+    c = ev.circuit
+    sessions = [
+        {
+            "session": {
+                "Q": "Qualifying",
+                "SQ": "Sprint qualifying",
+                "S": "Sprint",
+                "R": "Race",
+            }.get(r["session_code"], r["session_code"]),
+            "p_wet": _clean(r.get("p_wet")),
+            "p_climate": _clean(r.get("p_climate")),
+            "forecast_mm": _clean(r.get("forecast_mm")),
+            "lead_days": _clean(r.get("lead_days")),
+            "source": (
+                r.get("forecast_source") if isinstance(r.get("forecast_source"), str) else None
+            ),
+        }
+        for r in (ev.meta.get("weather") or [])
+    ]
+    order = {"Sprint qualifying": 0, "Sprint": 1, "Qualifying": 2, "Race": 3}
+    return {
+        "p_wet_quali": _clean(c.get("p_wet_quali")),
+        "p_wet_race": _clean(c.get("p_wet_race")),
+        "track_temp_c": _clean(c.get("track_temp_c")),
+        "track_temp_source": c.get("track_temp_source") or "circuit history",
+        "sessions": sorted(sessions, key=lambda r: order.get(r["session"], 9)),
+    }
 
 
 # --------------------------------------------------------------------------- output
@@ -247,6 +294,7 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
             for s in stages
         },
         "strategies": strategies(wf.races[latest]),
+        "weather": weather_summary(ev),
     }
 
     log.info("season simulation")
@@ -334,6 +382,9 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
         "p_top10",
         "pass_k",
         "slipstream",
+        "p_wet_quali",
+        "p_wet_race",
+        "track_temp_c",
     ]
     p = p[[c for c in dict.fromkeys(keep) if c in p.columns]]
     store(ctx, p, "predictions", ["snapshot_id", "driver_id"], f"live_{today}")

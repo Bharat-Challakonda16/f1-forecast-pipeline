@@ -105,3 +105,13 @@ def test_impossible_compound_order_uses_global_values():
     assert out.loc["SOFT", "pace_source"] == "global"
     ok = sane_compound_pace(tyres.assign(fresh_pace_vs_medium_pct=[-0.3, 0.0, 0.2]), glob)
     assert (ok["pace_source"] == "circuit").all()
+
+
+def test_wet_session_adds_wet_skill_and_randomness():
+    d, t = field()
+    d["wet_skill"], d["wet_skill_se"] = [0.0, 0.0, -2.0, 0.0], 0.0
+    dry = simulate_qualifying(d, t, sims=2000, execution_sd=0.0)
+    wet = simulate_qualifying(d, t, sims=2000, execution_sd=0.0, wet=np.ones(2000, bool))
+    assert (dry.grid[:, 0] == 1).all()  # dry: deterministic
+    assert 0.05 < (wet.grid[:, 0] == 1).mean() < 0.95  # wet: not any more
+    assert (wet.grid[:, 2] == 1).mean() > 0.5  # c (great in the wet) takes most poles

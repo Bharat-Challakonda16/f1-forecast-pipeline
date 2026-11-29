@@ -39,6 +39,8 @@ from f1_forecast.ingest.http import CachedClient, DownloadError, Store, client_f
 from f1_forecast.ingest.stores import make_store
 
 log = logging.getLogger(__name__)
+# Statuses OpenF1 returns to free users during a live session.
+LIVE_LOCKOUT_STATUS = {401, 403, 429}
 
 SOURCE = "openf1"
 SESSION_ENDPOINTS = [
@@ -251,13 +253,21 @@ def main(argv: list[str] | None = None) -> None:
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-    summary = run(
-        make_store(args.store, args.location),
-        first_year=args.first_year,
-        max_minutes=args.max_minutes,
-        max_sessions=args.max_sessions,
-        include_testing=args.include_testing,
-    )
+    try:
+        summary = run(
+            make_store(args.store, args.location),
+            first_year=args.first_year,
+            max_minutes=args.max_minutes,
+            max_sessions=args.max_sessions,
+            include_testing=args.include_testing,
+        )
+    except DownloadError as exc:
+        # The free API refuses requests while an F1 session is live (live data is paid).
+        # Nothing is lost: files already landed stay, and the next run continues.
+        if exc.status not in LIVE_LOCKOUT_STATUS:
+            raise
+        log.warning("OpenF1 refused requests (%s), likely a live session: retry next run", exc)
+        summary = {"sessions_landed_now": 0, "stopped": f"refused: HTTP {exc.status}"}
     print(json.dumps(summary, indent=2))
 
     # Lets the GitHub workflow skip the Databricks load when nothing new landed.

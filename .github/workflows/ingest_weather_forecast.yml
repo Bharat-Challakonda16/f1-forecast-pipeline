@@ -2,11 +2,12 @@ name: Ingest weather forecasts
 
 # Daily weather forecast snapshot for every race in the next 16 days (hourly + ECMWF
 # ensemble), and past forecasts (1-7 days ahead) for races that have just finished.
-# Runs before the 09:00 silver/gold build so the 10:30 Forecast uses today's weather.
+# Rebuilds its own silver/gold weather tables right away, so the 10:30 Forecast uses
+# today's weather even when GitHub starts this scheduled run late (it often does).
 on:
   workflow_dispatch:
   schedule:
-    - cron: "15 8 * * *"
+    - cron: "0 7 * * *"
 
 concurrency:
   group: ingest-openmeteo-forecast
@@ -41,3 +42,9 @@ jobs:
       - name: Load bronze tables
         if: steps.land.outputs.landed != '0'
         run: python -m f1_forecast.ops.run_job f1_forecast_openmeteo_bronze --timeout-min 60
+
+      - name: Rebuild weather tables
+        if: steps.land.outputs.landed != '0'
+        run: |
+          python -m f1_forecast.ops.run_sql databricks/sql/silver --only 40_weather.sql
+          python -m f1_forecast.ops.run_sql databricks/sql/gold --only 62_session_rain.sql

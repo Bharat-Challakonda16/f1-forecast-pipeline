@@ -18,6 +18,39 @@ st.markdown(
     + (" · sprint weekend" if ev.get("is_sprint") else "")
 )
 
+# ------------------------------------------------------------------ weather
+wx = race.get("weather")
+if wx:
+    with st.container(border=True):
+        w1, w2, w3 = st.columns(3)
+        if wx.get("p_wet_quali") is not None:
+            w1.metric("Chance of a wet qualifying", f"{100 * wx['p_wet_quali']:.0f}%")
+        if wx.get("p_wet_race") is not None:
+            w2.metric("Chance of a wet race", f"{100 * wx['p_wet_race']:.0f}%")
+        if wx.get("track_temp_c") is not None:
+            w3.metric(
+                "Track temperature",
+                f"{wx['track_temp_c']:.0f} °C",
+                help="From the forecast air temperature and sunshine when the race is a week "
+                "or less away; otherwise the usual temperature at this circuit.",
+            )
+        race_row = next((r for r in wx.get("sessions", []) if r["session"] == "Race"), None)
+        if race_row and race_row.get("lead_days") is not None and race_row["lead_days"] <= 7:
+            how = (
+                f"the weather forecast {race_row['lead_days']:.0f} day(s) ahead "
+                f"({race_row['forecast_mm'] or 0:.1f} mm of rain expected around the race) "
+                "combined with how often it rains here at this time of year"
+            )
+        else:
+            how = (
+                "how often it rains here at this time of year (the race is too far away "
+                "for a useful forecast)"
+            )
+        st.caption(
+            f"Wet = intermediate or wet tyres on at least 10% of laps. Based on {how}. "
+            "Each simulated weekend is wet or dry with these chances."
+        )
+
 stages = {s["label"]: s["stage"] for s in race["stages"]}
 labels = list(stages)
 choice = st.radio(
@@ -110,7 +143,9 @@ if "expected_position" in df:
 if "strategy" in df:
     show += ["strategy"]
     config["strategy"] = st.column_config.TextColumn(
-        "Likely tyres", help="Most likely compound sequences (S = soft, M = medium, H = hard)"
+        "Likely tyres",
+        help="Most likely compound sequences (S = soft, M = medium, H = hard; "
+        "wet = a wet race with one change between wet and dry tyres)",
     )
 
 st.subheader("Every driver")

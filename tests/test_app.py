@@ -69,6 +69,22 @@ def site_data(tmp_path, monkeypatch):
             "latest_stage": "post_practice",
             "forecasts": {"pre_weekend": drivers, "post_practice": drivers},
             "strategies": {"alpha": [{"strategy": "M-H", "share": 0.6}]},
+            "weather": {
+                "p_wet_quali": 0.12,
+                "p_wet_race": 0.2,
+                "track_temp_c": 31.4,
+                "track_temp_source": "forecast",
+                "sessions": [
+                    {
+                        "session": "Race",
+                        "p_wet": 0.2,
+                        "p_climate": 0.15,
+                        "forecast_mm": 1.2,
+                        "lead_days": 2,
+                        "source": "live",
+                    }
+                ],
+            },
         },
         "season": {
             "season": 2026,

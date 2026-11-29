@@ -21,10 +21,16 @@ st.markdown(f"""
 3. **Simulation.** Each race is simulated lap by lap 10,000 times: tyre wear and
    strategies, pit stops, starts, overtaking calibrated for each circuit, safety cars,
    crashes and failures.
-4. **During the weekend.** After practice, the forecast is shifted by how much faster or
+4. **Weather.** Each session's chance of rain starts from how often it has rained at that
+   circuit at that time of year (25 years of hourly weather) and moves with the weather
+   forecast in the last week. In wet sessions each driver's wet-weather skill counts, the
+   order gets more random, and safety cars, red flags and crashes are more likely (all
+   measured on past wet races). Track temperature comes from the forecast's air
+   temperature and sunshine.
+5. **During the weekend.** After practice, the forecast is shifted by how much faster or
    slower each car and driver was than expected. After qualifying, the actual grid is
    used, blended with how often each grid slot has won in the past.
-5. **Checked honestly.** Every past race is predicted again using only what was known
+6. **Checked honestly.** Every past race is predicted again using only what was known
    before it, and compared with simple rules (see *How accurate*).
 
 ### Data sources

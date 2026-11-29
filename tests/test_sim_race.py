@@ -153,3 +153,28 @@ def test_strategy_consensus_shares_stop_count():
     assert (stops == stops[:, :1]).all()  # everyone follows the race's stop count
     free = strategy_choices(plans, probs, 500, 10, rng, follow=0.0)
     assert not (np.array([p.stops for p in plans])[free] == 1).all(axis=1).all()
+
+
+def test_all_dry_flags_change_nothing():
+    d, t = field(pace_gap=0.3, error=0.05)
+    c, g = circuit(sc_prob=0.4), grid_in_order(400, 6)
+    a = simulate_race(d, t, TYRES, c, g, n_replays=0)
+    b = simulate_race(d, t, TYRES, c, g, n_replays=0, wet=np.zeros(400, bool))
+    assert (a.position == b.position).all() and (a.strategy == b.strategy).all()
+
+
+def test_wet_races_are_more_chaotic_and_reward_wet_skill():
+    d, t = field(pace_gap=0.3, error=0.05)
+    d["wet_skill"], d["wet_skill_se"] = 0.0, 0.0
+    d.loc[d.driver_id == "d5", "wet_skill"] = -1.5  # a rain master in the slowest car
+    sims = 3000
+    c, g = circuit(sc_prob=0.4, red_flag_prob=0.1), grid_in_order(sims, 6)
+    dry = simulate_race(d, t, TYRES, c, g, n_replays=0)
+    wet = simulate_race(d, t, TYRES, c, g, n_replays=0, wet=np.ones(sims, bool))
+    assert wet.dnf.mean() > 1.5 * dry.dnf.mean()  # more crashes
+    assert (wet.sc_laps > 0).mean() > (dry.sc_laps > 0).mean()
+    assert set(np.unique(wet.strategy)) == {"wet"} and (wet.stops[~wet.dnf] == 1).all()
+    assert wet.summary().set_index("driver_id").loc["d0", "p_win"] < (
+        dry.summary().set_index("driver_id").loc["d0", "p_win"]
+    )
+    assert wet.position[:, 5].mean() < dry.position[:, 5].mean() - 1

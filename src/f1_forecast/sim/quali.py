@@ -10,6 +10,10 @@ For each simulated session ``s`` and driver ``i`` (team ``k``)::
 
 The grid is the order of ``lap_pct``. Every draw also samples the *uncertainty of the
 estimates*, so a team or driver we know little about gets a wider spread of outcomes.
+
+In a wet session (``wet``, per simulated session) each driver's wet skill counts, plus an
+extra per-driver variation: teammate qualifying gaps vary 1.57% in the wet vs 0.70% in the
+dry (2014-2026, sd vs the pair's dry average).
 """
 
 from __future__ import annotations
@@ -21,6 +25,7 @@ import pandas as pd
 
 EXECUTION_SD = 0.15  # % lap: driver-level variation in a single qualifying lap
 TRACK_TYPE_WEIGHT = 0.5  # track-type strength is noisy: use half of the measured offset
+WET_QUALI_DRIVER_SD = 0.99  # % lap: extra per-driver variation in a wet session
 
 
 @dataclass
@@ -78,6 +83,7 @@ def simulate_qualifying(
     execution_sd: float = EXECUTION_SD,
     car_z: np.ndarray | None = None,
     skill_z: np.ndarray | None = None,
+    wet: np.ndarray | None = None,
 ) -> QualiResult:
     """``drivers``: driver_id, constructor_id, quali_pace, quali_pace_se.
     ``teams``: constructor_id, car_quali, car_quali_se, form_sd (+ optional track idx).
@@ -105,6 +111,16 @@ def simulate_qualifying(
     )
     execution = rng.normal(0.0, execution_sd, (sims, len(drivers)))
     pace = (car + form + adj)[:, k] + skill + execution
+    if wet is not None and np.any(wet):
+        ws = drivers["wet_skill"] if "wet_skill" in drivers else pd.Series(0.0, drivers.index)
+        ws_se = drivers["wet_skill_se"] if "wet_skill_se" in drivers else ws * 0
+        n = len(drivers)
+        wet_pace = (
+            ws.fillna(0).to_numpy(float)
+            + ws_se.fillna(0).to_numpy(float) * rng.standard_normal((sims, n))
+            + rng.normal(0.0, WET_QUALI_DRIVER_SD, (sims, n))
+        )
+        pace = pace + np.asarray(wet, bool)[:, None] * wet_pace
     grid = pace.argsort(axis=1).argsort(axis=1) + 1
     counts = np.bincount(k, minlength=len(t)).clip(min=1)
     team_exec = (

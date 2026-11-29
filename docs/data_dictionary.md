@@ -11,7 +11,7 @@ Row counts as of **2026-11-24** (data through the 2026 Las Vegas GP, round 21).
 | Landing | `/Volumes/f1_forecast/bronze/landing/<source>/…` | Raw files, immutable once written |
 | Bronze | `bronze.*` | Values exactly as received (text). Jolpica dump = full snapshot per dump; API pages merged on file path; OpenF1/FastF1/Open-Meteo via Auto Loader (exactly once) |
 | Silver | `silver.*` | Typed, conformed IDs, rebuilt in full from bronze on every run (`build_silver.yml`, daily). Proven idempotent: identical content hash across runs |
-| Quality | `silver.dq_results` | 33 checks after every build; `error` checks fail the job |
+| Quality | `silver.dq_results` | 37 checks after every build; `error` checks fail the job |
 
 **Conformed keys**
 
@@ -41,10 +41,12 @@ Row counts as of **2026-11-24** (data through the 2026 Las Vegas GP, round 21).
 | `laps` | session_id, driver_id, lap | 879,340 | Every lap: official time/position (Jolpica, 2001+) + sectors, speed traps, tyres, stint, pit flags, track status (FastF1 2018–22, OpenF1 2023+); `lap_time_flag` marks outliers (never deleted) |
 | `pit_stops` | session_id, driver_id, stop_number | 34,502 | Total pit time (Jolpica 2011+) + lane / stationary time (OpenF1 2023+) |
 | `session_weather` | session_id, sample_utc | 95,083 | Trackside air/track temp, humidity, rain, wind (~1/min), 2018+ |
-| `weather_hourly` | circuit_id, time_utc | 8,760 * | Hourly history per circuit since 2001 (Open-Meteo). *Backfill in progress (~4 days); ~8.9M rows when complete |
+| `weather_hourly` | circuit_id, time_utc | 8,831,160 | Hourly history per circuit since 2001 (Open-Meteo reanalysis), 39 circuits |
+| `weather_forecasts` | season, round, source, issued, lead_days, time_utc | 39,504 | Hourly forecasts for race weekends: `previous_runs` = what the forecast issued 0-7 days before said (2024+), `live` = daily snapshots (Phase 5) |
+| `weather_ensemble` | season, round, issued_utc, time_utc, member | 7,344 | ECMWF ensemble (51 members) rain and temperature for upcoming weekends, daily snapshots (kept for later calibration) |
 | `car_telemetry` (view) | — | ~442M | Speed, RPM, gear, throttle, brake, DRS at ~4 Hz, 2018+ (view over bronze) |
 | `car_positions` (view) | — | ~438M | x/y/z position at ~4 Hz, 2018+ (view over bronze) |
-| `dq_results` | run_id, check_name | 33/run | History of every quality check run |
+| `dq_results` | run_id, check_name | 37/run | History of every quality check run |
 
 ### Data era coverage
 
@@ -82,13 +84,16 @@ Row counts as of **2026-11-24** (data through the 2026 Las Vegas GP, round 21).
 | `tyre_stints`, `tyre_temp_sensitivity`, `tyre_models` | stint / compound / circuit x compound | wear, temperature effect, fresh-tyre pace, stint lengths |
 | `driver_session_pace` | kind (quali / race), season, round, driver | pace vs the session median (best qualifying lap / median clean race lap), wet and outlier flags; input of the field model |
 | `driver_practice_pace` | season, round, practice session, driver | 2018+: best-lap pace vs the session median, long-run pace vs other long runs on the same compound; input of the after-practice stage |
+| `session_rain` | session (Q, SQ, S, R; 2001+ incl. upcoming) | time window (1 h before the start to the typical end), wet flag (2018+: wet tyres on >= 10% of laps), rain in the hourly history |
+| `session_rain_climate` | session, earlier year, day offset (-7..+7) | rain, air temperature and sunshine in the same window on nearby days of earlier years: the climate behind the wet chance |
+| `session_rain_forecast` | session, source, issue, lead_days | forecast rain, air temperature and sunshine in the session window |
 
 ## Gold (Phase 3 model outputs and backtests)
 
 | Table | Grain | What it holds |
 |---|---|---|
 | `field_effects` | kind, model_version, data_cutoff, effect, keys | joint field model per cutoff: car per team per round, car x track type, driver skill per season, driver x track type, driver x circuit, debut season, learned spreads (`hyper:*`) |
-| `predictions` | snapshot (stage, season, round, cutoff, model_version), driver | pole / grid and win / podium / points / DNF probabilities, expected position and points |
+| `predictions` | snapshot (stage, season, round, cutoff, model_version), driver | pole / grid and win / podium / points / DNF probabilities, expected position and points; from sim_v8 also the weather assumed (`p_wet_quali`, `p_wet_race`, `track_temp_c`) |
 | `backtest_events` | model_version, season, round, stage, method, metric | score of every race for the model and each baseline |
 | `backtest_results` | model_version, season, stage, method, metric | season averages of the above |
 | `backtest_calibration` | model_version, season, stage, prediction, probability bin | mean predicted vs observed frequency |

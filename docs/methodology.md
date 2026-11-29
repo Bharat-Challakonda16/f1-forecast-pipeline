@@ -196,6 +196,60 @@ weekend and after practice it is 0, because there it didn't help. Pole probabili
 the model with last qualifying order and championship order: 0.40 / 0.25 before the
 weekend, 0.30 / 0.25 after practice. All weights were learned on 2025 and tested on 2026. Results are in [backtest_report.md](backtest_report.md).
 
+## Weather (Phase 5)
+
+**Data.** Hourly weather history at every circuit since 2001 (Open-Meteo reanalysis);
+past forecasts for every race weekend since March 2024 (what the forecast issued 1–7 days
+before each hour said); and, daily, the forecast and the 51-member ECMWF ensemble for races
+in the next 16 days.
+
+**What counts as wet.** A session (qualifying, sprint, race) is wet if wet or intermediate
+tyres were used on at least 10% of its laps (2018+). 2018–2025: about 8% of sessions.
+
+**Chance of a wet session** (`features/rain.py`), as known on the forecast day:
+
+1. *Measured rain → wet.* Rain in the session window (one hour before the start to the
+   typical end) in the hourly history, fitted on 2018–2025 sessions. No measured rain: 2.6%
+   wet; any rain at all: 13% or more (the history is coarse and misses many showers).
+2. *Climate.* The same window on days −7..+7 around the date in every earlier year at the
+   circuit, through the curve above. Qatar comes out at 3%, Brazil in November about 20%.
+3. *Forecast.* In the last 7 days, the forecast rain in the window moves the climate chance,
+   less the further ahead it was issued. Fitted on 2024–2025 with a strong prior because
+   there are few wet sessions. Held out on 2026, log loss: flat rate 0.225, climate 0.189,
+   with a forecast one day ahead 0.186. Forecasts 1–7 days ahead added little: showers are
+   hard to time to a 3-hour window. The daily ensemble forecasts are stored so this can be
+   revisited.
+
+Backtests use past forecasts at least one day old (the latest run can be issued after the
+session started), so nothing from the session itself leaks in.
+
+**Track temperature** (`features/track_temp.py`): track = 4.4 + 0.92 × air + 0.021 ×
+sunshine (W/m²), fitted on dry races 2018–2024 from trackside sensors. From the forecast
+3 days ahead it is off by 3.8 °C on average (2025–26), against 6.8 °C for the median of
+earlier races at the circuit, which is still used further out. It sets tyre wear.
+
+**Wet sessions in the simulator.** Each of the 10,000 simulated weekends draws its
+qualifying and race as wet or dry from these chances. Wet effects, measured on 2014–2026
+races (24 wet, 249 dry):
+
+| Effect in the wet | Measured | In the simulator |
+|---|---|---|
+| Driver's wet skill | trait (`wet_skill`) | added to pace |
+| Teammate gap variation, qualifying | 1.57% vs 0.70% dry | +0.99% per driver |
+| Teammate gap variation, race | 1.26% vs 0.71% dry | +0.74% per driver |
+| Safety car | 71% vs 55% of races | ×1.3 |
+| Red flag | 33% vs 7% | ×4.7 |
+| First-lap incident | 58% vs 37% | ×1.6 |
+| Accidents | 8.7% vs 4.2% of starters | driver error rate ×2.1 |
+| Tyres | wet → dry (or back) once | one stop for all around a common lap (±3), no dry wear |
+
+A wet qualifying's surprise (who was faster than expected) is not carried into the race.
+With a zero wet chance the simulator gives exactly the weather-blind result.
+
+**Effect on accuracy** (sim_v8 vs sim_v7): within ±0.01 log loss at every stage in both
+2025 and 2026; see [backtest_report.md](backtest_report.md#weather-sim_v8). These seasons
+had only 3 wet races and no strongly forecast wet weekend, which is where weather matters.
+
 ## Tyre models (2019+)
 
 - Per stint (≥8 clean laps), lap time is fuel-corrected (`100·ln t + 0.035·lap`) and
@@ -220,6 +274,8 @@ weekend, 0.30 / 0.25 after practice. All weights were learned on 2025 and tested
 - **Lusail** comes out as the lowest-wear circuit, which is almost certainly wrong. Its 2023
   race had a mandatory 18-lap stint limit, and those forced short stints probably distort the
   measurement.
+- **Weather:** wet effects are averages over 24 wet races; a race that starts dry and turns
+  wet late is simulated like any wet race (one tyre change at a random common lap).
 - **Wet skill is weakly identified:** about 300 wet comparisons in total, so most drivers'
   uncertainty (±0.2%) is as large as their estimate. Races where qualifying was also wet
   (e.g. Monza 2008) can't be confidently detected before 2018.

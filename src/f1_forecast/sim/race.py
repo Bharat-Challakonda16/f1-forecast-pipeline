@@ -20,6 +20,12 @@ Events: lap-1 start (grid order shaken by each driver's start skill), first-lap 
 safety cars (field bunched, cheap pit stops), VSCs (slow laps, cheaper stops), red flags
 (bunched, free tyre change), mechanical failures (team reliability) and driver-error crashes
 (driver error rate). All rates come from the gold layer.
+
+Wet races (``wet``: a flag per simulated race, drawn from the wet chance): each driver's wet
+skill and an extra race-level driver variation (teammate gaps are much noisier in the wet),
+no dry tyre strategy but one stop for everyone around a common crossover lap, and more
+safety cars, red flags, first-lap incidents and crashes. Factors measured on 2014-2026 races
+(``WET_*`` below).
 """
 
 from __future__ import annotations
@@ -71,6 +77,17 @@ QUALI_TO_RACE = 0.30
 # season (backtest/tune.py): 0.7 with QUALI_TO_RACE 0.3 gave the lowest winner log loss from
 # the actual grid; the full estimated spread made races too open.
 RACE_PACE_SCALE = 0.7
+# Wet races vs dry, 2014-2026 (24 wet, 249 dry): safety car 71% vs 55%, red flag 33% vs 7%,
+# lap-1 incident 58% vs 37%, accidents 8.7% vs 4.2% of starters (mechanical: no more).
+WET_SC_FACTOR = 1.3
+WET_RED_FACTOR = 4.7
+WET_LAP1_FACTOR = 1.6
+WET_ERROR_FACTOR = 2.1
+# Teammate race-pace gaps vary 1.26% in the wet vs 0.71% in the dry (sd vs the pair's dry
+# average): the extra per-driver variation on the day, % lap, beyond wet skill.
+WET_RACE_DRIVER_SD = 0.74
+WET_CROSSOVER = (0.25, 0.75)  # share of the race: the common lap of the wet/dry tyre change
+WET_PIT_JITTER = 3  # laps: individual timing around it
 
 
 def strategy_choices(
@@ -155,13 +172,15 @@ def simulate_race(
     quali_surprise: np.ndarray | None = None,
     quali_to_race: float = QUALI_TO_RACE,
     pace_scale: float = RACE_PACE_SCALE,
+    wet: np.ndarray | None = None,
 ) -> RaceResult:
     """``grid``: (sims, drivers) starting positions, e.g. ``QualiResult.grid``.
 
     ``car_z`` / ``skill_z``: optional shared standard-normal draws for estimate uncertainty
     (see :func:`simulate_qualifying`). ``sprint``: short race, no compulsory stop.
     ``quali_surprise``: (sims, teams) or (teams,) qualifying surprise per team (simulated or
-    observed); ``QUALI_TO_RACE`` of it carries into race pace."""
+    observed); ``QUALI_TO_RACE`` of it carries into race pace. ``wet``: (sims,) bool, which
+    simulated races are wet (None: all dry)."""
     rng = np.random.default_rng(seed)
     sims, n = grid.shape
     laps = int(circuit["laps"])
@@ -189,6 +208,16 @@ def simulate_race(
         + ps * drivers["race_pace_se"].to_numpy(float) * skill_z
     )
     pace = (car + form + adj)[:, k] + skill  # % lap, lower = faster
+    wet = np.zeros(sims, bool) if wet is None else np.asarray(wet, bool)
+    if wet.any():
+        ws = drivers["wet_skill"] if "wet_skill" in drivers else pd.Series(0.0, drivers.index)
+        ws_se = drivers["wet_skill_se"] if "wet_skill_se" in drivers else ws * 0
+        wet_pace = (
+            ws.fillna(0).to_numpy(float)
+            + ps * ws_se.fillna(0).to_numpy(float) * rng.standard_normal((sims, n))
+            + rng.normal(0.0, WET_RACE_DRIVER_SD, (sims, n))
+        )
+        pace = pace + wet[:, None] * wet_pace
     noise_sd = LAP_NOISE_PCT * np.exp(drivers["consistency"].fillna(0).to_numpy(float) / 100)
     driver_wear = drivers["tyre_wear"].fillna(0).to_numpy(float) / 10  # % per lap of age
 
@@ -220,6 +249,17 @@ def simulate_race(
             seq[m, c_i] = comp
     pit_lap.sort(axis=2)
     labels = np.array([p.label() for p in plans])[choice]
+    if wet.any() and max_stops >= 1:
+        # wet: one stop for everyone around a common crossover lap (wet <-> dry tyres)
+        w_idx = np.flatnonzero(wet)
+        lo, hi = (int(f * laps) for f in WET_CROSSOVER)
+        cross = rng.integers(lo, max(hi, lo + 1), size=len(w_idx))[:, None]
+        lap_w = cross + rng.integers(-WET_PIT_JITTER, WET_PIT_JITTER + 1, (len(w_idx), n))
+        pit_lap[w_idx] = laps + 99
+        pit_lap[w_idx, :, 0] = np.clip(lap_w, 2, laps - 2)
+        seq[w_idx] = 1  # compound index only matters for the dry tyre model (off when wet)
+        labels = labels.astype(object)
+        labels[w_idx] = "wet"
     tt = tyres.set_index("compound").reindex(list(COMPOUNDS))
     offset = tt["fresh_pace_vs_medium_pct"].fillna(0).to_numpy(float)
     wear = (
@@ -230,26 +270,32 @@ def simulate_race(
     ).clip(min=0.002)
 
     # ------------------------------------------------------------------ events
-    def event_laps(prob: float | None, min_len: int, max_len: int) -> np.ndarray:
+    def wet_prob(prob: float | None, factor: float) -> np.ndarray:
+        """(sims,) event probability: the dry rate, scaled up in wet races."""
+        p = float(prob or 0.0)
+        return np.where(wet, min(p * factor, 0.95), p)
+
+    def event_laps(prob, min_len: int, max_len: int) -> np.ndarray:
         """(sims, laps+1) bool: laps under this neutralisation."""
         on = np.zeros((sims, laps + 1), bool)
-        happens = rng.random(sims) < (prob or 0.0)
+        happens = rng.random(sims) < prob
         start = rng.integers(2, max(3, laps - 2), sims)
         length = rng.integers(min_len, max_len + 1, sims)
         for s in np.flatnonzero(happens):
             on[s, start[s] : min(laps, start[s] + length[s])] = True
         return on
 
-    sc = event_laps(circuit.get("sc_prob"), 3, 6)
-    vsc = event_laps(circuit.get("vsc_prob"), 1, 3) & ~sc
+    sc = event_laps(wet_prob(circuit.get("sc_prob"), WET_SC_FACTOR), 3, 6)
+    vsc = event_laps(wet_prob(circuit.get("vsc_prob"), 1.0), 1, 3) & ~sc
     red = np.zeros((sims, laps + 1), bool)
-    red_happens = rng.random(sims) < (circuit.get("red_flag_prob") or 0.0)
+    red_happens = rng.random(sims) < wet_prob(circuit.get("red_flag_prob"), WET_RED_FACTOR)
     red_lap = rng.integers(2, max(3, laps - 3), sims)
     red[np.flatnonzero(red_happens), red_lap[red_happens]] = True
 
     # retirements: lap of failure, if any (uniform over the race)
     rel = t["reliability_dnf_rate"].to_numpy(float)[k]
     err = drivers["error_rate"].fillna(0.07).to_numpy(float)
+    err = np.where(wet[:, None], np.minimum(err * WET_ERROR_FACTOR, 0.9), err)
     mech_lap = np.where(
         rng.random((sims, n)) < rel, rng.integers(1, laps + 1, (sims, n)), laps + 99
     )
@@ -257,7 +303,7 @@ def simulate_race(
         rng.random((sims, n)) < err, rng.integers(1, laps + 1, (sims, n)), laps + 99
     )
     # first-lap incident: one or two cars, more likely from the midfield back
-    lap1 = rng.random(sims) < (circuit.get("lap1_incident_prob") or 0.0)
+    lap1 = rng.random(sims) < wet_prob(circuit.get("lap1_incident_prob"), WET_LAP1_FACTOR)
     weight = grid / grid.sum(axis=1, keepdims=True)
     for s in np.flatnonzero(lap1):
         victims = rng.choice(n, size=rng.integers(1, 3), replace=False, p=weight[s])
@@ -307,6 +353,7 @@ def simulate_race(
         np.put_along_axis(gap_behind_now, o, gap_o, axis=1)
         compound = np.take_along_axis(seq, stint[:, :, None], axis=2)[:, :, 0]
         tyre = offset[compound] + (wear[compound] + driver_wear) * age
+        tyre = np.where(wet[:, None], 0.0, tyre)  # wet: changing grip, not tyre wear
         lap_pct = pace + tyre + rng.normal(0, 1, (sims, n)) * noise_sd
         lap_ms = base_ms * (1 + lap_pct / 100)
 

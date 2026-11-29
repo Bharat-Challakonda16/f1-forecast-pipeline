@@ -49,7 +49,9 @@ log = logging.getLogger(__name__)
 # sim_v5: + race-pace spread x0.7, blended with grid-slot frequencies (both tuned on 2025).
 # sim_v6: + young drivers' faster year-to-year change (field_rw_v2), pole blend.
 # sim_v7: + after-practice stage (practice pace shifts car / driver pace, tuned on 2025).
-MODEL_VERSION = "sim_v7"
+# sim_v8: + weather: wet chance of qualifying / race (climate + forecast as known on the
+#         cutoff), wet sessions simulated, track temperature from the forecast.
+MODEL_VERSION = "sim_v8"
 
 
 @dataclass
@@ -230,11 +232,12 @@ def predict_round(
     use_field: bool = True,
     grid_table: pd.DataFrame | None = None,
     practice: pd.DataFrame | None = None,
+    use_weather: bool = True,
 ):
     """``grid_table``: frequencies by grid slot from earlier seasons; if given, the race
     probabilities are blended with them (``sim/blend.py``). ``practice``: this weekend's
     rows of ``gold.driver_practice_pace`` for the after-practice stage."""
-    ev = load_event_inputs(season, rnd, as_of, use_field=use_field)
+    ev = load_event_inputs(season, rnd, as_of, use_field=use_field, use_weather=use_weather)
     # Score only drivers who actually raced (the entry list is known before a weekend).
     ev.drivers = ev.drivers[ev.drivers["driver_id"].isin(actual["driver_id"])].reset_index(
         drop=True
@@ -279,8 +282,23 @@ def store(ctx: Ctx, df: pd.DataFrame, table: str, keys: list[str], name: str) ->
         ctx.x(f"CREATE TABLE {CATALOG}.gold.{table} AS SELECT * FROM {src}")
         return
     on = " AND ".join(f"t.{k} <=> s.{k}" for k in keys)
+    # Columns the table has but this frame lacks (e.g. written by a newer model version)
+    # are filled with NULL; columns only the frame has are added to the table. Either way
+    # an older and a newer writer can share the table.
+    desc = ctx.q(f"DESCRIBE TABLE {CATALOG}.gold.{table}")
+    target = {}
+    for r in desc.itertuples():
+        if not r.col_name or r.col_name.startswith("#"):
+            break
+        target[r.col_name] = r.data_type
+    fill = "".join(
+        f", CAST(NULL AS {t}) AS `{c}`"
+        for c, t in target.items()
+        if c not in df.columns and not c.startswith("_")
+    )
     ctx.x(
-        f"MERGE INTO {CATALOG}.gold.{table} t USING (SELECT * FROM {src}) s ON {on} "
+        f"MERGE WITH SCHEMA EVOLUTION INTO {CATALOG}.gold.{table} t "
+        f"USING (SELECT *{fill} FROM {src}) s ON {on} "
         "WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *"
     )
 
@@ -295,6 +313,7 @@ def run(
     fit_draws: int,
     *,
     use_field: bool = True,
+    use_weather: bool = True,
     model_version: str = MODEL_VERSION,
 ) -> dict:
     from databricks.sdk import WorkspaceClient
@@ -338,6 +357,7 @@ def run(
             use_field,
             grid_table=freq["grid"],
             practice=practice[practice["round"] == rnd],
+            use_weather=use_weather,
         )
         for stage, weights in QUALI_BLEND.items():
             m = pred["stage"] == stage
@@ -436,6 +456,9 @@ def run(
         "expected_points",
         "pass_k",
         "slipstream",
+        "p_wet_quali",
+        "p_wet_race",
+        "track_temp_c",
     ]
     preds = preds[[c for c in keep if c in preds.columns]]
     store(ctx, preds, "predictions", ["snapshot_id", "driver_id"], f"predictions_{season}_{run_id}")
@@ -505,6 +528,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--sims", type=int, default=10_000)
     p.add_argument("--fit-draws", type=int, default=500)
     p.add_argument("--no-field", action="store_true", help="old car/driver inputs (sim_v2)")
+    p.add_argument("--no-weather", action="store_true", help="weather-blind (sim_v7)")
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     out = run(
@@ -513,7 +537,10 @@ def main(argv: list[str] | None = None) -> None:
         args.sims,
         args.fit_draws,
         use_field=not args.no_field,
-        model_version="sim_v2" if args.no_field else MODEL_VERSION,
+        use_weather=not args.no_weather,
+        model_version=(
+            "sim_v2" if args.no_field else "sim_v7" if args.no_weather else MODEL_VERSION
+        ),
     )
     print(json.dumps({k: v for k, v in out.items() if k != "summary"}, indent=1))
     s = pd.DataFrame(out["summary"]).pivot_table(

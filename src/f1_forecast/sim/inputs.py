@@ -173,7 +173,12 @@ def sane_compound_pace(tyres: pd.DataFrame, global_offsets: pd.DataFrame) -> pd.
 
 
 def load_event_inputs(
-    season: int, rnd: int, as_of: date | None = None, *, use_field: bool = True
+    season: int,
+    rnd: int,
+    as_of: date | None = None,
+    *,
+    use_field: bool = True,
+    use_weather: bool = True,
 ) -> EventInputs:
     from databricks.sdk import WorkspaceClient
 
@@ -409,6 +414,23 @@ def load_event_inputs(
         **{k: float(v) if v is not None and pd.notna(v) else None for k, v in c.items()},
     }
     circuit["pit_loss_s"] = circuit.get("pit_loss_s") or 22.0
+
+    # Weather as known on as_of: wet chance of qualifying and the race, and the track
+    # temperature from the forecast when within range (else the circuit median above).
+    weather = None
+    if use_weather:
+        from f1_forecast.features.rain import session_outlook
+
+        weather = session_outlook(season, rnd, as_of, w=w, wh=wh)
+        by = weather.set_index("session_code")
+        for code, key in (("Q", "quali"), ("R", "race")):
+            if code in by.index:
+                circuit[f"p_wet_{key}"] = float(by.loc[code, "p_wet"])
+        if "R" in by.index and pd.notna(by.loc["R", "track_temp_c"]):
+            circuit["track_temp_c"] = float(by.loc["R", "track_temp_c"])
+            circuit["track_temp_source"] = "forecast"
+        if "Q" in by.index and "was_wet" in by and str(by.loc["Q", "was_wet"]) == "True":
+            circuit["quali_was_wet"] = True
     drivers, teams, dnf_factor = scale_retirements(
         drivers, teams, field_dnf_rate, circuit.get("lap1_incident_prob") or 0.0
     )
@@ -426,5 +448,6 @@ def load_event_inputs(
             "field_cutoff": field_cutoff,
             "field_dnf_rate": field_dnf_rate,
             "dnf_scale": dnf_factor,
+            "weather": None if weather is None else weather.to_dict("records"),
         },
     )

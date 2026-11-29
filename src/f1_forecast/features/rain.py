@@ -185,8 +185,8 @@ def session_outlook(season: int, rnd: int, as_of, *, w=None, wh=None) -> pd.Data
     sessions = query_df(
         w,
         wh,
-        f"""SELECT session_id, session_code, start_utc FROM {CATALOG}.gold.session_rain s
-            WHERE {ev}""",
+        f"""SELECT session_id, session_code, start_utc, is_wet AS was_wet
+            FROM {CATALOG}.gold.session_rain s WHERE {ev}""",
     )
     if sessions.empty:
         return pd.DataFrame(
@@ -217,7 +217,12 @@ def session_outlook(season: int, rnd: int, as_of, *, w=None, wh=None) -> pd.Data
 
 def outlook_frame(sessions, climate, forecasts, as_of, coefs: RainCoefs = COEFS):
     """The pure part of :func:`session_outlook` (testable without a warehouse)."""
-    out = sessions[["session_id", "session_code"]].copy()
+    keep = [c for c in ("session_id", "session_code", "was_wet") if c in sessions]
+    out = sessions[keep].copy()
+    if "was_wet" in out:  # observed afterwards (wet tyres); only for sessions already run
+        out["was_wet"] = out["was_wet"].map(
+            {"true": True, "false": False, True: True, False: False}
+        )
     out["p_climate"] = out["session_id"].map(climate_prob(climate, coefs)).astype(float)
     # no climate samples (new circuit): the overall wet rate of recent seasons
     out["p_climate"] = out["p_climate"].fillna(0.08)

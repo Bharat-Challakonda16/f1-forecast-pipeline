@@ -9,6 +9,12 @@ Shared by the backtest and the live forecasts so both run exactly the same model
 The uncertainty of our estimates (is this car or driver faster than we think?) is drawn
 once and shared by every stage and by qualifying and the race. Race probabilities are then
 blended with grid-slot history (``sim/blend.py``).
+
+Weather: each simulated weekend's qualifying and race are wet or dry, drawn from the wet
+chances in ``ev.circuit`` (``p_wet_quali``, ``p_wet_race``; see ``features/rain.py``) with
+their own random stream, so a dry forecast is exactly the weather-blind one. The same
+draws are used at every stage. A wet qualifying's surprise says little about race pace, so
+it is not carried into the race.
 """
 
 from __future__ import annotations
@@ -57,14 +63,18 @@ def simulate_weekend(
     car_z = rng.standard_normal((sims, len(ev.teams)))
     skill_z = rng.standard_normal((sims, len(ev.drivers)))
     sp = ev.circuit["speed_profile"]
+    weather_rng = np.random.default_rng(seed + 1)
+    q_wet = weather_rng.random(sims) < float(ev.circuit.get("p_wet_quali") or 0.0)
+    r_wet = weather_rng.random(sims) < float(ev.circuit.get("p_wet_race") or 0.0)
 
     q = simulate_qualifying(
-        ev.drivers, ev.teams, speed_profile=sp, sims=sims, car_z=car_z, skill_z=skill_z
+        ev.drivers, ev.teams, speed_profile=sp, sims=sims, car_z=car_z, skill_z=skill_z, wet=q_wet
     )
     calib = calibrate_pass_k(ev.drivers, ev.teams, ev.tyres, ev.circuit, q.grid)
-    common = dict(n_replays=0, car_z=car_z, skill_z=skill_z, **calib.race_kwargs())
+    common = dict(n_replays=0, car_z=car_z, skill_z=skill_z, wet=r_wet, **calib.race_kwargs())
+    q_surprise = np.where(q_wet[:, None], 0.0, q.team_surprise)
     pre = simulate_race(
-        ev.drivers, ev.teams, ev.tyres, ev.circuit, q.grid, quali_surprise=q.team_surprise, **common
+        ev.drivers, ev.teams, ev.tyres, ev.circuit, q.grid, quali_surprise=q_surprise, **common
     )
     stages: list[tuple[str, RaceResult, np.ndarray, QualiResult | None]] = [
         ("pre_weekend", pre, q.grid, q)
@@ -73,14 +83,19 @@ def simulate_weekend(
     if practice is not None:
         surprise = practice_surprise(ev.drivers, ev.teams, practice)
         dp, tp = apply_practice(ev.drivers, ev.teams, surprise)
-        qp = simulate_qualifying(dp, tp, speed_profile=sp, sims=sims, car_z=car_z, skill_z=skill_z)
+        qp = simulate_qualifying(
+            dp, tp, speed_profile=sp, sims=sims, car_z=car_z, skill_z=skill_z, wet=q_wet
+        )
+        qp_surprise = np.where(q_wet[:, None], 0.0, qp.team_surprise)
         pp = simulate_race(
-            dp, tp, ev.tyres, ev.circuit, qp.grid, seed=9, quali_surprise=qp.team_surprise, **common
+            dp, tp, ev.tyres, ev.circuit, qp.grid, seed=9, quali_surprise=qp_surprise, **common
         )
         stages.append(("post_practice", pp, qp.grid, qp))
 
     if grid is not None and quali_pct is not None:
         obs = observed_team_surprise(ev.drivers, ev.teams, quali_pct, sp)
+        if ev.circuit.get("quali_was_wet"):
+            obs = np.zeros_like(obs)
         post = simulate_race(
             ev.drivers,
             ev.teams,
@@ -104,6 +119,9 @@ def simulate_weekend(
         if qr is not None:
             s = s.merge(_quali_summary(qr), on="driver_id", how="left")
         s["stage"] = stage
+        # the weather this forecast assumed (stored with every prediction)
+        for key in ("p_wet_quali", "p_wet_race", "track_temp_c"):
+            s[key] = ev.circuit.get(key)
         rows.append(s)
     return WeekendForecast(
         pred=pd.concat(rows, ignore_index=True),

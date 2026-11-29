@@ -12,7 +12,7 @@
 - **Race:** win / podium / points probabilities from 10,000 lap-by-lap Monte Carlo simulations per event
 - **Strategy:** each team's likely tyre strategy
 - **Season:** drivers' and constructors' championship odds, updated after every race
-- **Weather-aware:** climate history → seasonal outlook → 16-day forecast, staged by time to the race
+- **Weather-aware:** chance of a wet qualifying and race from 25 years of local climate, moved by the forecast in the last week; wet sessions simulated; track temperature from the forecast
 - **Driver traits since 2001:** teammate-network model (qualifying pace, race pace, wet skill, starts, tyre management, consistency, error rate)
 - **Rules lab:** change technical regulations and re-simulate with a physics lap-time model
 - **Honest validation:** published backtests against simple baselines
@@ -34,7 +34,7 @@
  Precomputed JSON/Parquet → Streamlit (MVP) → React static site (final)
 ```
 
-Pipelines are incremental and idempotent: downloads never repeat (landed files are immutable), bronze loads exactly once (Auto Loader / `MERGE` on file path), and silver is rebuilt deterministically from bronze with 33 data quality checks that fail the build. Every prediction run will be stored with its input versions.
+Pipelines are incremental and idempotent: downloads never repeat (landed files are immutable), bronze loads exactly once (Auto Loader / `MERGE` on file path), and silver is rebuilt deterministically from bronze with 37 data quality checks that fail the build. Every prediction is stored with its model version, data cutoff and the weather it assumed.
 
 **Current data (Phase 1):** 2001 → latest race results, qualifying and ~880k laps; 2018+ telemetry and car positions (~880M rows, FastF1 + OpenF1); hourly weather per circuit since 2001. See [docs/data_dictionary.md](docs/data_dictionary.md) for every table, key and row count, and [docs/methodology.md](docs/methodology.md) for how each feature is measured and validated.
 
@@ -63,7 +63,7 @@ it did better than the simple rules. See [docs/backtest_report.md](docs/backtest
 - [x] **2. Features:** Bayesian driver traits (7, since 2001), car profiles incl. telemetry corner speeds, tyre models, safety-car / incident rates, pace trends; 36 known-fact and quality checks
 - [x] **3. Simulator:** qualifying model, vectorised lap-by-lap race sim (strategies, safety cars, overtaking calibrated per circuit), season and championship odds, joint car / driver / track model, after-practice update, leak-free backtests tuned on 2025 and tested on 2026
 - [x] **4. MVP launch:** Streamlit app on Streamlit Community Cloud, daily forecast workflow publishing to the `data` branch
-- [ ] **5. Weather pipeline:** staged weather, track-temp calibration, daily refresh, prediction versioning
+- [x] **5. Weather pipeline:** daily forecasts + past forecasts (2024+), wet chance from climate and forecast, track temperature from the forecast, wet sessions simulated, weather stored with every prediction
 - [ ] **6. Constructors + news:** development carry-over, LLM news signals, news backtest
 - [ ] **7. Rules lab:** physics lap simulator, regulation sliders, 2021→2022 backtest
 - [ ] **8. Polish + launch:** React front end, full docs, backtest report
@@ -102,8 +102,8 @@ every push to that branch.
 
 ```
 configs/                 sources.yaml (endpoints, limits), calendar_2027.csv, circuits_seed.csv
-src/f1_forecast/ingest/  downloaders: jolpica, openf1, fastf1_ingest, openmeteo (+ shared http client)
-src/f1_forecast/features/ Bayesian trait models + joint field model (PyMC), corner detection, fit runners
+src/f1_forecast/ingest/  downloaders: jolpica, openf1, fastf1_ingest, openmeteo, weather_forecast (+ shared http client)
+src/f1_forecast/features/ Bayesian trait models + joint field model (PyMC), corner detection, rain + track temperature models, fit runners
 src/f1_forecast/sim/     event inputs, qualifying, race engine, strategies, season odds, blend
 src/f1_forecast/backtest/ season backtest, metrics, tuning
 src/f1_forecast/predict/ live forecasts for the next race + championship, JSON for the app
@@ -112,7 +112,7 @@ src/f1_forecast/ops/     run_job (trigger Databricks jobs), run_sql (run layered
 databricks/notebooks/    bronze loaders (10-12), silver build + quality (20-21)
 databricks/sql/          silver/*.sql, gold/*.sql (rebuilt in order), quality/*_checks.sql
 databricks/resources/    Databricks jobs (Asset Bundle)
-.github/workflows/       ci, ingest_{jolpica,openf1,fastf1,openmeteo}, build_silver, fit_features, backtest, predict
+.github/workflows/       ci, ingest_{jolpica,openf1,fastf1,openmeteo,weather_forecast}, build_silver, fit_features, backtest, predict
 docs/                    data_dictionary.md, methodology.md, backtest_report.md
 tests/                   pytest suite
 ```

@@ -1,7 +1,9 @@
-# Backtest report (Phase 3)
+# Backtest report (Phases 3 and 5)
 
 How well the simulator predicts real races, and how that compares with simple rules anyone
-could apply. Model version **`sim_v7`** (field model `field_rw_v2`). Numbers are stored in
+could apply. Model version **`sim_v8`** (field model `field_rw_v2`); the tables below are
+`sim_v7` (weather-blind), and the weather version is compared in
+[Weather](#weather-sim_v8). Numbers are stored in
 `gold.backtest_results` (per-season averages), `gold.backtest_events` (per race),
 `gold.backtest_calibration` and `gold.predictions`.
 
@@ -136,6 +138,28 @@ about as good on win probabilities (log loss 1.827 vs 1.807, Brier slightly bett
 | sim_v5 | race-pace spread ×0.7, blend with grid-slot history (tuned on 2025) | 1.685 | 1.098 | 71% |
 | sim_v6 | young drivers' faster development, pole blend (tuned on 2025) | **1.646** | 1.103 | 71% |
 | sim_v7 | + after-practice stage (same numbers for the stages above; after practice: 1.575) | 1.646 | 1.103 | 71% |
+| sim_v8 | + weather: wet chances, wet sessions simulated, forecast track temperature | 1.661 | 1.106 | 71% |
+
+## Weather (sim_v8)
+
+sim_v8 adds the weather ([methodology](methodology.md#weather-phase-5)). Model only, per
+race averages, lower is better:
+
+| Season | Stage | Winner log loss v7 | v8 | Pole log loss v7 | v8 |
+|---|---|---|---|---|---|
+| 2026 | Before the weekend | 1.646 | 1.661 | 2.047 | 2.050 |
+| 2026 | After practice | 1.575 | 1.587 | 1.927 | 1.934 |
+| 2026 | After qualifying | 1.103 | 1.106 | – | – |
+| 2025 | Before the weekend | 1.807 | 1.816 | 1.894 | 1.899 |
+| 2025 | After practice | 1.726 | 1.727 | 1.850 | 1.859 |
+| 2025 | After qualifying | 1.106 | **1.098** | – | – |
+
+Every difference is 0.015 or less, well inside race-to-race luck: **no measurable gain or
+loss.** The 3 wet races (2025: 2, 2026: 1) got wet chances of 10–20% days ahead, which
+cannot move much; in dry races the small wet chance costs a little. Weather was kept
+because it does the sensible thing on a weekend with a strong rain forecast (which these
+two seasons didn't have) and gives a better track temperature (3.8 °C vs 6.8 °C off).
+Hit rates were unchanged.
 
 ## Calibration (2026, before the weekend)
 
@@ -185,7 +209,8 @@ post-qualifying, are in `gold.backtest_calibration`.
   but not this one in 2026 (it did in 2025).
 - **Small samples.** 21–24 races per season; differences of one or two races in hit rates
   are within luck.
-- **Dry-weather pace only** in the field model; wet races rely on the wet-skill trait.
+- **Dry-weather pace only** in the field model; wet sessions add the wet-skill trait and
+  measured wet effects, but too few wet races to show an accuracy gain yet.
 - **2026 is not perfectly clean for the model's structure** (see Method).
 
 ## Reproduce
@@ -193,6 +218,11 @@ post-qualifying, are in `gold.backtest_calibration`.
 ```powershell
 # backtest a season (fits any missing traits / field model per cutoff; ~1.5 min per race)
 python -m f1_forecast.backtest.race_backtest --season 2026 --sims 10000
+python -m f1_forecast.backtest.race_backtest --season 2026 --no-weather   # sim_v7
+
+# weather models: refit and score on held-out seasons
+python -m f1_forecast.features.rain --choose-prior
+python -m f1_forecast.features.track_temp
 
 # tuning on one season
 python -m f1_forecast.backtest.tune --season 2025            # simulator settings
