@@ -49,3 +49,28 @@ def pct_column(label: str, help_text: str | None = None):
 
 def frame(rows: list[dict]) -> pd.DataFrame:
     return pd.DataFrame(rows)
+
+
+AI_NOTE = (
+    "Written by AI (Claude) from the forecast's own numbers. Every number in the text is "
+    "checked against our data before it is published."
+)
+
+
+def insights() -> dict:
+    """AI texts (empty if not written yet or the AI step was skipped)."""
+    return load("insights") or {}
+
+
+def ai_text(t: dict | None, *, headline_level: str = "subheader") -> bool:
+    """Show one AI text block (headline, body, optional bullet points). False if none."""
+    if not t:
+        return False
+    with st.container(border=True):
+        if t.get("headline"):
+            getattr(st, headline_level)(t["headline"])
+        st.markdown(t.get("body", ""))
+        for k in t.get("key_points") or []:
+            st.markdown(f"- {k}")
+        st.caption(AI_NOTE)
+    return True

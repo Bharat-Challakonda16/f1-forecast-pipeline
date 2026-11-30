@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import streamlit as st
-from lib import footer, frame, load, pct_column, setup
+from lib import ai_text, footer, frame, insights, load, pct_column, setup
 
 meta = setup("Championship")
 season = load("season")
@@ -26,6 +26,7 @@ for key, label, name_col in (
     df["p_top3"] = 100 * df["p_top3"]
     df["range"] = df.apply(lambda r: f"{r['points_p05']:.0f}–{r['points_p95']:.0f}", axis=1)
     st.subheader(label)
+    ai_text(insights().get("title", {}).get(key), headline_level="markdown")
     st.dataframe(
         df[[name_col, "current_points", "expected_points", "range", "p_title", "p_top3"]],
         column_config={

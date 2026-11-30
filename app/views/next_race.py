@@ -5,7 +5,7 @@ from __future__ import annotations
 import altair as alt
 import pandas as pd
 import streamlit as st
-from lib import footer, frame, load, pct_column, setup
+from lib import ai_text, footer, frame, insights, load, pct_column, setup
 
 meta = setup("Next race")
 race = load("next_race")
@@ -66,6 +66,12 @@ df = frame(race["forecasts"][stage])
 for c in ("p_win", "p_podium", "p_points", "p_dnf", "p_pole", "p_top3_grid"):
     if c in df:
         df[c] = 100 * df[c]
+
+# ------------------------------------------------------------------ AI race brief
+brief = insights().get("race_brief", {})
+ev_key = f"{ev['season']} {ev['event_name']}"
+if brief.get("event") == ev_key:
+    ai_text(brief.get("stages", {}).get(stage))
 
 # ------------------------------------------------------------------ headline
 top = df.sort_values("p_win", ascending=False).head(3)

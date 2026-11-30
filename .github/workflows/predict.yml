@@ -47,13 +47,24 @@ jobs:
           cache: pip
 
       - name: Install
-        run: pip install ".[models]"
+        run: pip install ".[models,ai]"
 
       - name: Forecast
         run: |
           args="--out site_data --sims ${{ inputs.sims || '10000' }}"
           if [ -n "${{ inputs.today }}" ]; then args="$args --today ${{ inputs.today }}"; fi
           python -m f1_forecast.predict.live $args
+
+      # AI texts from the forecast's facts. Never blocks publishing: on any problem the
+      # previous texts are kept (or none are shown).
+      - name: AI texts
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          git fetch --depth 1 origin data || true
+          git show origin/data:site_data/insights.json > prev_insights.json 2>/dev/null || rm -f prev_insights.json
+          python -m f1_forecast.ai.insights --out site_data --previous prev_insights.json
 
       - name: Publish to the data branch
         run: |

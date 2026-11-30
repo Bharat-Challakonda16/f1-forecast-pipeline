@@ -30,6 +30,15 @@ class SeasonResult:
     drivers: pd.DataFrame
     constructors: pd.DataFrame
     events: list[dict] = field(default_factory=list)  # per-event race summaries
+    # Per simulated season, for title scenarios (predict/scenarios.py): current points,
+    # and points scored at each remaining event, (sims, entities) in the ids' order.
+    driver_ids: list[str] = field(default_factory=list)
+    team_ids: list[str] = field(default_factory=list)
+    current_drivers: np.ndarray | None = None
+    current_teams: np.ndarray | None = None
+    event_points_drivers: list[np.ndarray] = field(default_factory=list)
+    event_points_teams: list[np.ndarray] = field(default_factory=list)
+    event_positions: list[np.ndarray] = field(default_factory=list)  # GP finish, DNF = 99
 
 
 def points_for(position: np.ndarray, dnf: np.ndarray, table: np.ndarray) -> np.ndarray:
@@ -75,8 +84,9 @@ def simulate_event(
     sims: int,
     seed: int,
     sprint: bool,
-) -> tuple[np.ndarray, np.ndarray, pd.DataFrame]:
-    """One weekend: (GP points, sprint points) per (sim, driver in ev.drivers order)."""
+) -> tuple[np.ndarray, np.ndarray, pd.DataFrame, np.ndarray]:
+    """One weekend: (GP points, sprint points, race summary, GP finishing position with
+    retirements as 99) per (sim, driver in ev.drivers order)."""
     kw = {"speed_profile": ev.circuit["speed_profile"], "sims": sims}
     q = simulate_qualifying(
         ev.drivers, ev.teams, seed=seed, car_z=car_z_quali, skill_z=skill_z_quali, **kw
@@ -117,7 +127,8 @@ def simulate_event(
             **calib.race_kwargs(),
         )
         sprint_points = points_for(sr.position, sr.dnf, SPRINT_POINTS)
-    return gp_points, sprint_points, race.summary()
+    position = np.where(race.dnf, 99, race.position)
+    return gp_points, sprint_points, race.summary(), position
 
 
 def current_standings(w, wh, season: int, as_of: date) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -181,10 +192,11 @@ def simulate_season(
     future_d = np.zeros((sims, len(driver_ids)))
     future_t = np.zeros((sims, len(team_ids)))
     summaries = []
+    ev_pts_d, ev_pts_t, ev_pos = [], [], []
     for i, (ev, row) in enumerate(zip(events, todo.itertuples(), strict=True)):
         di = ev.drivers["driver_id"].map(d_pos).to_numpy()
         ti = ev.teams["constructor_id"].map(t_pos).to_numpy()
-        gp, sp, summary = simulate_event(
+        gp, sp, summary, pos = simulate_event(
             ev,
             z_car_race[:, ti],
             z_car_quali[:, ti],
@@ -195,12 +207,26 @@ def simulate_season(
             sprint=bool(row.is_sprint in (True, "true")),
         )
         pts = gp + sp
-        np.add.at(future_d, (slice(None), di), pts)
+        ed = np.zeros((sims, len(driver_ids)))
+        et = np.zeros((sims, len(team_ids)))
+        ep = np.full((sims, len(driver_ids)), 99, dtype=np.int16)
+        np.add.at(ed, (slice(None), di), pts)
+        ep[:, di] = pos
         team_of = ev.drivers["constructor_id"].map(t_pos).to_numpy()
         for j, tj in enumerate(team_of):
-            future_t[:, tj] += pts[:, j]
+            et[:, tj] += pts[:, j]
+        future_d += ed
+        future_t += et
+        ev_pts_d.append(ed)
+        ev_pts_t.append(et)
+        ev_pos.append(ep)
         summaries.append(
-            {"round": int(row.round), "event_name": row.event_name, "summary": summary}
+            {
+                "round": int(row.round),
+                "event_name": row.event_name,
+                "is_sprint": bool(row.is_sprint in (True, "true")),
+                "summary": summary,
+            }
         )
 
     cur_d = standings_d.set_index("driver_id")["points"].reindex(driver_ids).fillna(0).to_numpy()
@@ -209,4 +235,17 @@ def simulate_season(
     constructors = championship(team_ids, cur_t, future_t, rng).rename(
         columns={"id": "constructor_id"}
     )
-    return SeasonResult(season, as_of, drivers, constructors, summaries)
+    return SeasonResult(
+        season,
+        as_of,
+        drivers,
+        constructors,
+        summaries,
+        driver_ids=driver_ids,
+        team_ids=team_ids,
+        current_drivers=cur_d,
+        current_teams=cur_t,
+        event_points_drivers=ev_pts_d,
+        event_points_teams=ev_pts_t,
+        event_positions=ev_pos,
+    )

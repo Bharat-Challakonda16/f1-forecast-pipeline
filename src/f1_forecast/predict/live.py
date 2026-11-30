@@ -41,6 +41,14 @@ from f1_forecast.backtest.race_backtest import (
     quali_priors,
     store,
 )
+from f1_forecast.predict.drivers import driver_profiles
+from f1_forecast.predict.review import (
+    last_completed_race,
+    race_result,
+    review_facts,
+    stage_predictions,
+)
+from f1_forecast.predict.scenarios import championship_scenarios
 from f1_forecast.sim.blend import QUALI_BLEND, QUALI_COLS, blend_many
 from f1_forecast.sim.inputs import load_event_inputs
 from f1_forecast.sim.season import simulate_season
@@ -111,6 +119,24 @@ def quali_result(ctx: Ctx, season: int, rnd: int) -> pd.DataFrame | None:
     q["position"] = pd.to_numeric(q["position"])
     q["best_ms"] = pd.to_numeric(q["best_ms"])
     return q if q["best_ms"].notna().sum() >= 10 else None
+
+
+def latest_review(ctx: Ctx, today: date, dn: pd.DataFrame) -> list[dict]:
+    """Facts for the last completed race (empty if its result isn't published yet)."""
+    race = last_completed_race(ctx, today)
+    if race is None:
+        return []
+    result = race_result(ctx, race["season"], race["round"])
+    if result["position"].notna().sum() < 10:
+        return []
+    preds = stage_predictions(ctx, race["season"], race["round"], MODEL_VERSION)
+    wet = ctx.q(f"""
+        SELECT is_wet FROM {CATALOG}.gold.session_rain
+        WHERE season = {race['season']} AND round = {race['round']} AND session_code = 'R'""")
+    was_wet = None if wet.empty or wet.iloc[0, 0] is None else str(wet.iloc[0, 0]) == "true"
+    names_map = dict(zip(dn["driver_id"], dn["full_name"], strict=False))
+    facts = review_facts(race, result, preds, names_map, was_wet=was_wet)
+    return [facts] if facts else []
 
 
 def names(ctx: Ctx) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -338,6 +364,32 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
     team_of = ev.drivers.set_index("driver_id")["constructor_id"]
     for d in season["drivers"]:
         d["constructor_id"] = team_of.get(d["driver_id"])
+    # title scenarios: counted from the simulated seasons (the AI only words them)
+    nxt = sr.event_positions[0] if sr.event_positions else None
+    season["scenarios"] = {
+        "drivers": _clean(
+            championship_scenarios(
+                sr.driver_ids,
+                sr.current_drivers,
+                sr.event_points_drivers,
+                sr.events,
+                "drivers",
+                next_positions=nxt,
+            )
+        ),
+        "constructors": _clean(
+            championship_scenarios(
+                sr.team_ids, sr.current_teams, sr.event_points_teams, sr.events, "constructors"
+            )
+        ),
+    }
+    season["names"] = {
+        **dict(zip(dn["driver_id"], dn["full_name"], strict=False)),
+        **dict(zip(tn["constructor_id"], tn["name"], strict=False)),
+    }
+
+    drivers_page = driver_profiles(ev.drivers, dn, tn)
+    reviews = latest_review(ctx, today, dn)
 
     meta = {
         "generated_at": created.isoformat(timespec="seconds") + "Z",
@@ -353,6 +405,8 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
         ("next_race", next_race),
         ("season", season),
         ("accuracy", accuracy(ctx)),
+        ("drivers", [_clean(d) for d in drivers_page]),
+        ("reviews", [_clean(r) for r in reviews]),
         ("meta", meta),
     ):
         (out / f"{name}.json").write_text(json.dumps(obj, indent=1), encoding="utf-8")

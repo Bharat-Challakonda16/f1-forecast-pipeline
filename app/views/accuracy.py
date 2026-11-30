@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 import streamlit as st
-from lib import footer, load, setup
+from lib import AI_NOTE, footer, insights, load, setup
 
 meta = setup("How accurate")
 acc = pd.DataFrame(load("accuracy") or [])
@@ -74,6 +74,16 @@ for stage, label in STAGES.items():
     n = int(s["n_events"].max())
     st.subheader(f"{label} ({n} races)")
     st.dataframe(shown, width="stretch")
+
+reviews = insights().get("reviews") or []
+if reviews:
+    st.subheader("Race by race: what we got right and wrong")
+    badge = {"good call": "✅ Good call", "mixed": "➖ Mixed", "missed": "❌ Missed"}
+    for i, r in enumerate(reviews):
+        with st.expander(f"{r.get('race', '')}: {r.get('headline', '')}", expanded=i == 0):
+            st.markdown(f"**{badge.get(r.get('verdict'), r.get('verdict', ''))}**")
+            st.markdown(r.get("body", ""))
+            st.caption(AI_NOTE)
 
 st.markdown("""
 **What the measures mean**

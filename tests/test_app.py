@@ -16,6 +16,7 @@ PAGES = [
     "views/championship.py",
     "views/accuracy.py",
     "views/about.py",
+    "views/drivers.py",
 ]
 
 
@@ -120,6 +121,56 @@ def site_data(tmp_path, monkeypatch):
             for m in ("model", "championship")
             for k in ("log_loss_win", "winner_hit", "log_loss_pole")
         ],
+    }
+    files["drivers"] = [
+        {
+            "driver_id": "alpha",
+            "full_name": "Alpha",
+            "constructor_id": "red",
+            "team_name": "Red",
+            "team_color": "FF0000",
+            "traits": [
+                {
+                    "trait": "quali_pace",
+                    "value": -0.3,
+                    "se": 0.1,
+                    "grid_rank": 1,
+                    "grid_size": 2,
+                    "verdict": "clearly better",
+                    "data": "lots of data",
+                },
+                {
+                    "trait": "wet_skill",
+                    "value": 0.0,
+                    "se": 0.2,
+                    "grid_rank": 2,
+                    "grid_size": 2,
+                    "verdict": "not clear",
+                    "data": "little data",
+                },
+            ],
+        }
+    ]
+    brief = {"headline": "Alpha leads", "body": "Alpha wins 60%.", "key_points": ["a", "b", "c"]}
+    files["insights"] = {
+        "race_brief": {"event": "2026 Test Grand Prix", "stages": {"post_practice": brief}},
+        "reviews": [
+            {
+                "race": "2026 Last GP",
+                "headline": "Close",
+                "verdict": "mixed",
+                "body": "We were close.",
+            }
+        ],
+        "title": {"drivers": {"headline": "Alpha champion", "body": "Done."}},
+        "drivers": {
+            "alpha": {
+                "summary": "Fast.",
+                "strengths": ["qualifying"],
+                "weaknesses": [],
+                "uncertainty": "Wet unknown.",
+            }
+        },
     }
     for name, obj in files.items():
         (out / f"{name}.json").write_text(json.dumps(obj))
