@@ -1,0 +1,43 @@
+# Loads newly landed FIA documents, GDELT headlines and news-feed items into bronze
+# (Auto Loader; each file is read once).
+resources:
+  jobs:
+    news_bronze:
+      name: f1_forecast_news_bronze
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: setup_catalog
+          notebook_task:
+            notebook_path: ../notebooks/00_setup_catalog.py
+            base_parameters:
+              catalog: ${var.catalog}
+
+        - task_key: bronze_fia
+          depends_on:
+            - task_key: setup_catalog
+          notebook_task:
+            notebook_path: ../notebooks/11_bronze_autoloader.py
+            base_parameters:
+              catalog: ${var.catalog}
+              source: fia
+              tables: documents,doc_text
+
+        - task_key: bronze_gdelt
+          depends_on:
+            - task_key: bronze_fia
+          notebook_task:
+            notebook_path: ../notebooks/11_bronze_autoloader.py
+            base_parameters:
+              catalog: ${var.catalog}
+              source: gdelt
+              tables: headlines
+
+        - task_key: bronze_rss
+          depends_on:
+            - task_key: bronze_gdelt
+          notebook_task:
+            notebook_path: ../notebooks/11_bronze_autoloader.py
+            base_parameters:
+              catalog: ${var.catalog}
+              source: rss
+              tables: items

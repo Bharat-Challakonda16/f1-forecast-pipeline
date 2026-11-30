@@ -5,7 +5,16 @@ import pytest
 import f1_forecast
 from f1_forecast.config import load_sources, load_yaml, unverified_sources
 
-EXPECTED_SOURCES = {"jolpica", "fastf1", "openf1", "open_meteo", "gdelt", "rss", "manual"}
+EXPECTED_SOURCES = {
+    "jolpica",
+    "fastf1",
+    "openf1",
+    "open_meteo",
+    "fia",
+    "gdelt",
+    "rss",
+    "manual",
+}
 
 
 def test_package_imports():
@@ -24,9 +33,9 @@ def test_http_sources_have_https_urls():
             assert url.startswith("https://"), f"{name}: {url}"
 
 
-def test_only_later_phase_sources_remain_unverified():
-    # Phase 1 sources were checked against live docs on 2026-11-15.
-    assert set(unverified_sources()) == {"gdelt", "rss"}
+def test_all_sources_verified():
+    # Phase 1 sources checked against live docs on 2026-11-15; FIA, GDELT, feeds 2026-11-30.
+    assert set(unverified_sources()) == set()
 
 
 def test_load_yaml_rejects_non_mapping(tmp_path: Path):

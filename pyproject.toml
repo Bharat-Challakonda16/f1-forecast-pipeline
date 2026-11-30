@@ -17,6 +17,7 @@ dependencies = [
     "pyarrow>=17",
     "scipy>=1.11",
     "pandas>=2.2",
+    "pypdf>=5.0",  # FIA documents (Phase 6)
 ]
 
 [project.optional-dependencies]

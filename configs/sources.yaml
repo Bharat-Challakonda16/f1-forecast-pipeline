@@ -107,18 +107,45 @@ sources:
         - { calls: 9000, period_s: 86400 }
     docs: "https://open-meteo.com/en/docs"
 
+  fia:
+    description: "FIA F1 documents: car upgrades, PU elements, entry lists, stewards' decisions"
+    base_url: "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14"
+    auth: none
+    # robots.txt (checked 2026-11-30): Crawl-delay 10; /documents and /system/files allowed.
+    rate_limit:
+      min_interval_s: 10.5
+    first_season: 2019
+
   gdelt:
-    description: "News discovery (Phase 6). Store headline/link/source/date/short summary only."
+    description: "News headlines with timestamps (2017+). Store headline/link/source/date only."
     base_url: "https://api.gdeltproject.org/api/v2/doc/doc"
     auth: none
-    enabled: false
-    verify: true
+    # Published: one request every 5 s, but in practice a second request within a minute or
+    # two earns a ~15 min block (429 with a text body; seen 2026-11-30). So: one request
+    # every 2 minutes, stop at the first refusal; the history fills in over ~2 weeks.
+    rate_limit:
+      min_interval_s: 120
+    # Specialist F1 sites only: less noise, and a 4-day window fits under the 250 cap.
+    # The API rejects keywords under 3 letters ("f1") and long queries (12 sites was too long).
+    query: >-
+      "formula 1" (domain:autosport.com OR domain:motorsport.com OR domain:formula1.com OR
+      domain:the-race.com OR domain:planetf1.com OR domain:racefans.net)
+    max_records: 250         # API maximum per request; fuller windows are split
+    window_days_before: 10   # headlines from 10 days before race day...
+    window_days_after: 1     # ...to the day after
+    first_season: 2018
 
   rss:
-    description: "F1 news feeds (Phase 6). Never store full article text."
-    enabled: false
-    feeds: []                # curated in Phase 6; each entry: {name, url, credibility_prior}
-    verify: true
+    description: "F1 news feeds, saved from 2026-11-30 on (no history). Never store full text."
+    auth: none
+    rate_limit:
+      min_interval_s: 2
+    summary_max_chars: 300
+    feeds:
+      - { name: formula1, url: "https://www.formula1.com/en/latest/all.xml" }
+      - { name: motorsport, url: "https://www.motorsport.com/rss/f1/news/" }
+      - { name: autosport, url: "https://www.autosport.com/rss/f1/news/" }
+      - { name: the_race, url: "https://www.the-race.com/category/formula-1/rss/" }
 
   manual:
     description: "Hand-curated circuit metadata and the 2027 calendar until APIs publish it"
