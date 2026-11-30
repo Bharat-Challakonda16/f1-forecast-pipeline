@@ -162,6 +162,71 @@ st.dataframe(
     width="stretch",
 )
 
+# ------------------------------------------------------------------ news
+news = race.get("news") or {}
+if any(news.get(k) for k in ("grid_penalties", "upgrades", "headlines")):
+    names = (load("season") or {}).get("names", {})
+
+    def nm(i: str | None) -> str:
+        return names.get(i, i) if i else ""
+
+    def md(s: str) -> str:  # headline text as plain text in markdown
+        return s.replace("\\", "\\\\").replace("$", "\\$").replace("[", "(").replace("]", ")")
+
+    st.subheader("News this weekend")
+    st.caption(
+        "From official FIA documents and F1 news sites, read by AI (Claude) and checked "
+        "against the documents. Grid penalties are already in the forecast; upgrades and "
+        "headlines are shown for context."
+    )
+    pens = news.get("grid_penalties") or []
+    if pens:
+        st.markdown("**Grid penalties** (applied in the forecast)")
+        for p in pens:
+            what = "back of the grid" if p["places"] >= 99 else f"{p['places']} places"
+            st.markdown(
+                f"- {nm(p['driver_id'])}: {what}, {md(p.get('reason') or '')} "
+                f"([FIA document]({p['url']}))"
+            )
+    ups = news.get("upgrades") or []
+    if ups:
+        st.markdown("**New car parts** (the FIA's official list for this race)")
+        teams: dict[str, list[dict]] = {}
+        for u in ups:
+            teams.setdefault(u["constructor_id"], []).append(u)
+        none = [nm(t) for t, parts in teams.items() if not parts[0].get("component")]
+        for t, parts in sorted(teams.items(), key=lambda kv: -len(kv[1])):
+            parts = [p for p in parts if p.get("component")]
+            if not parts:
+                continue
+            perf = sum(p.get("reason") == "performance" for p in parts)
+            listed = ", ".join(md(p["component"]) for p in parts[:6])
+            more = f" and {len(parts) - 6} more" if len(parts) > 6 else ""
+            st.markdown(
+                f"- **{nm(t)}**: {len(parts)} part(s), {perf} for performance: {listed}{more} "
+                f"([FIA document]({parts[0]['url']}))"
+            )
+        if none:
+            st.caption("No new parts: " + ", ".join(sorted(none)))
+    heads = news.get("headlines") or []
+    if heads:
+        kinds = {
+            "injury_illness": "Injury / illness",
+            "driver_change": "Driver change",
+            "car_upgrade": "Upgrade",
+            "grid_penalty": "Penalty",
+            "reliability_problem": "Reliability",
+            "team_change": "Team change",
+        }
+        with st.expander(f"Headlines ({len(heads)})", expanded=not (pens or ups)):
+            for h in heads:
+                who = nm(h.get("driver_id")) or nm(h.get("constructor_id"))
+                st.markdown(
+                    f"- **{kinds.get(h['kind'], h['kind'])}**"
+                    + (f" · {who}" if who else "")
+                    + f": [{md(h['title'])}]({h['url']}) · {h.get('site') or ''}"
+                )
+
 # ------------------------------------------------------------------ how it changed
 if len(labels) > 1:
     st.subheader("How the picture changed over the weekend")

@@ -175,3 +175,32 @@ FROM (
     max(CASE WHEN status = 'completed' THEN race_date END) AS max_done
   FROM ${catalog}.silver.events
 );
+
+-- ------------------------------------------------------------------ news (Phase 6)
+
+SELECT 'news: FIA documents matched to a round with a publish time', 'warn', count(*),
+       array_join(slice(collect_list(concat(season, ' ', fia_event, ': ', title)), 1, 5), ', ')
+FROM ${catalog}.silver.fia_documents
+WHERE round IS NULL OR published_utc IS NULL;
+
+SELECT 'news: grid penalty places 1-99 and driver known', 'error', count(*),
+       array_join(slice(collect_list(concat(season, '/', round, ' ', driver_id, '=', places)), 1, 5), ', ')
+FROM ${catalog}.silver.grid_penalties
+WHERE places NOT BETWEEN 1 AND 99 OR driver_id IS NULL;
+
+SELECT 'news: grid penalty published before the start it applies to', 'error', count(*),
+       array_join(slice(collect_list(concat(season, '/', round, ' ', driver_id)), 1, 5), ', ')
+FROM ${catalog}.silver.grid_penalties
+WHERE published_utc >= target_start_utc;
+
+SELECT 'unique: car upgrade part per team, round', 'error', count(*),
+       array_join(slice(collect_list(concat(season, '/', round, ' ', constructor_id, '#', part_no)), 1, 5), ', ')
+FROM (
+  SELECT season, round, constructor_id, part_no FROM ${catalog}.silver.car_upgrades
+  WHERE part_no IS NOT NULL GROUP BY ALL HAVING count(*) > 1
+);
+
+SELECT 'news: tagged headline matched to a race', 'warn', count(*),
+       array_join(slice(collect_list(concat(seen_utc, ' ', title)), 1, 5), ', ')
+FROM ${catalog}.silver.news_headlines
+WHERE round IS NULL;

@@ -51,9 +51,9 @@ from f1_forecast.predict.review import (
 from f1_forecast.predict.scenarios import championship_scenarios
 from f1_forecast.sim.blend import QUALI_BLEND, QUALI_COLS, blend_many
 from f1_forecast.sim.inputs import load_event_inputs
-from f1_forecast.sim.scenario import Bundle
+from f1_forecast.sim.scenario import Bundle, merge_penalties
 from f1_forecast.sim.season import simulate_season
-from f1_forecast.sim.weekend import simulate_weekend
+from f1_forecast.sim.weekend import apply_grid_penalties, simulate_weekend
 
 log = logging.getLogger(__name__)
 
@@ -149,7 +149,51 @@ def names(ctx: Ctx) -> tuple[pd.DataFrame, pd.DataFrame]:
 # --------------------------------------------------------------------------- forecast
 
 
-def forecast_next(ctx: Ctx, ev_info: dict, today: date, sims: int):
+def weekend_news(ctx: Ctx, season: int, rnd: int) -> dict[str, list[dict]]:
+    """What is known before this race (silver, Phase 6): grid penalties from the stewards,
+    car upgrades from the FIA upgrade lists, headlines the AI tagged. Empty lists if the
+    news tables aren't there."""
+    where = f"season = {int(season)} AND round = {int(rnd)}"
+    queries = {
+        "grid_penalties": f"""
+            SELECT driver_id, kind, places, reason, title, url, published_utc
+            FROM {CATALOG}.silver.grid_penalties
+            WHERE {where} AND target_session = 'R' ORDER BY published_utc""",
+        "upgrades": f"""
+            SELECT constructor_id, n_parts, part_no, component, area, reason, summary,
+                   published_utc, url
+            FROM {CATALOG}.silver.car_upgrades WHERE {where}
+            ORDER BY constructor_id, part_no""",
+        "headlines": f"""
+            SELECT kind, driver_id, constructor_id, title, url, site, seen_utc
+            FROM {CATALOG}.silver.news_headlines WHERE {where}
+            ORDER BY seen_utc DESC LIMIT 40""",
+    }
+    out: dict[str, list[dict]] = {}
+    for k, sql in queries.items():
+        try:
+            df = ctx.q(sql)
+        except Exception as exc:  # news must never stop the forecast
+            log.warning("news %s: %s", k, exc)
+            df = pd.DataFrame()
+        out[k] = [{c: _clean(v) for c, v in r.items()} for r in df.to_dict("records")]
+    return out
+
+
+def known_penalties(news: dict[str, list[dict]]) -> dict[str, int]:
+    """Grid places per driver from the stewards' decisions published so far."""
+    return merge_penalties(
+        *({r["driver_id"]: int(r["places"])} for r in news.get("grid_penalties", []))
+    )
+
+
+def forecast_next(
+    ctx: Ctx,
+    ev_info: dict,
+    today: date,
+    sims: int,
+    grid_penalties: dict[str, int] | None = None,
+):
     season, rnd = ev_info["season"], ev_info["round"]
     ev = load_event_inputs(season, rnd, today)
     hist = history(ctx, season)
@@ -171,8 +215,17 @@ def forecast_next(ctx: Ctx, ev_info: dict, today: date, sims: int):
         best = qi["best_ms"].astype(float)
         quali_pct = 100 * np.log(best / best.median())
 
+    # known grid penalties: the after-qualifying grid is the qualifying order, so they move
+    # drivers back there too (and in the simulated grids of the earlier stages)
+    pen = {d: p for d, p in (grid_penalties or {}).items() if d in set(ev.drivers["driver_id"])}
     wf = simulate_weekend(
-        ev, sims, practice=practice, grid=grid, quali_pct=quali_pct, grid_table=freq["grid"]
+        ev,
+        sims,
+        practice=practice,
+        grid=grid,
+        quali_pct=quali_pct,
+        grid_table=freq["grid"],
+        grid_penalties=pen or None,
     )
     pred = wf.pred
     for stage, weights in QUALI_BLEND.items():
@@ -194,6 +247,7 @@ def forecast_next(ctx: Ctx, ev_info: dict, today: date, sims: int):
         quali_pct=quali_pct,
         grid_table=freq["grid"],
         calibration=wf.calibration,
+        grid_penalties=pen,
     )
     return ev, wf, pred, bundle
 
@@ -316,12 +370,15 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
     log.info("next event: %s %d/%d", info["event_name"], info["season"], info["round"])
     dn, tn = names(ctx)
 
-    ev, wf, pred, bundle = forecast_next(ctx, info, today, sims)
+    news = weekend_news(ctx, info["season"], info["round"])
+    ev, wf, pred, bundle = forecast_next(ctx, info, today, sims, known_penalties(news))
     stages = [s for s in STAGE_LABELS if s in set(pred["stage"])]
     latest = stages[-1]
     named = with_names(pred, dn, tn)
-    if bundle.grid is not None:  # the actual grid, for the after-qualifying stage
-        slot = dict(zip(ev.drivers["driver_id"], bundle.grid, strict=True))
+    if bundle.grid is not None:  # the starting grid (qualifying order + known penalties)
+        ids = ev.drivers["driver_id"].tolist()
+        start = apply_grid_penalties(np.asarray(bundle.grid, int), ids, bundle.grid_penalties)
+        slot = dict(zip(ids, start, strict=True))
         is_pq = named["stage"] == "post_quali"
         named.loc[is_pq, "grid"] = named.loc[is_pq, "driver_id"].map(slot)
 
@@ -339,6 +396,7 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
         },
         "strategies": strategies(wf.races[latest]),
         "weather": weather_summary(ev),
+        "news": news,
     }
 
     log.info("season simulation")

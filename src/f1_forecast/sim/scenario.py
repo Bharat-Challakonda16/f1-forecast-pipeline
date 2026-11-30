@@ -59,6 +59,8 @@ class Bundle:
     grid_table: pd.DataFrame | None = None
     calibration: PassCalibration | None = None
     names: dict[str, str] = field(default_factory=dict)  # driver / team id -> name
+    # grid penalties already known for this race (places; 99 = back / pit lane)
+    grid_penalties: dict[str, int] = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         ev = self.ev
@@ -79,6 +81,7 @@ class Bundle:
                 "grid_table": _records(self.grid_table),
                 "calibration": None if self.calibration is None else vars(self.calibration),
                 "names": self.names,
+                "grid_penalties": self.grid_penalties,
             }
         )
 
@@ -105,6 +108,7 @@ class Bundle:
             grid_table=pd.DataFrame(d["grid_table"]) if d.get("grid_table") else None,
             calibration=PassCalibration(**cal) if cal else None,
             names=d.get("names") or {},
+            grid_penalties={k: int(v) for k, v in (d.get("grid_penalties") or {}).items()},
         )
 
 
@@ -195,6 +199,15 @@ def apply(b: Bundle, sc: Scenario) -> tuple[Bundle, dict[str, int]]:
     return nb, dict(sc.grid_penalty)
 
 
+def merge_penalties(*many: dict[str, int] | None) -> dict[str, int]:
+    """Places added up per driver; 99 (back of the grid / pit lane) stays 99."""
+    out: dict[str, int] = {}
+    for pen in many:
+        for d, p in (pen or {}).items():
+            out[d] = min(99, out.get(d, 0) + int(p))
+    return out
+
+
 def run(
     b: Bundle,
     sims: int,
@@ -203,7 +216,9 @@ def run(
     replays: int = 0,
     seed: int = 2027,
 ) -> WeekendForecast:
-    """The latest stage of the weekend, as the daily forecast runs it."""
+    """The latest stage of the weekend, as the daily forecast runs it (with the grid
+    penalties already known, plus any extra ``grid_penalties``)."""
+    grid_penalties = merge_penalties(b.grid_penalties, grid_penalties) or None
     practice = b.practice if b.stage in ("post_practice", "post_quali") else None
     grid = b.grid if b.stage == "post_quali" else None
     return simulate_weekend(

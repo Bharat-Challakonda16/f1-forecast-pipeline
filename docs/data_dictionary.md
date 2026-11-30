@@ -66,6 +66,19 @@ Row counts as of **2026-11-24** (data through the 2026 Las Vegas GP, round 21).
 - 2025 Baku qualifying laps come from FastF1 (OpenF1 has none).
 - OpenF1 feeds occasionally include non-F1 cars (2023 Hungary FP1); they are excluded in silver.
 
+## Silver: news (Phase 6)
+
+| Table | Grain | Notes |
+|---|---|---|
+| `fia_documents` | one row per FIA document | `published_utc` (fia.com shows Paris time), round matched by name, else by date |
+| `car_upgrades` | team × round × part | AI-read upgrade lists; `n_parts` 0 = no updates declared |
+| `grid_penalties` | penalty × driver | `places` (99 = back / pit lane), `season`/`round`/`target_session` = the first start after `published_utc` |
+| `news_headlines` | headline (earliest copy) | AI tag `kind`, `driver_id`/`constructor_id`, `seen_utc`, round = first race starting after it |
+
+`gold.team_upgrades`: per team and round, counts of parts by reason and `n_major_aero`
+(performance parts on floor/diffuser/sidepods/engine cover/bodywork), `published_utc`,
+`season_first_round` (new cars, not upgrades).
+
 ## Gold (features)
 
 | Table | Grain | What it holds |

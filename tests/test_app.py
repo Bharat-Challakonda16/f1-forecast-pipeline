@@ -89,6 +89,38 @@ def site_data(tmp_path, monkeypatch):
                     }
                 ],
             },
+            "news": {
+                "grid_penalties": [
+                    {
+                        "driver_id": "alpha",
+                        "kind": "grid_places",
+                        "places": 3,
+                        "reason": "impeding",
+                        "url": "https://fia.test/1",
+                    }
+                ],
+                "upgrades": [
+                    {
+                        "constructor_id": "t1",
+                        "n_parts": 1,
+                        "part_no": 1,
+                        "component": "Floor",
+                        "area": "floor",
+                        "reason": "performance",
+                        "url": "https://fia.test/2",
+                    },
+                    {"constructor_id": "t2", "n_parts": 0, "url": "https://fia.test/2"},
+                ],
+                "headlines": [
+                    {
+                        "kind": "injury_illness",
+                        "driver_id": "alpha",
+                        "title": "Alpha $2m [doubt]",
+                        "url": "https://news.test/1",
+                        "site": "autosport",
+                    }
+                ],
+            },
         },
         "season": {
             "season": 2026,

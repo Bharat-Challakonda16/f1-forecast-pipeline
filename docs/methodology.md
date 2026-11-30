@@ -250,6 +250,35 @@ With a zero wet chance the simulator gives exactly the weather-blind result.
 2025 and 2026; see [backtest_report.md](backtest_report.md#weather-sim_v8). These seasons
 had only 3 wet races and no strongly forecast wet weekend, which is where weather matters.
 
+## News and FIA documents (Phase 6)
+
+**Sources** (all free; headlines and links only, never article text):
+
+- **FIA documents** (2019+): every document of every weekend, with its publish time. The
+  text of the ones that can change a forecast is kept: the upgrade lists ("Car
+  Presentation Submissions", 2024+), power unit elements, entry lists, stewards' decisions.
+- **GDELT** (2018+): headlines from six specialist F1 sites for each race weekend window,
+  with the time GDELT first saw them.
+- **News feeds** (formula1.com, motorsport.com, autosport.com, the-race.com): saved every
+  6 hours from 2026-11-30 (no history).
+
+**The AI news reader** (fast model) turns them into facts: each team's new parts (car area,
+reason), grid penalties (driver, places, which start), and headline tags (injury/illness,
+driver change, upgrade, penalty, reliability, team change). Every answer is checked in
+code: part names must appear in the document, drivers/teams must be on that season's grid,
+grid places must appear in the decision; otherwise one retry, then nothing is kept.
+Stewards' decisions that don't mention the grid are skipped without AI.
+
+**Timing.** Every fact has the time it became public (the FIA's "Published on" time,
+shown in Paris time; a headline's first-seen time). A grid penalty applies to the first
+race start after its publication; a headline belongs to the first race starting after it.
+Backtests use only facts published before each stage's cutoff.
+
+**In the forecast.** Grid penalties known before the race move the driver back in every
+simulated grid and in the after-qualifying grid (the qualifying order, so far without
+penalties; the backtest always used the real starting grid). Upgrades and headlines are
+shown on the site; whether upgrades should change car pace is tested first (step 5).
+
 ## Tyre models (2019+)
 
 - Per stint (≥8 clean laps), lap time is fuel-corrected (`100·ln t + 0.035·lap`) and
