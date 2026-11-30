@@ -41,6 +41,7 @@ from f1_forecast.ingest.stores import make_store
 
 log = logging.getLogger(__name__)
 
+GDELT_COLUMNS = ["url", "title", "seendate", "domain", "language", "sourcecountry"]
 CHUNK_DAYS = 4
 MIN_SLOT = timedelta(hours=6)
 _FMT = "%Y%m%d%H"
@@ -135,9 +136,9 @@ def land_gdelt(
                 }
                 for a in arts
             ] or [
-                {**meta, "url": None}
+                meta
             ]  # an empty window is landed too (not fetched again)
-            store.write(key, records_to_parquet(rows))
+            store.write(key, records_to_parquet(rows, [*meta, *GDELT_COLUMNS]))
             landed += 1
     return landed
 

@@ -110,6 +110,7 @@ Row counts as of **2026-11-24** (data through the 2026 Las Vegas GP, round 21).
 | FIA documents (2019+) | `fia_documents` (every document listed: title, link, publish time as shown on fia.com), `fia_doc_text` (text of kept PDFs, one row per page: upgrade lists, PU elements, entry lists, stewards' decisions, parc fermé changes) | backfilling |
 | GDELT (2018+) | `gdelt_headlines`: headline, link, site, `seendate` (first seen, UTC) for each race weekend window (10 days before to 1 after), 6 specialist F1 sites | backfilling slowly (rate limits) |
 | News feeds (2026-11-30+) | `rss_items`: headline, link, published time, categories, summary cut to 300 chars (formula1.com, motorsport.com, autosport.com, the-race.com) | every 6 h |
+| AI news reader (`ai/news_reader.py`) | `ai_upgrades` (one row per new car part from the FIA upgrade lists: team, component as written, car area, reason; teams without parts get one row with `n_parts` 0), `ai_penalties` (one row per stewards' decision: grid penalties read by AI; decisions that don't mention the grid are `kind = not_read`), `ai_news_tags` (headlines tagged injury/illness, driver change, car upgrade, grid penalty, reliability problem or team change, with driver/team; `kind = none` marks a file read with nothing to tag). Every row has `extract_version` and `model`. | grows with the backfills |
 | Manual seeds | `seed_calendar_2027` (24), `seed_circuits` (28) | |
 
 Every bronze row carries `_source`, `_source_file` and `_ingested_at`.

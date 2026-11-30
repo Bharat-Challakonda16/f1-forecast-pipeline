@@ -41,3 +41,13 @@ resources:
               catalog: ${var.catalog}
               source: rss
               tables: items
+
+        - task_key: bronze_ai
+          depends_on:
+            - task_key: bronze_rss
+          notebook_task:
+            notebook_path: ../notebooks/11_bronze_autoloader.py
+            base_parameters:
+              catalog: ${var.catalog}
+              source: ai
+              tables: upgrades,penalties,news_tags

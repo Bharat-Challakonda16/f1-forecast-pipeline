@@ -110,6 +110,13 @@ class LocalStore:
             return []
         return sorted(p.name for p in folder.iterdir() if p.is_file())
 
+    def list_dirs(self, prefix: str) -> list[str]:
+        """Folder names directly inside ``prefix``."""
+        folder = self._path(prefix)
+        if not folder.is_dir():
+            return []
+        return sorted(p.name for p in folder.iterdir() if p.is_dir())
+
     def exists(self, key: str) -> bool:
         return self._path(key).is_file()
 

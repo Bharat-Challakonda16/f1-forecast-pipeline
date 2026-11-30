@@ -77,9 +77,15 @@ def _as_text(value: Any) -> str | None:
     return json.dumps(value, separators=(",", ":"))
 
 
-def records_to_parquet(records: list[dict[str, Any]]) -> bytes:
-    """Encode API records as Parquet with every column as nullable text (see module doc)."""
-    columns: dict[str, None] = {}
+def records_to_parquet(
+    records: list[dict[str, Any]], columns_first: list[str] | None = None
+) -> bytes:
+    """Encode API records as Parquet with every column as nullable text (see module doc).
+
+    ``columns_first``: columns every file of a table must have (null where a record lacks
+    them), so marker rows ("nothing found") never give a file fewer columns than the rest.
+    """
+    columns: dict[str, None] = dict.fromkeys(columns_first or [])
     for rec in records:
         columns.update(dict.fromkeys(rec))
     table = pa.table(

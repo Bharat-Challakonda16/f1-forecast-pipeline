@@ -184,21 +184,18 @@ def land_event(
             log.warning("%s: %s", d["url"], exc)
             stats["failed"] += 1
             continue
-        rows = [
-            {
-                "season": season,
-                "event": event,
-                "doc_no": d.get("doc_no"),
-                "title": d["title"],
-                "url": d["url"],
-                "published": d.get("published"),
-                "published_tz": d.get("published_tz"),
-                "page": i + 1,
-                "text": text,
-            }
-            for i, text in enumerate(pages)
-        ] or [  # a PDF without pages is landed too, so it isn't fetched again
-            {"season": season, "event": event, "title": d["title"], "url": d["url"], "page": 0}
+        base = {
+            "season": season,
+            "event": event,
+            "doc_no": d.get("doc_no"),
+            "title": d["title"],
+            "url": d["url"],
+            "published": d.get("published"),
+            "published_tz": d.get("published_tz"),
+        }
+        # a PDF without pages is landed too (page 0, no text), so it isn't fetched again
+        rows = [{**base, "page": i + 1, "text": t} for i, t in enumerate(pages)] or [
+            {**base, "page": 0, "text": None}
         ]
         store.write(key, records_to_parquet(rows))
         stats["texts"] += 1

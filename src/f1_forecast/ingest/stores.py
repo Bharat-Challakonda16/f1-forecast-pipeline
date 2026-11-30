@@ -67,6 +67,15 @@ class VolumeStore:
         except NotFound:
             return []
 
+    def list_dirs(self, prefix: str) -> list[str]:
+        from databricks.sdk.errors import NotFound
+
+        try:
+            entries = self.client.files.list_directory_contents(self._path(prefix))
+            return sorted(e.name for e in entries if e.is_directory)
+        except NotFound:
+            return []
+
 
 def make_store(kind: str, location: str) -> Store:
     if kind == "local":

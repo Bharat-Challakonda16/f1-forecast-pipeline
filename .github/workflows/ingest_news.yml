@@ -2,7 +2,8 @@ name: Ingest news
 
 # Every 6 hours: save new items from the F1 news feeds (no Databricks compute; files only).
 # Once a day (05:40 UTC) also: FIA documents (car upgrades, PU elements, entry lists,
-# stewards' decisions) and GDELT headlines, then load everything into bronze.
+# stewards' decisions) and GDELT headlines, the AI news reader over anything new (upgrade
+# lists, grid penalties, headline tags; ai/news_reader.py), then load everything into bronze.
 # The first FIA/GDELT backfill takes several daily runs; each run stops in time and the
 # next one carries on where it left off.
 on:
@@ -41,7 +42,7 @@ jobs:
           cache: pip
 
       - name: Install
-        run: pip install .
+        run: pip install ".[ai]"
 
       - name: Land news feeds
         id: feeds
@@ -58,6 +59,13 @@ jobs:
         if: env.FULL == 'true'
         continue-on-error: true   # GDELT rate-limits hard at times; the next run catches up
         run: python -m f1_forecast.ingest.news --store volume --location "$LANDING" --no-feeds --max-minutes 90
+
+      - name: AI news reader (upgrades, grid penalties, headline tags)
+        if: env.FULL == 'true'
+        continue-on-error: true   # never blocks loading what was downloaded
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -m f1_forecast.ai.news_reader --store volume --location "$LANDING" --budget-usd 1.50
 
       - name: Load bronze tables
         if: env.FULL == 'true'
