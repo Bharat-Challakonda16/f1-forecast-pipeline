@@ -327,7 +327,22 @@ def simulate_race(
     stint = np.zeros((sims, n), int)
     age = np.ones((sims, n))
     stops = np.zeros((sims, n), int)
-    replays = [{"positions": [], "sc": []} for _ in range(min(n_replays, sims))]
+    # sample races recorded lap by lap (app replays): running order, neutralisations, pit
+    # stops, retirements; plus the grid and the order after lap 1
+    replays = [
+        {
+            "grid": grid[r].tolist(),
+            "lap1": order_score[r].argsort().argsort().tolist(),
+            "positions": [],
+            "sc": [],
+            "vsc": [],
+            "pits": [],
+            "out": [],
+            "out_lap1": np.flatnonzero(dnf_lap[r] <= 1).tolist(),
+            "wet": bool(wet[r]),
+        }
+        for r in range(min(n_replays, sims))
+    ]
 
     k_pass = (
         pass_k
@@ -458,6 +473,9 @@ def simulate_race(
         for r, rep in enumerate(replays):
             rep["positions"].append(np.where(alive[r], cum[r], np.inf).argsort().argsort().tolist())
             rep["sc"].append(bool(sc_now[r] or vsc_now[r]))
+            rep["vsc"].append(bool(vsc_now[r]))
+            rep["pits"].append(np.flatnonzero(pitting[r]).tolist())
+            rep["out"].append(np.flatnonzero(dnf_lap[r] == lap).tolist())
 
     # ------------------------------------------------------------------ classification
     finished = dnf_lap > laps
@@ -474,7 +492,16 @@ def simulate_race(
         strategy=labels,
         sc_laps=sc.sum(axis=1),
         passes_per_green_lap=n_passes / max(n_green, 1),
-        replays=[{**r, "driver_ids": drivers["driver_id"].tolist()} for r in replays],
+        replays=[
+            {
+                **rep,
+                "driver_ids": drivers["driver_id"].tolist(),
+                "final": position[r].tolist(),
+                "dnf_cause": dnf_cause[r].tolist(),
+                "strategy": [str(x) for x in labels[r]],
+            }
+            for r, rep in enumerate(replays)
+        ],
     )
 
 

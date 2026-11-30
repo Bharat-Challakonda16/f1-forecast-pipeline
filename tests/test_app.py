@@ -17,6 +17,9 @@ PAGES = [
     "views/accuracy.py",
     "views/about.py",
     "views/drivers.py",
+    "views/whatif.py",
+    "views/replay.py",
+    "views/ask.py",
 ]
 
 

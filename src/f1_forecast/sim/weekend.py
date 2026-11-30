@@ -28,7 +28,7 @@ from f1_forecast.sim.blend import GRID_BLEND, blend, grid_prior
 from f1_forecast.sim.inputs import EventInputs
 from f1_forecast.sim.practice import apply_practice, practice_surprise
 from f1_forecast.sim.quali import QualiResult, observed_team_surprise, simulate_qualifying
-from f1_forecast.sim.race import RaceResult, calibrate_pass_k, simulate_race
+from f1_forecast.sim.race import PassCalibration, RaceResult, calibrate_pass_k, simulate_race
 
 
 @dataclass
@@ -38,6 +38,22 @@ class WeekendForecast:
     qualis: dict[str, QualiResult] = field(default_factory=dict)
     pass_k: float = 0.0
     slipstream: float = 0.0
+    calibration: PassCalibration | None = None
+
+
+def apply_grid_penalties(
+    grid: np.ndarray, driver_ids: list[str], penalties: dict[str, int] | None
+) -> np.ndarray:
+    """Move penalised drivers back ``places`` on the grid (99 = pit lane: last), the
+    others moving up; works on one grid (n,) or simulated grids (sims, n)."""
+    if not penalties:
+        return grid
+    g = np.atleast_2d(np.asarray(grid, float))
+    pen = np.array([penalties.get(d, 0) for d in driver_ids], float)
+    # sort key: dropped places, then a penalised car behind an unpenalised one in the same slot
+    key = g + pen[None, :] + 0.5 * (pen > 0)[None, :]
+    out = key.argsort(axis=1).argsort(axis=1) + 1
+    return out.reshape(np.shape(grid)).astype(int)
 
 
 def _quali_summary(q: QualiResult) -> pd.DataFrame:
@@ -54,11 +70,18 @@ def simulate_weekend(
     quali_pct: pd.Series | None = None,
     grid_table: pd.DataFrame | None = None,
     seed: int = 2027,
+    calibration: PassCalibration | None = None,
+    grid_penalties: dict[str, int] | None = None,
+    replays: int = 0,
 ) -> WeekendForecast:
     """``practice``: this weekend's rows of ``gold.driver_practice_pace`` (None: no
     post_practice stage). ``grid``: actual grid slot per driver in ``ev.drivers`` order and
     ``quali_pct``: qualifying pace (% vs the median) by driver id (None: no post_quali
-    stage). ``grid_table``: grid-slot frequencies for the blend (None: no blend)."""
+    stage). ``grid_table``: grid-slot frequencies for the blend (None: no blend).
+    ``calibration``: overtaking calibration to reuse (skips the slow calibration; the what-if
+    lab passes the daily forecast's). ``grid_penalties``: places by driver id (99 = pit
+    lane), applied to simulated and actual grids. ``replays``: sample races recorded lap
+    by lap, for every stage."""
     rng = np.random.default_rng(seed)
     car_z = rng.standard_normal((sims, len(ev.teams)))
     skill_z = rng.standard_normal((sims, len(ev.drivers)))
@@ -70,8 +93,10 @@ def simulate_weekend(
     q = simulate_qualifying(
         ev.drivers, ev.teams, speed_profile=sp, sims=sims, car_z=car_z, skill_z=skill_z, wet=q_wet
     )
-    calib = calibrate_pass_k(ev.drivers, ev.teams, ev.tyres, ev.circuit, q.grid)
-    common = dict(n_replays=0, car_z=car_z, skill_z=skill_z, wet=r_wet, **calib.race_kwargs())
+    ids = ev.drivers["driver_id"].tolist()
+    q.grid = apply_grid_penalties(q.grid, ids, grid_penalties)
+    calib = calibration or calibrate_pass_k(ev.drivers, ev.teams, ev.tyres, ev.circuit, q.grid)
+    common = dict(n_replays=replays, car_z=car_z, skill_z=skill_z, wet=r_wet, **calib.race_kwargs())
     q_surprise = np.where(q_wet[:, None], 0.0, q.team_surprise)
     pre = simulate_race(
         ev.drivers, ev.teams, ev.tyres, ev.circuit, q.grid, quali_surprise=q_surprise, **common
@@ -86,6 +111,7 @@ def simulate_weekend(
         qp = simulate_qualifying(
             dp, tp, speed_profile=sp, sims=sims, car_z=car_z, skill_z=skill_z, wet=q_wet
         )
+        qp.grid = apply_grid_penalties(qp.grid, ids, grid_penalties)
         qp_surprise = np.where(q_wet[:, None], 0.0, qp.team_surprise)
         pp = simulate_race(
             dp, tp, ev.tyres, ev.circuit, qp.grid, seed=9, quali_surprise=qp_surprise, **common
@@ -93,6 +119,7 @@ def simulate_weekend(
         stages.append(("post_practice", pp, qp.grid, qp))
 
     if grid is not None and quali_pct is not None:
+        grid = apply_grid_penalties(np.asarray(grid, int), ids, grid_penalties)
         obs = observed_team_surprise(ev.drivers, ev.teams, quali_pct, sp)
         if ev.circuit.get("quali_was_wet"):
             obs = np.zeros_like(obs)
@@ -129,4 +156,5 @@ def simulate_weekend(
         qualis={st: qr for st, _, _, qr in stages if qr is not None},
         pass_k=calib.k,
         slipstream=calib.slipstream,
+        calibration=calib,
     )

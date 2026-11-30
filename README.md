@@ -71,13 +71,28 @@ it did better than the simple rules. See [docs/backtest_report.md](docs/backtest
 
 ## The app (Phase 4)
 
-A Streamlit app with four pages:
+A Streamlit app:
 
 - **Next race:** pole / win / podium / points chances for every driver, likely tyre
-  strategies, and how the forecast changed after practice and qualifying.
-- **Championship:** title odds and the likely range of final points.
-- **How accurate:** the backtest against simple rules.
+  strategies, weather, how the forecast changed after practice and qualifying, and an AI
+  race brief.
+- **Championship:** title odds, the likely range of final points and what each contender
+  needs (AI-written from the simulated seasons).
+- **Watch a race:** one simulated race lap by lap, with AI commentary on its key moments.
+- **What-if lab:** ask "what if it rains?" or "Verstappen starts from the pit lane"; the
+  simulator re-runs the race in the app with and without the change.
+- **Drivers:** each driver's traits as the model rates them, with an AI scouting card.
+- **Ask the model:** a chat that answers questions by looking them up in our data.
+- **How accurate:** the backtest against simple rules, and an AI review of every race.
 - **About:** the method and the data sources.
+
+**AI features, kept honest.** The model's numbers never come from the AI. Every text is
+written from facts the pipeline computed. Then every number in it must match those facts,
+and a second, cheaper model checks every claim, including who a number belongs to. A text
+that still fails after one retry is dropped, so the site shows no text rather than a wrong
+one. Texts are only rewritten when their facts change. Each run and each visitor are
+capped, so the whole site costs a few dollars a month (Claude Sonnet 5.5 for the texts,
+Claude Haiku 5.5 for checks, chat and what-ifs). Code: `src/f1_forecast/ai/`.
 
 The `Forecast` workflow runs daily at 10:30 UTC, after the 09:00 data build. It forecasts
 the next race at every stage the data allows, plus the championship. It saves the results

@@ -79,16 +79,32 @@ already in %). Do not calculate new numbers (no differences, sums or averages).
 - Use the names exactly as given."""
 
 
+class Claim(BaseModel):
+    claim: str
+    supported: bool
+    why: str = ""  # for unsupported claims: what the facts say instead
+
+
 class FactCheck(BaseModel):
-    problems: list[str]  # empty = every claim is supported by the facts
+    claims: list[Claim]  # every checkable claim in the text, with a verdict
 
 
-CHECK_SYSTEM = """You are a strict fact-checker. You get FACTS (JSON) and a TEXT written \
-from them. List every claim in the TEXT that the FACTS do not support: a number attached \
-to the wrong driver, team or stage; a comparison the facts contradict ("ahead of", "best", \
-"up from"); results, history or news not in the facts. Opinions and generic phrases \
-("one to watch", "rain is unlikely" when the wet chance is low) are fine. Return an empty \
-list if everything is supported. Be brief: one line per problem."""
+CHECK_SYSTEM = """You are a strict fact-checker. You get FACTS (JSON) and a TEXT written from \
+them. List the TEXT's checkable claims (numbers, who/what they belong to, \
+comparisons such as "ahead of", "best", "up from", results, history, news) and \
+mark each one supported or not by the FACTS. Unsupported: a number attached to \
+the wrong driver, team or stage; a comparison the facts contradict; anything not \
+in the facts. Opinions, generic phrases and statements that the facts don't \
+contain something are fine and need not be listed."""
+
+
+def all_strings(x: Any) -> list[str]:
+    """Every value of a parsed output as text (nested lists / objects included)."""
+    if isinstance(x, dict):
+        return [s for v in x.values() for s in all_strings(v)]
+    if isinstance(x, list):
+        return [s for v in x for s in all_strings(v)]
+    return [] if x is None else [str(x)]
 
 
 def fact_check(client: Any, spend: Spend, what: str, text: str, facts_json: str) -> list[str]:
@@ -111,7 +127,11 @@ def fact_check(client: Any, spend: Spend, what: str, text: str, facts_json: str)
     spend.add(CHECK_MODEL, resp.usage, f"check:{what}")
     if resp.parsed_output is None:
         return ["fact check did not complete"]
-    return resp.parsed_output.problems
+    return [
+        f"{c.claim} ({c.why})" if c.why else c.claim
+        for c in resp.parsed_output.claims
+        if not c.supported
+    ]
 
 
 def write(
@@ -148,8 +168,7 @@ def write(
         if resp.stop_reason != "end_turn" or out is None:
             log.warning("%s: stopped with %s", what, resp.stop_reason)
             return None
-        parts = [" ".join(v) if isinstance(v, list) else str(v) for v in out.model_dump().values()]
-        text = "\n".join(parts)
+        text = "\n".join(all_strings(out.model_dump()))
         bad = unsupported_numbers(text, facts)
         if bad:
             feedback = (

@@ -33,6 +33,15 @@ st.markdown(f"""
 6. **Checked honestly.** Every past race is predicted again using only what was known
    before it, and compared with simple rules (see *How accurate*).
 
+### The AI parts
+
+The race briefs, reviews, title explanations, driver cards, commentary, what-if
+explanations and chat answers are written by AI (Claude, by Anthropic). The AI never
+produces the forecasts: it only puts our model's numbers into words. Every number it
+writes is checked against our data, and a second AI checks every claim before anything is
+shown. In the what-if lab the AI only translates your question into simulator settings;
+the simulator does the rest.
+
 ### Data sources
 
 - [Jolpica-F1](https://github.com/jolpica/jolpica-f1): results since 2001

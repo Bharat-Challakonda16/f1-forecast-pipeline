@@ -159,7 +159,8 @@ def test_race_brief_facts_in_percent_with_changes():
         "retire_pct": None,
     }
     moves = {m["driver"]: m for m in f["biggest_changes"]}
-    assert moves["B"]["win_pct_before"] == 20 and moves["B"]["win_pct_now"] == 35
+    assert moves["B"]["win_pct_before_the_weekend"] == 20
+    assert moves["B"]["win_pct_after_practice"] == 35
     assert f["weather"]["track_temperature_c"] == 27
 
 
@@ -180,7 +181,8 @@ class FakeClient:
         self.calls.append(kw)
         schema = kw["output_format"]
         if schema.__name__ == "FactCheck":
-            out = schema(problems=self.checks.pop(0) if self.checks else [])
+            bad = self.checks.pop(0) if self.checks else []
+            out = schema(claims=[{"claim": c, "supported": False} for c in bad])
         else:
             out = schema(**self.texts.pop(0))
         usage = SimpleNamespace(input_tokens=1000, output_tokens=200)
@@ -275,3 +277,46 @@ def test_review_counts_retirements_without_a_position():
     race = {"season": 2026, "round": 22, "event_name": "GP", "race_date": "2026-11-29"}
     f = review_facts(race, result, preds, {}, was_wet=False)
     assert f["retired"] == ["z"] and f["stages"][0]["favourite_retired"]
+
+
+class FakeChatClient:
+    """First reply calls race_forecast; second answers with the given text."""
+
+    def __init__(self, answers):
+        self.answers, self.calls = list(answers), []
+        self.messages = self
+
+    def create(self, **kw):
+        self.calls.append(kw)
+        usage = SimpleNamespace(input_tokens=500, output_tokens=100)
+        if len(self.calls) % 2 == 1:
+            block = SimpleNamespace(
+                type="tool_use", id="t1", name="race_forecast", input={"stage": "latest"}
+            )
+            return SimpleNamespace(content=[block], usage=usage, stop_reason="tool_use")
+        text = SimpleNamespace(type="text", text=self.answers.pop(0))
+        return SimpleNamespace(content=[text], usage=usage, stop_reason="end_turn")
+
+    def parse(self, **kw):  # the fact check: always fine
+        out = kw["output_format"](claims=[])
+        usage = SimpleNamespace(input_tokens=100, output_tokens=20)
+        return SimpleNamespace(parsed_output=out, usage=usage, stop_reason="end_turn")
+
+
+def test_chat_answers_from_tools_and_rejects_invented_numbers():
+    from f1_forecast.ai.chat import FALLBACK, ChatData, ask
+
+    data = ChatData(race={**RACE, "latest_stage": "post_practice"})
+    ok = ask(FakeChatClient(["B wins 35% of our simulations."]), Spend(), data, "Favourite?")
+    assert ok.ok and ok.tools_used == ["race_forecast"] and "35%" in ok.text
+    bad = ask(FakeChatClient(["B wins 61%.", "B wins 62%."]), Spend(), data, "Favourite?")
+    assert not bad.ok and bad.text == FALLBACK
+
+
+def test_chat_tool_errors_are_reported_not_raised():
+    from f1_forecast.ai.chat import ChatData
+
+    d = ChatData(race={**RACE, "latest_stage": "post_practice"}, drivers=[])
+    assert "error" in d.call("driver_profile", {"driver": "Nobody"})
+    assert "error" in d.call("race_forecast", {"stage": "post_quali"})
+    assert d.call("race_forecast", {"stage": "latest", "driver": "b"})["driver"]["win_pct"] == 35

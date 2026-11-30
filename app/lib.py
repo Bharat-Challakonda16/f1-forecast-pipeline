@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 import json
+import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "site_data"
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "site_data"
+# the simulator and AI code (src/f1_forecast) run inside the app for the what-if lab
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
 
 DISCLAIMER = (
     "Unofficial fan project, not affiliated with Formula 1, the FIA or any team. "
@@ -74,3 +80,61 @@ def ai_text(t: dict | None, *, headline_level: str = "subheader") -> bool:
             st.markdown(f"- {k}")
         st.caption(AI_NOTE)
     return True
+
+
+# ---------------------------------------------------------------------- live AI features
+SESSION_LIMIT = {"whatif": 5, "chat": 10, "replay": 10}  # per visitor session
+DAILY_LIMIT = {
+    "whatif": 150,
+    "chat": 300,
+    "replay": 300,
+}  # whole site, per UTC day (per app process)
+
+
+@st.cache_resource
+def _daily_counter() -> dict:
+    return {}
+
+
+def allowance(feature: str) -> str | None:
+    """None if this visitor may use ``feature`` once more (and counts it), else the reason."""
+    used = st.session_state.setdefault(f"used_{feature}", 0)
+    if used >= SESSION_LIMIT[feature]:
+        return (
+            f"You've used your {SESSION_LIMIT[feature]} tries for this visit. Thanks for playing!"
+        )
+    day = datetime.now(UTC).date().isoformat()
+    counter = _daily_counter()
+    if counter.get((feature, day), 0) >= DAILY_LIMIT[feature]:
+        return "The site's daily limit for this feature is reached. Try again tomorrow."
+    counter[(feature, day)] = counter.get((feature, day), 0) + 1
+    st.session_state[f"used_{feature}"] = used + 1
+    return None
+
+
+def ai_client():
+    """Anthropic client from the app's secrets, or None if AI is not set up here."""
+    import os
+
+    try:
+        key = st.secrets["ANTHROPIC_API_KEY"]
+    except Exception:
+        # local runs: the project's gitignored .env
+        from dotenv import load_dotenv
+
+        load_dotenv(ROOT / ".env")
+        key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        return None
+    import anthropic
+
+    return anthropic.Anthropic(api_key=key, max_retries=2, timeout=60.0)
+
+
+@st.cache_resource
+def sim_bundle(generated_at: str):
+    """The next race's simulation inputs (cached per forecast run)."""
+    from f1_forecast.sim.scenario import Bundle
+
+    d = load("sim_inputs")
+    return Bundle.from_dict(d) if d else None

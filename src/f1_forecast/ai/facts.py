@@ -9,6 +9,11 @@ from __future__ import annotations
 
 from typing import Any
 
+STAGE_KEY = {
+    "pre_weekend": "before_the_weekend",
+    "post_practice": "after_practice",
+    "post_quali": "after_qualifying",
+}
 STAGE_TEXT = {
     "pre_weekend": "before the weekend (model only)",
     "post_practice": "after practice (practice lap times included)",
@@ -45,6 +50,8 @@ def race_brief_facts(race: dict, stage: str, sims: int) -> dict[str, Any]:
         }
         if stage != "post_quali" and r.get("p_pole") is not None:
             d["pole_pct"] = pct(r["p_pole"])
+        if stage == "post_quali" and r.get("grid") is not None:
+            d["starts_from"] = int(r["grid"])
         drivers.append(d)
     facts: dict[str, Any] = {
         "race": ev["event_name"],
@@ -69,12 +76,16 @@ def race_brief_facts(race: dict, stage: str, sims: int) -> dict[str, Any]:
             before, after = pct(p.get("p_win")), pct(r.get("p_win"))
             if before is not None and after is not None and abs(after - before) >= 3:
                 moves.append(
-                    {"driver": r["full_name"], "win_pct_before": before, "win_pct_now": after}
+                    {
+                        "driver": r["full_name"],
+                        f"win_pct_{STAGE_KEY[stages[i - 1]]}": before,
+                        f"win_pct_{STAGE_KEY[stage]}": after,
+                        "_size": abs(after - before),
+                    }
                 )
         facts["changes_since"] = STAGE_TEXT[stages[i - 1]]
-        facts["biggest_changes"] = sorted(
-            moves, key=lambda m: -abs(m["win_pct_now"] - m["win_pct_before"])
-        )[:4]
+        moves = sorted(moves, key=lambda m: -m["_size"])[:4]
+        facts["biggest_changes"] = [{k: v for k, v in m.items() if k != "_size"} for m in moves]
     wx = race.get("weather") or {}
     if wx:
         facts["weather"] = {

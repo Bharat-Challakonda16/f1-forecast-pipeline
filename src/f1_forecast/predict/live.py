@@ -51,6 +51,7 @@ from f1_forecast.predict.review import (
 from f1_forecast.predict.scenarios import championship_scenarios
 from f1_forecast.sim.blend import QUALI_BLEND, QUALI_COLS, blend_many
 from f1_forecast.sim.inputs import load_event_inputs
+from f1_forecast.sim.scenario import Bundle
 from f1_forecast.sim.season import simulate_season
 from f1_forecast.sim.weekend import simulate_weekend
 
@@ -182,7 +183,19 @@ def forecast_next(ctx: Ctx, ev_info: dict, today: date, sims: int):
         pred.loc[m, list(QUALI_COLS)] = blend_many(
             pred.loc[m].reset_index(drop=True), priors, weights, QUALI_COLS
         )[list(QUALI_COLS)].to_numpy()
-    return ev, wf, pred
+    # everything the app needs to re-run the latest stage (what-if lab, race replays)
+    order = ["pre_weekend", "post_practice", "post_quali"]
+    latest = max(set(pred["stage"]), key=order.index)
+    bundle = Bundle(
+        ev=ev,
+        stage=latest,
+        practice=practice,
+        grid=grid,
+        quali_pct=quali_pct,
+        grid_table=freq["grid"],
+        calibration=wf.calibration,
+    )
+    return ev, wf, pred, bundle
 
 
 def strategies(race) -> dict[str, list[dict]]:
@@ -288,6 +301,7 @@ DRIVER_COLS = [
     "p_dnf",
     "expected_position",
     "expected_points",
+    "grid",
 ]
 
 
@@ -302,10 +316,14 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
     log.info("next event: %s %d/%d", info["event_name"], info["season"], info["round"])
     dn, tn = names(ctx)
 
-    ev, wf, pred = forecast_next(ctx, info, today, sims)
+    ev, wf, pred, bundle = forecast_next(ctx, info, today, sims)
     stages = [s for s in STAGE_LABELS if s in set(pred["stage"])]
     latest = stages[-1]
     named = with_names(pred, dn, tn)
+    if bundle.grid is not None:  # the actual grid, for the after-qualifying stage
+        slot = dict(zip(ev.drivers["driver_id"], bundle.grid, strict=True))
+        is_pq = named["stage"] == "post_quali"
+        named.loc[is_pq, "grid"] = named.loc[is_pq, "driver_id"].map(slot)
 
     next_race = {
         "event": {k: _clean(v) for k, v in info.items()},
@@ -389,6 +407,7 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
     }
 
     drivers_page = driver_profiles(ev.drivers, dn, tn)
+    bundle.names = season["names"]
     reviews = latest_review(ctx, today, dn)
 
     meta = {
@@ -406,6 +425,7 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
         ("season", season),
         ("accuracy", accuracy(ctx)),
         ("drivers", [_clean(d) for d in drivers_page]),
+        ("sim_inputs", bundle.to_dict()),
         ("reviews", [_clean(r) for r in reviews]),
         ("meta", meta),
     ):
