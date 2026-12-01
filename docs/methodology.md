@@ -335,6 +335,35 @@ the whole field through physics.
 Mercedes 2020 fastest in medium corners, Williams top-2 on the straights in 2023 and 2024,
 Red Bull 2023 top-2 DRS gain; all pass. 2026 has no DRS (active aero), so no DRS measures.
 
+## Lap simulator (Phase 7)
+
+**Track shapes** (`sim/track.py`, 26 circuits, each from its latest qualifying session with
+OpenF1 positions, 2023+): one lap's positions are ~20 m apart at speed, but ~20 drivers'
+fastest laps sample the lap at different points. Every point is placed on a reference lap,
+averaged in 5 m slots and smoothed; curvature = change of heading per metre. Lengths come
+within ~1% of the official ones and every track turns one full circle. FastF1's 2018–22
+positions are less precise, so the latest OpenF1 season is used for every circuit.
+
+**Physics** (`sim/lapsim.py`, quasi-steady-state): the car is a point mass with tyre grip,
+downforce (grows with v²), drag, engine power, and a traction and a braking share of the
+grip. Corner limit m v² k = mu (m g + ½ ρ ClA v²); a forward pass accelerates (power, grip
+left over from cornering, minus drag and rolling resistance), a backward pass brakes; DRS
+(2018–25) or the 2026 straight mode lowers drag where the drivers use it. ~10 ms per lap.
+
+**Calibration** (`sim/calibrate.py`): curvature from positions is noisy (too gentle in
+short chicanes, too tight in fast bends), so the real speed trace (median of the drivers'
+fastest laps) is aligned with the track and every corner gets an *effective tightness*
+that lets the field-average car reach the real apex speed (this also absorbs banking,
+kerbs and the racing line). Drag, power, traction, braking and the DRS effect of that car
+are then fitted to the straights. Result (`gold.track_calibration`): speed trace r =
+0.93–0.99 (median 0.974), median error 11 kph (2025 sessions 7–8 kph), apex speeds mostly
+within 2–9 kph, lap times within ±1.3 s (Interlagos −2.6 s).
+
+**Limits.** The 2026 cars manage battery energy along each straight (power fades toward
+the end), which a constant-power model can't reproduce: 2026 top speeds come out 10–20 kph
+low and the fitted power / drag are *effective* values, not physical ones. The lab works
+with changes against this calibrated baseline.
+
 ## Tyre models (2019+)
 
 - Per stint (≥8 clean laps), lap time is fuel-corrected (`100·ln t + 0.035·lap`) and

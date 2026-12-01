@@ -73,3 +73,6 @@ jobs:
         run: |
           python -m f1_forecast.features.run_fingerprint
           python -m f1_forecast.ops.run_sql databricks/sql/gold --only 43_car_fingerprints.sql
+
+      - name: Lap simulator tracks (shape + calibration per circuit, latest season)
+        run: python -m f1_forecast.features.run_tracks

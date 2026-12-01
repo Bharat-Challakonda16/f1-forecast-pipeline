@@ -85,6 +85,11 @@ Row counts as of **2026-11-24** (data through the 2026 Las Vegas GP, round 21).
   date per team and round): slow / medium / fast corner speed, straight-line efficiency,
   top speed with and without DRS, DRS gain, braking; all kph vs the field (Phase 7).
 - `quali_best_lap_telemetry` now also has throttle, brake, DRS, gear and rpm.
+- `quali_best_lap_positions`: x / y / z of every driver's fastest qualifying lap, 2023+.
+- `track_models` (per circuit, every 5 m: distance, x, y, curvature measured and effective,
+  DRS / straight-mode share, real median speed) and `track_calibration` (per circuit: the
+  field-average car and how well the simulated lap matches the real one), from
+  `features/run_tracks.py` (Phase 7 lap simulator).
 
 
 | Table | Grain | What it holds |
