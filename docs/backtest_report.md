@@ -1,7 +1,7 @@
 # Backtest report (Phases 3, 5 and 6)
 
 How well the simulator predicts real races, and how that compares with simple rules anyone
-could apply. Model version **`sim_v9`** (field model `field_rw_v2`); the tables below are
+could apply. Model version **`sim_v10`** (field model `field_rw_v2`); the tables below are
 `sim_v7` (weather-blind); weather is compared in [Weather](#weather-sim_v8), grid penalties
 and car upgrades in [News](#news-sim_v9). Numbers are stored in
 `gold.backtest_results` (per-season averages), `gold.backtest_events` (per race),
@@ -140,6 +140,7 @@ about as good on win probabilities (log loss 1.827 vs 1.807, Brier slightly bett
 | sim_v7 | + after-practice stage (same numbers for the stages above; after practice: 1.575) | 1.646 | 1.103 | 71% |
 | sim_v8 | + weather: wet chances, wet sessions simulated, forecast track temperature | 1.661 | 1.106 | 71% |
 | sim_v9 | + grid penalties known before each stage (AI-read stewards' decisions) | 1.661 | 1.106 | 71% |
+| sim_v10 | + winter carry-over and a slower start for brand-new teams (season openers only) | 1.655 | 1.106 | 71% |
 
 ## Weather (sim_v8)
 
@@ -205,6 +206,25 @@ The placebo (an upgrade that hasn't happened yet) "predicts" as much as the real
 every difference is small next to a team's usual ±3 places per race: **no reliable effect.**
 Real gains already show up in practice times and results, which the model uses. Upgrades
 are shown on the site for context.
+
+## Constructor development (sim_v10)
+
+Only each season's first race changes (from round 2 the season's own data takes over), so
+two backtest races; the main evidence is the out-of-sample test on 70 season starts in the
+[methodology](methodology.md#constructor-development-phase-6). Model only:
+
+| Opener | Stage | Winner log loss v9 | v10 | Order (Spearman) v9 | v10 |
+|---|---|---|---|---|---|
+| 2025 Australia | Before the weekend | 1.668 | 1.804 | 0.535 | 0.581 |
+| 2025 Australia | After practice | 1.663 | 1.768 | 0.550 | 0.552 |
+| 2026 Australia | Before the weekend | 2.382 | **2.259** | 0.325 | **0.465** |
+| 2026 Australia | After practice | 1.643 | 1.611 | 0.516 | 0.536 |
+
+The running order improved at both openers; the 2025 winner forecast got worse (Norris
+won, and McLaren's end-of-2024 advantage is now partly shrunk). In 2026 most of the gain
+comes from Cadillac (10.5% → 0.4% to win, it qualified last); Cadillac is one of the five
+new teams the new-team rule was learned from, so that part is not an independent test.
+Season averages move by less than 0.01.
 
 ## Calibration (2026, before the weekend)
 

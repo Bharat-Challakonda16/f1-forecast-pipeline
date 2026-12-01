@@ -3,7 +3,13 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from f1_forecast.sim.field_inputs import NEW_SEASON_CAR_SD, apply_field_effects
+from f1_forecast.sim.field_inputs import (
+    NEW_TEAM_SD,
+    WINTER_CARRY,
+    WINTER_SD,
+    apply_field_effects,
+    team_inputs,
+)
 
 
 def effects() -> pd.DataFrame:
@@ -95,14 +101,61 @@ def test_new_season_rookie_and_new_team():
     )
     t = t.set_index("constructor_id")
     d = d.set_index("driver_id")
-    # williams: last season's car, winter uncertainty, no track adjustment carried over
-    assert t.loc["williams", "car_quali"] == 0.5
-    assert np.isclose(t.loc["williams", "car_quali_se"], np.hypot(0.1, NEW_SEASON_CAR_SD))
+    # williams: last season's car (the only 2025 car, so no gap to shrink), rule-change winter
+    # uncertainty (2026), no track adjustment carried over
+    assert np.isclose(t.loc["williams", "car_quali"], 0.5)
+    carry, sd = WINTER_CARRY["quali"][1], WINTER_SD["quali"][1]
+    assert np.isclose(t.loc["williams", "car_quali_se"], np.hypot(carry * 0.1, sd))
     assert t.loc["williams", "track_adj_quali"] == 0.0
-    assert t.loc["newteam", "car_quali_se"] == 1.0
+    assert t.loc["newteam", "car_quali_se"] == NEW_TEAM_SD
     # hadjar carried one season with drift; rookie at the prior
     assert np.isclose(d.loc["hadjar", "quali_pace_se"], np.hypot(0.1, 0.1))
     assert d.loc["rookie", "quali_pace"] == 0.0 and d.loc["rookie", "quali_pace_se"] == 0.3
+
+
+def cars(rows) -> pd.DataFrame:
+    return pd.DataFrame(
+        [
+            {
+                "effect": "car",
+                "constructor_id": t,
+                "season": s,
+                "round": r,
+                "value": v,
+                "std_err": 0.1,
+                "speed_profile": None,
+            }
+            for t, s, r, v in rows
+        ]
+    )
+
+
+def test_normal_winter_shrinks_gaps_to_the_field():
+    e = cars([("fast", 2026, 22, -1.0), ("slow", 2026, 22, 1.0), ("fast", 2026, 10, 0.0)])
+    out = team_inputs(e, ["fast", "slow"], 2027, None, "race").set_index("constructor_id")
+    carry, sd = WINTER_CARRY["race"][0], WINTER_SD["race"][0]
+    assert np.isclose(out.loc["fast", "car"], -carry)  # field level 0, gap -1.0 shrunk
+    assert np.isclose(out.loc["slow", "car"], carry)
+    assert np.isclose(out.loc["fast", "car_se"], np.hypot(carry * 0.1, sd))
+    assert set(out["source"]) == {"last_season"}
+
+
+def test_rule_change_winter_keeps_more_order_but_is_less_certain():
+    e = cars([("fast", 2021, 22, -1.0), ("slow", 2021, 22, 1.0)])
+    reset = team_inputs(e, ["fast"], 2022, None, "race").iloc[0]
+    e2 = cars([("fast", 2022, 22, -1.0), ("slow", 2022, 22, 1.0)])
+    normal = team_inputs(e2, ["fast"], 2023, None, "race").iloc[0]
+    assert reset["car"] < normal["car"]  # more of the gap kept (more negative = faster)
+    assert reset["car_se"] > normal["car_se"]
+
+
+def test_renamed_team_continues_its_predecessor():
+    e = cars([("sauber", 2025, 24, 0.8), ("mclaren", 2025, 24, -0.8)])
+    out = team_inputs(e, ["audi", "cadillac"], 2026, None, "race").set_index("constructor_id")
+    assert np.isclose(out.loc["audi", "car"], WINTER_CARRY["race"][1] * 0.8)
+    assert out.loc["audi", "source"] == "last_season"
+    assert out.loc["cadillac", "car_se"] == NEW_TEAM_SD  # genuinely new: slow, very uncertain
+    assert out.loc["cadillac", "car"] > out.loc["audi", "car"]
 
 
 def test_second_season_driver_gets_young_step():

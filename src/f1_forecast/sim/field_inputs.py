@@ -9,7 +9,9 @@ Per kind (``quali`` / ``race``):
 
 Everything is % of lap time, lower = faster, on the same scale (relative to the session
 median), so ``car + track adj + driver pace`` is a driver's expected pace this weekend.
-A new season (no rounds yet) starts from last season's final car with wide uncertainty.
+A new season (no rounds yet) starts from last season's final car, its gap to the field
+shrunk by the measured winter carry-over (``WINTER_CARRY``), with the measured winter
+uncertainty (``WINTER_SD``); a renamed team continues its predecessor (``TEAM_LINEAGE``).
 """
 
 from __future__ import annotations
@@ -19,7 +21,34 @@ import pandas as pd
 
 from f1_forecast.features.field_model import experience_index
 
-NEW_SEASON_CAR_SD = 0.6  # % lap: how far a car can move over a winter (rule changes: more)
+# Winter carry-over (Phase 6, docs/methodology.md#constructor-development): next season's
+# first car vs last season's final car, both relative to the field, 2011-2026 field-model
+# fits. Normal winters keep ~71% (race) / ~78% (quali) of the gap; after a big regulation
+# change the order carries over about as much but the swings are larger. Learned on
+# 2011-2019 and checked on 2020-2026 starts: race-pace error 0.40% -> 0.35% of lap time.
+REGULATION_RESETS = frozenset({2014, 2017, 2022, 2026})
+WINTER_CARRY = {"quali": (0.78, 0.90), "race": (0.71, 0.90)}  # (normal, rule change)
+WINTER_SD = {"quali": (0.59, 0.75), "race": (0.51, 0.65)}  # % lap, (normal, rule change)
+# successor -> predecessor, so a renamed team starts from its old car
+TEAM_LINEAGE = {
+    "racing_point": "force_india",
+    "aston_martin": "racing_point",
+    "alphatauri": "toro_rosso",
+    "rb": "alphatauri",
+    "alfa": "sauber",
+    "sauber": "alfa",
+    "audi": "sauber",
+    "alpine": "renault",
+    "renault": "lotus_f1",
+    "lotus_f1": "renault",
+    "caterham": "lotus_racing",
+    "marussia": "virgin",
+    "manor": "marussia",
+}
+# Brand-new teams start slower than the field: Lotus / Virgin / HRT 2010 about +3%, Haas
+# 2016 +0.2-0.4%, Cadillac 2026 +2.2-2.4% of lap time (first car, 2010-2026 fits).
+NEW_TEAM_GAP = 2.0  # % lap slower than the field average
+NEW_TEAM_SD = 1.2
 ROOKIE_SKILL_SD = 0.3
 # Remaining weekend-to-weekend team form once car-per-round and car x track type are
 # modelled: teammates' shared deviation (dry 2014-2026) is 0.34% (quali) / 0.28% (race)
@@ -32,32 +61,62 @@ def _hyper(e: pd.DataFrame, name: str, default: float) -> float:
     return float(v.iloc[0]) if len(v) else default
 
 
-def team_inputs(e: pd.DataFrame, teams: list[str], season: int, speed_profile: str | None):
+def season_end_field(car: pd.DataFrame, season: int) -> float:
+    """Mean of every team's final car of ``season`` (the field level the gaps are taken from)."""
+    s = car[car["season"] == season]
+    if s.empty:
+        return 0.0
+    return float(s.sort_values("round").groupby("constructor_id")["value"].last().mean())
+
+
+def team_inputs(
+    e: pd.DataFrame,
+    teams: list[str],
+    season: int,
+    speed_profile: str | None,
+    kind: str = "race",
+):
     """(car, car_se, track_adj, source) per team for one kind's effects ``e``."""
-    car = e[e["effect"] == "car"]
+    car = e[e["effect"] == "car"].copy()
+    car["season"] = car["season"].astype(int)
+    car["round"] = car["round"].astype(int)
+    car["value"] = car["value"].astype(float)
+    car["std_err"] = car["std_err"].astype(float)
     ctype = e[e["effect"] == "car_type"]
     upgrade = _hyper(e, "sigma_upgrade", 0.15)
+    reset = int(season in REGULATION_RESETS)
+    carry, winter_sd = WINTER_CARRY[kind][reset], WINTER_SD[kind][reset]
     rows = []
     for t in teams:
         c = car[(car["constructor_id"] == t) & (car["season"] <= season)]
+        if (c.empty or int(c["season"].max()) < season - 1) and t in TEAM_LINEAGE:
+            # renamed team without a car under this name last season: its predecessor's
+            prev = car[(car["constructor_id"] == TEAM_LINEAGE[t]) & (car["season"] == season - 1)]
+            c = pd.concat([c, prev]) if not prev.empty else c
         if c.empty:
             rows.append((t, np.nan, np.nan, 0.0, "missing"))
             continue
         last = c.sort_values(["season", "round"]).iloc[-1]
         same = int(last["season"]) == season
-        se = np.hypot(last["std_err"], upgrade if same else NEW_SEASON_CAR_SD)
+        if same:
+            value, se = float(last["value"]), float(np.hypot(last["std_err"], upgrade))
+        else:  # new season: last season's final gap to the field, partly carried over
+            field = season_end_field(car, int(last["season"]))
+            value = field + carry * (float(last["value"]) - field)
+            se = float(np.hypot(carry * last["std_err"], winter_sd))
         ct = ctype[
             (ctype["constructor_id"] == t)
             & (ctype["season"] == last["season"])
             & (ctype["speed_profile"] == speed_profile)
         ]
         adj = float(ct["value"].iloc[0]) if same and len(ct) else 0.0
-        rows.append((t, float(last["value"]), float(se), adj, "fitted" if same else "last_season"))
+        rows.append((t, value, se, adj, "fitted" if same else "last_season"))
     out = pd.DataFrame(rows, columns=["constructor_id", "car", "car_se", "track_adj", "source"])
     missing = out["car"].isna()
-    if missing.any():  # new team: field-average car, very uncertain
-        out.loc[missing, "car"] = out.loc[~missing, "car"].mean() if (~missing).any() else 0.0
-        out.loc[missing, "car_se"] = 1.0
+    if missing.any():  # brand-new team: slower than the field on average, very uncertain
+        field = out.loc[~missing, "car"].mean() if (~missing).any() else 0.0
+        out.loc[missing, "car"] = field + NEW_TEAM_GAP
+        out.loc[missing, "car_se"] = NEW_TEAM_SD
     return out
 
 
@@ -133,7 +192,7 @@ def apply_field_effects(
         e = effects[effects["kind"] == kind]
         if e.empty:
             continue
-        ti = team_inputs(e, teams["constructor_id"].tolist(), season, speed_profile)
+        ti = team_inputs(e, teams["constructor_id"].tolist(), season, speed_profile, kind)
         ti = ti.set_index("constructor_id").reindex(teams["constructor_id"])
         teams[f"car_{kind}"] = ti["car"].to_numpy()
         teams[f"car_{kind}_se"] = ti["car_se"].to_numpy()

@@ -279,6 +279,36 @@ simulated grid and in the after-qualifying grid (the qualifying order, so far wi
 penalties; the backtest always used the real starting grid). Upgrades and headlines are
 shown on the site only: upgrades did not predict beating the model (see the backtest report).
 
+## Constructor development (Phase 6)
+
+Within a season the field model's car is a random walk per round (upgrades show up as
+steps). Between seasons the forecast needs a starting point for each car before the first
+race; measured on the 2010–2026 field-model fits (car relative to the field, first round
+vs last season's final round, 166 team-seasons, renamed teams linked to their
+predecessor):
+
+- **Normal winters** keep about **71%** (race pace) / **78%** (qualifying pace) of a
+  team's gap to the field: the field closes up. Learned on 2011–2019 and checked on the
+  2020–2026 season starts, this cuts the starting-car error from 0.40% to 0.35% of lap
+  time (race) and 0.46% to 0.42% (qualifying) compared with carrying the full gap over.
+- **After a big regulation change** (2014, 2017, 2022, 2026) the order carries over about
+  as much (~90%) but the swings are twice as large (error 0.8% vs 0.4%): more
+  uncertainty, not more bunching.
+- **Late-season momentum doesn't carry over**: a team's change over its last six races
+  adds nothing (qualifying) or even reverses (race pace) beyond its final level, and the
+  average of the last races predicts no better than the final one.
+- **In-season catch-up is small**: in qualifying, slower cars recover ~9% of their gap
+  over a season (p = 0.003); the spread at season end is the same as at the start. Not
+  modelled.
+- **Brand-new teams** start slower than the field: all five since 2010 (+0.2% to +3.7%),
+  so a new team starts 2.0% slower than the field average with ±1.2% uncertainty (was:
+  field average ±1.0%, which gave Cadillac 2026 a 10% chance of winning its first race).
+
+So a new season's car = field level + carry-over × last season's final gap, with the
+measured winter uncertainty (`sim/field_inputs.py`). The field model itself still starts
+each season's car afresh once the first race is in; linking seasons inside the fit is a
+possible later improvement.
+
 ## Tyre models (2019+)
 
 - Per stint (≥8 clean laps), lap time is fuel-corrected (`100·ln t + 0.035·lap`) and
