@@ -73,6 +73,7 @@ def simulate_weekend(
     calibration: PassCalibration | None = None,
     grid_penalties: dict[str, int] | None = None,
     replays: int = 0,
+    stage_penalties: dict[str, dict[str, int]] | None = None,
 ) -> WeekendForecast:
     """``practice``: this weekend's rows of ``gold.driver_practice_pace`` (None: no
     post_practice stage). ``grid``: actual grid slot per driver in ``ev.drivers`` order and
@@ -80,8 +81,16 @@ def simulate_weekend(
     stage). ``grid_table``: grid-slot frequencies for the blend (None: no blend).
     ``calibration``: overtaking calibration to reuse (skips the slow calibration; the what-if
     lab passes the daily forecast's). ``grid_penalties``: places by driver id (99 = pit
-    lane), applied to simulated and actual grids. ``replays``: sample races recorded lap
+    lane), applied to the race's starting grid (simulated or actual), never to the
+    qualifying result itself. ``stage_penalties``: penalties per stage instead (backtests:
+    only those published before each stage's cutoff). ``replays``: sample races recorded lap
     by lap, for every stage."""
+
+    def pen(stage: str) -> dict[str, int] | None:
+        if stage_penalties is not None:
+            return stage_penalties.get(stage) or None
+        return grid_penalties
+
     rng = np.random.default_rng(seed)
     car_z = rng.standard_normal((sims, len(ev.teams)))
     skill_z = rng.standard_normal((sims, len(ev.drivers)))
@@ -94,15 +103,17 @@ def simulate_weekend(
         ev.drivers, ev.teams, speed_profile=sp, sims=sims, car_z=car_z, skill_z=skill_z, wet=q_wet
     )
     ids = ev.drivers["driver_id"].tolist()
-    q.grid = apply_grid_penalties(q.grid, ids, grid_penalties)
-    calib = calibration or calibrate_pass_k(ev.drivers, ev.teams, ev.tyres, ev.circuit, q.grid)
+    # q.grid stays the qualifying order (pole, top-10 chances); the race starts from the
+    # grid after penalties
+    start = apply_grid_penalties(q.grid, ids, pen("pre_weekend"))
+    calib = calibration or calibrate_pass_k(ev.drivers, ev.teams, ev.tyres, ev.circuit, start)
     common = dict(n_replays=replays, car_z=car_z, skill_z=skill_z, wet=r_wet, **calib.race_kwargs())
     q_surprise = np.where(q_wet[:, None], 0.0, q.team_surprise)
     pre = simulate_race(
-        ev.drivers, ev.teams, ev.tyres, ev.circuit, q.grid, quali_surprise=q_surprise, **common
+        ev.drivers, ev.teams, ev.tyres, ev.circuit, start, quali_surprise=q_surprise, **common
     )
     stages: list[tuple[str, RaceResult, np.ndarray, QualiResult | None]] = [
-        ("pre_weekend", pre, q.grid, q)
+        ("pre_weekend", pre, start, q)
     ]
 
     if practice is not None:
@@ -111,15 +122,15 @@ def simulate_weekend(
         qp = simulate_qualifying(
             dp, tp, speed_profile=sp, sims=sims, car_z=car_z, skill_z=skill_z, wet=q_wet
         )
-        qp.grid = apply_grid_penalties(qp.grid, ids, grid_penalties)
+        start_p = apply_grid_penalties(qp.grid, ids, pen("post_practice"))
         qp_surprise = np.where(q_wet[:, None], 0.0, qp.team_surprise)
         pp = simulate_race(
-            dp, tp, ev.tyres, ev.circuit, qp.grid, seed=9, quali_surprise=qp_surprise, **common
+            dp, tp, ev.tyres, ev.circuit, start_p, seed=9, quali_surprise=qp_surprise, **common
         )
-        stages.append(("post_practice", pp, qp.grid, qp))
+        stages.append(("post_practice", pp, start_p, qp))
 
     if grid is not None and quali_pct is not None:
-        grid = apply_grid_penalties(np.asarray(grid, int), ids, grid_penalties)
+        grid = apply_grid_penalties(np.asarray(grid, int), ids, pen("post_quali"))
         obs = observed_team_surprise(ev.drivers, ev.teams, quali_pct, sp)
         if ev.circuit.get("quali_was_wet"):
             obs = np.zeros_like(obs)

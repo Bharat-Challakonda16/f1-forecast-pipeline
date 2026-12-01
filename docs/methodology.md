@@ -274,10 +274,10 @@ shown in Paris time; a headline's first-seen time). A grid penalty applies to th
 race start after its publication; a headline belongs to the first race starting after it.
 Backtests use only facts published before each stage's cutoff.
 
-**In the forecast.** Grid penalties known before the race move the driver back in every
+**In the forecast (sim_v9).** Grid penalties known before the race move the driver back in every
 simulated grid and in the after-qualifying grid (the qualifying order, so far without
 penalties; the backtest always used the real starting grid). Upgrades and headlines are
-shown on the site; whether upgrades should change car pace is tested first (step 5).
+shown on the site only: upgrades did not predict beating the model (see the backtest report).
 
 ## Tyre models (2019+)
 

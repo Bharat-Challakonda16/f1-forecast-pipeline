@@ -1,9 +1,9 @@
-# Backtest report (Phases 3 and 5)
+# Backtest report (Phases 3, 5 and 6)
 
 How well the simulator predicts real races, and how that compares with simple rules anyone
-could apply. Model version **`sim_v8`** (field model `field_rw_v2`); the tables below are
-`sim_v7` (weather-blind), and the weather version is compared in
-[Weather](#weather-sim_v8). Numbers are stored in
+could apply. Model version **`sim_v9`** (field model `field_rw_v2`); the tables below are
+`sim_v7` (weather-blind); weather is compared in [Weather](#weather-sim_v8), grid penalties
+and car upgrades in [News](#news-sim_v9). Numbers are stored in
 `gold.backtest_results` (per-season averages), `gold.backtest_events` (per race),
 `gold.backtest_calibration` and `gold.predictions`.
 
@@ -139,6 +139,7 @@ about as good on win probabilities (log loss 1.827 vs 1.807, Brier slightly bett
 | sim_v6 | young drivers' faster development, pole blend (tuned on 2025) | **1.646** | 1.103 | 71% |
 | sim_v7 | + after-practice stage (same numbers for the stages above; after practice: 1.575) | 1.646 | 1.103 | 71% |
 | sim_v8 | + weather: wet chances, wet sessions simulated, forecast track temperature | 1.661 | 1.106 | 71% |
+| sim_v9 | + grid penalties known before each stage (AI-read stewards' decisions) | 1.661 | 1.106 | 71% |
 
 ## Weather (sim_v8)
 
@@ -160,6 +161,50 @@ cannot move much; in dry races the small wet chance costs a little. Weather was 
 because it does the sensible thing on a weekend with a strong rain forecast (which these
 two seasons didn't have) and gives a better track temperature (3.8 °C vs 6.8 °C off).
 Hit rates were unchanged.
+
+## News (sim_v9)
+
+Phase 6 reads the FIA documents with AI ([methodology](methodology.md#news-and-fia-documents-phase-6))
+and tested two ideas on 2025 and 2026.
+
+**Grid penalties: kept (sim_v9).** Each stage uses only the penalties published before its
+cutoff (first session; qualifying). Most are engine penalties announced during the weekend,
+so the after-practice stage is where they matter: 5 races in 2025, 9 in 2026. After
+qualifying nothing changes (the backtest always used the real starting grid; the live
+forecast used the qualifying order and now applies the penalties). Same races, same
+random draws, model only:
+
+| After practice, 14 races with a penalty known | sim_v8 | sim_v9 |
+|---|---|---|
+| Winner log loss | 1.562 | 1.639 |
+| ... without Monza 2026 | 1.525 | **1.473** |
+| Winner Brier, without Monza | 0.734 | **0.716** |
+| Podium Brier, without Monza | 0.524 | **0.515** |
+
+Penalties improved the winner forecast in 11 of the 14 races (Wilcoxon p = 0.049). The
+exception is Monza 2026: Antonelli took a grid penalty, started 19th and won. sim_v9 gave
+him 2.3% (in 2014–2026, 2 of 274 races were won from 15th or lower); sim_v8, unaware of
+the penalty, gave 13%. One 1-in-50 result outweighs the other 13 races in the average.
+Season averages (same races): 2025 after practice 1.727 → 1.724, before the weekend
+1.816 → 1.814; 2026 after practice 1.587 → 1.643 (Monza), before the weekend unchanged.
+Races without a known penalty are identical to sim_v8 (checked), so sim_v9's season tables
+reuse sim_v8's scores for them.
+
+**Car upgrades: not used in the model.** Do teams that bring performance parts (FIA upgrade
+lists, 2024+) beat the model's expectation that weekend? Per team and race, actual minus
+expected qualifying and finishing position, compared with the team's own season average
+(441 team-races, first race of each season left out):
+
+| Test | Qualifying | Race |
+|---|---|---|
+| Same race: with performance parts vs none | +0.07 places (p = 0.78) | −0.50 places (p = 0.12) |
+| Upgrade at the previous race | −0.32 (p = 0.21) | −0.39 (p = 0.23) |
+| Placebo: next race's upgrade | −0.29 (p = 0.26) | −0.15 (p = 0.64) |
+
+The placebo (an upgrade that hasn't happened yet) "predicts" as much as the real thing, and
+every difference is small next to a team's usual ±3 places per race: **no reliable effect.**
+Real gains already show up in practice times and results, which the model uses. Upgrades
+are shown on the site for context.
 
 ## Calibration (2026, before the weekend)
 

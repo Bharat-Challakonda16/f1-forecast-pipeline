@@ -51,7 +51,10 @@ log = logging.getLogger(__name__)
 # sim_v7: + after-practice stage (practice pace shifts car / driver pace, tuned on 2025).
 # sim_v8: + weather: wet chance of qualifying / race (climate + forecast as known on the
 #         cutoff), wet sessions simulated, track temperature from the forecast.
-MODEL_VERSION = "sim_v8"
+# sim_v9: + grid penalties from the stewards' decisions (AI-read FIA documents), each stage
+#         using only those published before its cutoff (first session / qualifying).
+#         Races without a known penalty are identical to sim_v8.
+MODEL_VERSION = "sim_v9"
 
 
 @dataclass
@@ -222,6 +225,34 @@ def quali_priors(
 # --------------------------------------------------------------------------- predict
 
 
+def stage_penalties(ctx: Ctx, season: int) -> dict[int, dict[str, dict[str, int]]]:
+    """Round -> stage -> grid places per driver, from ``silver.grid_penalties``: the
+    before-the-weekend stage gets the penalties published before the first session, the
+    after-practice stage those published before qualifying. (After qualifying the actual
+    starting grid already includes every penalty.)"""
+    df = ctx.q(f"""
+        WITH s AS (
+          SELECT season, round, min(start_utc) AS first_start,
+                 min(CASE WHEN session_code = 'Q' THEN start_utc END) AS quali_start
+          FROM {CATALOG}.silver.sessions WHERE season = {season} GROUP BY 1, 2)
+        SELECT g.round, g.driver_id, g.places,
+               g.published_utc < s.first_start AS before_first,
+               g.published_utc < s.quali_start AS before_quali
+        FROM {CATALOG}.silver.grid_penalties g JOIN s USING (season, round)
+        WHERE g.season = {season} AND g.target_session = 'R'""")
+    out: dict[int, dict[str, dict[str, int]]] = {}
+    for r in df.itertuples():
+        stages = out.setdefault(int(r.round), {"pre_weekend": {}, "post_practice": {}})
+        for stage, known in (
+            ("pre_weekend", str(r.before_first) == "true"),
+            ("post_practice", str(r.before_quali) == "true"),
+        ):
+            if known:
+                d = stages[stage]
+                d[r.driver_id] = min(99, d.get(r.driver_id, 0) + int(r.places))
+    return out
+
+
 def predict_round(
     ctx: Ctx,
     season: int,
@@ -233,6 +264,7 @@ def predict_round(
     grid_table: pd.DataFrame | None = None,
     practice: pd.DataFrame | None = None,
     use_weather: bool = True,
+    penalties: dict[str, dict[str, int]] | None = None,
 ):
     """``grid_table``: frequencies by grid slot from earlier seasons; if given, the race
     probabilities are blended with them (``sim/blend.py``). ``practice``: this weekend's
@@ -262,6 +294,7 @@ def predict_round(
         grid=grid_actual,
         quali_pct=100 * np.log(best / best.median()),
         grid_table=grid_table,
+        stage_penalties=penalties,
     )
     pred = wf.pred
     pred["season"], pred["round"], pred["data_cutoff"] = season, rnd, as_of
@@ -314,6 +347,8 @@ def run(
     *,
     use_field: bool = True,
     use_weather: bool = True,
+    use_penalties: bool = True,
+    penalty_rounds_only: bool = False,
     model_version: str = MODEL_VERSION,
 ) -> dict:
     from databricks.sdk import WorkspaceClient
@@ -325,6 +360,9 @@ def run(
         WHERE season = {season} AND status = 'completed' ORDER BY round""").astype({"round": int})
     if rounds:
         events = events[events["round"].isin(rounds)]
+    if penalty_rounds_only:
+        known = {r for r, st in stage_penalties(ctx, season).items() if any(st.values())}
+        events = events[events["round"].isin(known)]
     hist = history(ctx, season)
     freq = frequency_tables(hist, season)
     practice = ctx.q(f"""
@@ -332,6 +370,7 @@ def run(
         FROM {CATALOG}.gold.driver_practice_pace WHERE season = {season} AND NOT is_outlier""")
     for c in ("round", "best_pct", "long_pct", "long_laps"):
         practice[c] = pd.to_numeric(practice[c])
+    pens = stage_penalties(ctx, season) if use_penalties else {}
     created = datetime.now(UTC).replace(tzinfo=None)
     run_id = uuid.uuid4().hex[:8]
 
@@ -358,6 +397,7 @@ def run(
             grid_table=freq["grid"],
             practice=practice[practice["round"] == rnd],
             use_weather=use_weather,
+            penalties=pens.get(rnd) if use_penalties else None,
         )
         for stage, weights in QUALI_BLEND.items():
             m = pred["stage"] == stage
@@ -529,6 +569,14 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--fit-draws", type=int, default=500)
     p.add_argument("--no-field", action="store_true", help="old car/driver inputs (sim_v2)")
     p.add_argument("--no-weather", action="store_true", help="weather-blind (sim_v7)")
+    p.add_argument(
+        "--no-penalties", action="store_true", help="without known grid penalties (sim_v8)"
+    )
+    p.add_argument(
+        "--penalty-rounds",
+        action="store_true",
+        help="only the rounds with a grid penalty known before qualifying",
+    )
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     out = run(
@@ -538,8 +586,12 @@ def main(argv: list[str] | None = None) -> None:
         args.fit_draws,
         use_field=not args.no_field,
         use_weather=not args.no_weather,
+        use_penalties=not (args.no_penalties or args.no_weather or args.no_field),
+        penalty_rounds_only=args.penalty_rounds,
         model_version=(
-            "sim_v2" if args.no_field else "sim_v7" if args.no_weather else MODEL_VERSION
+            "sim_v2"
+            if args.no_field
+            else ("sim_v7" if args.no_weather else "sim_v8" if args.no_penalties else MODEL_VERSION)
         ),
     )
     print(json.dumps({k: v for k, v in out.items() if k != "summary"}, indent=1))
