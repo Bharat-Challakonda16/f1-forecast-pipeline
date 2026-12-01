@@ -68,3 +68,8 @@ jobs:
         run: |
           python -m f1_forecast.features.run_corners
           python -m f1_forecast.ops.run_sql databricks/sql/gold --only 42_car_corner_profiles.sql
+
+      - name: Car fingerprints (new qualifying sessions) + season table
+        run: |
+          python -m f1_forecast.features.run_fingerprint
+          python -m f1_forecast.ops.run_sql databricks/sql/gold --only 43_car_fingerprints.sql

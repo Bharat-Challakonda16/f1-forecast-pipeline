@@ -81,6 +81,12 @@ Row counts as of **2026-11-24** (data through the 2026 Las Vegas GP, round 21).
 
 ## Gold (features)
 
+- `car_fingerprint_sessions` (per quali session × team) and `car_fingerprints` (season to
+  date per team and round): slow / medium / fast corner speed, straight-line efficiency,
+  top speed with and without DRS, DRS gain, braking; all kph vs the field (Phase 7).
+- `quali_best_lap_telemetry` now also has throttle, brake, DRS, gear and rpm.
+
+
 | Table | Grain | What it holds |
 |---|---|---|
 | `driver_traits` | trait, model_version, data_cutoff, driver, season | 7 Bayesian traits with std error and 90% interval: quali_pace, race_pace, consistency, tyre_wear, starts, error_rate, wet_skill |

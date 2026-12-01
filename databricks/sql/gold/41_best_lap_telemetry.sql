@@ -3,7 +3,7 @@
 -- from the full telemetry so downstream jobs never scan the 440M-row tables.
 
 CREATE OR REPLACE TABLE ${catalog}.gold.quali_best_lap_telemetry
-COMMENT 'Speed samples (~4 Hz) of each driver''s fastest qualifying lap per session, 2018+; t_s = seconds from lap start'
+COMMENT 'Speed, throttle, brake, DRS, gear, rpm samples (~4 Hz) of each driver''s fastest qualifying lap per session, 2018+; t_s = seconds from lap start'
 CLUSTER BY (session_id)
 AS
 WITH best AS (
@@ -20,7 +20,9 @@ WITH best AS (
 SELECT
   b.session_id, b.season, b.round, b.driver_id, e.constructor_id, b.lap_time_ms,
   (unix_millis(t.sample_utc) - unix_millis(b.lap_start_utc)) / 1000.0 AS t_s,
-  t.speed_kph
+  t.speed_kph,
+  -- for the car fingerprints (features/fingerprint.py): full throttle, braking, DRS open
+  t.throttle_pct, t.brake, t.drs, t.gear, t.rpm
 FROM best b
 JOIN ${catalog}.silver.car_telemetry t
   ON t.session_id = b.session_id AND t.car_number = b.car_number

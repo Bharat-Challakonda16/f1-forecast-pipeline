@@ -177,3 +177,43 @@ FROM (
     max(CASE WHEN compound = 'HARD' THEN raw_wear_pct_per_lap_35c END) AS hard
   FROM ${catalog}.gold.tyre_models GROUP BY circuit_id
 ) WHERE med < hard;
+
+-- car fingerprints (Phase 7): season-final values, kph vs the field
+SELECT 'fact: 2019 Ferrari had the best straight-line speed', 'error',
+       CAST(NOT (constructor_id = 'ferrari') AS INT), concat('2019 straight-line leader=', constructor_id)
+FROM (
+  SELECT constructor_id FROM (
+    SELECT * FROM ${catalog}.gold.car_fingerprints WHERE season = 2019
+    QUALIFY row_number() OVER (PARTITION BY constructor_id ORDER BY as_of_round DESC) = 1
+  ) ORDER BY straight_kph DESC LIMIT 1
+);
+
+SELECT 'fact: 2020 Mercedes was fastest through medium-speed corners', 'error',
+       CAST(NOT (constructor_id = 'mercedes') AS INT), concat('2020 medium-corner leader=', constructor_id)
+FROM (
+  SELECT constructor_id FROM (
+    SELECT * FROM ${catalog}.gold.car_fingerprints WHERE season = 2020
+    QUALIFY row_number() OVER (PARTITION BY constructor_id ORDER BY as_of_round DESC) = 1
+  ) ORDER BY medium_speed_corner_kph DESC LIMIT 1
+);
+
+SELECT 'fact: Williams top-2 in straight-line speed in 2023 and 2024', 'warn',
+       CAST(count_if(constructor_id = 'williams' AND rnk <= 2) < 2 AS INT),
+       array_join(collect_list(CASE WHEN constructor_id = 'williams' THEN concat(season, ' rank ', rnk) END), ', ')
+FROM (
+  SELECT season, constructor_id, rank() OVER (PARTITION BY season ORDER BY straight_kph DESC) AS rnk
+  FROM (
+    SELECT * FROM ${catalog}.gold.car_fingerprints WHERE season IN (2023, 2024)
+    QUALIFY row_number() OVER (PARTITION BY season, constructor_id ORDER BY as_of_round DESC) = 1
+  )
+);
+
+SELECT 'fact: 2023 Red Bull had a top-2 DRS gain', 'warn',
+       CAST(NOT (rnk <= 2) AS INT), concat('2023 red_bull DRS gain rank=', rnk)
+FROM (
+  SELECT constructor_id, rank() OVER (ORDER BY drs_gain_kph DESC) AS rnk
+  FROM (
+    SELECT * FROM ${catalog}.gold.car_fingerprints WHERE season = 2023
+    QUALIFY row_number() OVER (PARTITION BY constructor_id ORDER BY as_of_round DESC) = 1
+  )
+) WHERE constructor_id = 'red_bull';

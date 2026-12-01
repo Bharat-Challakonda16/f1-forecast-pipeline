@@ -309,6 +309,32 @@ measured winter uncertainty (`sim/field_inputs.py`). The field model itself stil
 each season's car afresh once the first race is in; linking seasons inside the fit is a
 possible later improvement.
 
+## Car fingerprints (Phase 7)
+
+What each car is good at, from every driver's fastest qualifying lap (speed, throttle,
+brake, DRS at ~4 Hz, 2018+), per team, compared with the field in the same session so the
+venue, wind and weather cancel out (kph above / below the field):
+
+| Measure | From | Repeats first → second half (2023, r) |
+|---|---|---|
+| Slow / medium / fast corners | apex speeds (`corners.py`) | 0.88 / 0.85 / 0.86 |
+| Straight-line efficiency | mean speed at full throttle | 0.90 |
+| Top speed with DRS closed | 99th percentile at full throttle, flap closed | 0.78 |
+| Top speed | 99th percentile of the lap | 0.68 |
+| Braking | mean speed while braking | 0.63 |
+| DRS gain | top speed gained with DRS vs the field's gain | 0.32 (weak) |
+
+**What can't be measured:** engine power and drag separately. Fitting acceleration =
+power / (mass × speed) − drag × speed² per car gave numbers that didn't repeat even over a
+whole season (split-half r = 0.08 power, 0.24 drag; teams with the same engine didn't look
+alike): the real differences are small and ERS deployment changes lap to lap. So
+straight-line efficiency stays one number; the rules lab's power and drag sliders act on
+the whole field through physics.
+
+**Known-fact checks** (daily, `gold_checks.sql`): Ferrari 2019 best straight-line speed,
+Mercedes 2020 fastest in medium corners, Williams top-2 on the straights in 2023 and 2024,
+Red Bull 2023 top-2 DRS gain; all pass. 2026 has no DRS (active aero), so no DRS measures.
+
 ## Tyre models (2019+)
 
 - Per stint (≥8 clean laps), lap time is fuel-corrected (`100·ln t + 0.035·lap`) and

@@ -1,0 +1,114 @@
+"""Compute car fingerprints for every qualifying session into ``gold.car_fingerprint_sessions``.
+
+Reads each session's best-lap traces from ``gold.quali_best_lap_telemetry``, runs
+:mod:`f1_forecast.features.fingerprint`, and merges the results. Sessions already present
+are skipped unless ``--all`` is given.
+
+    python -m f1_forecast.features.run_fingerprint [--all] [--sessions 2026_21_Q ...]
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import logging
+import time
+from datetime import UTC, datetime
+
+import pandas as pd
+
+from f1_forecast.features.fingerprint import METRICS, session_fingerprint
+from f1_forecast.features.run_traits import CATALOG, OUTPUT_VOLUME, execute, query_df
+
+log = logging.getLogger(__name__)
+
+COLS = ", ".join(f"{m} DOUBLE" for m in METRICS)
+MERGE_SQL = """
+CREATE TABLE IF NOT EXISTS {catalog}.gold.car_fingerprint_sessions (
+  session_id STRING, season INT, round INT, constructor_id STRING, {cols},
+  drivers INT, computed_at TIMESTAMP
+) COMMENT 'Per quali session and team: straight-line, top speed, DRS gain and braking vs '
+  'the field (kph), from best-lap telemetry'
+;
+MERGE INTO {catalog}.gold.car_fingerprint_sessions t
+USING (
+  SELECT session_id, CAST(season AS INT) AS season, CAST(round AS INT) AS round,
+         constructor_id, {casts}, CAST(drivers AS INT) AS drivers,
+         CAST(computed_at AS TIMESTAMP) AS computed_at
+  FROM read_files('{path}', format => 'parquet')
+) s
+ON t.session_id = s.session_id AND t.constructor_id = s.constructor_id
+WHEN MATCHED THEN UPDATE SET *
+WHEN NOT MATCHED THEN INSERT *
+"""
+
+
+def run(sessions: list[str] | None = None, recompute_all: bool = False) -> dict:
+    from databricks.sdk import WorkspaceClient
+
+    w = WorkspaceClient()
+    wh = next(iter(w.warehouses.list())).id
+    todo = query_df(
+        w,
+        wh,
+        f"SELECT DISTINCT session_id, season, round FROM {CATALOG}.gold.quali_best_lap_telemetry",
+    )
+    if sessions:
+        todo = todo[todo["session_id"].isin(sessions)]
+    elif not recompute_all:
+        try:
+            done = query_df(
+                w, wh, f"SELECT DISTINCT session_id FROM {CATALOG}.gold.car_fingerprint_sessions"
+            )
+            todo = todo[~todo["session_id"].isin(done["session_id"])]
+        except RuntimeError:
+            pass  # table not created yet
+    log.info("%d sessions to process", len(todo))
+    results, t0 = [], time.monotonic()
+    for i, row in enumerate(todo.sort_values("session_id").itertuples(), 1):
+        laps = query_df(
+            w,
+            wh,
+            f"""SELECT driver_id, constructor_id, t_s, speed_kph, throttle_pct, brake, drs
+                FROM {CATALOG}.gold.quali_best_lap_telemetry
+                WHERE session_id = '{row.session_id}' AND constructor_id IS NOT NULL""",
+        ).astype({"t_s": float, "speed_kph": float})
+        out = session_fingerprint(laps)
+        out.insert(0, "session_id", row.session_id)
+        out.insert(1, "season", int(row.season))
+        out.insert(2, "round", int(row.round))
+        results.append(out)
+        if i % 25 == 0:
+            log.info("[%d/%d] %.0fs", i, len(todo), time.monotonic() - t0)
+    if not results:
+        return {"sessions": 0}
+    df = pd.concat(results, ignore_index=True)
+    df["computed_at"] = datetime.now(UTC).replace(tzinfo=None)
+    execute(w, wh, f"CREATE VOLUME IF NOT EXISTS {CATALOG}.gold.model_outputs")
+    path = f"{OUTPUT_VOLUME}/car_fingerprints/{datetime.now(UTC):%Y%m%dT%H%M%S}.parquet"
+    buf = io.BytesIO()
+    df.to_parquet(buf, index=False)
+    w.files.upload(path, io.BytesIO(buf.getvalue()), overwrite=True)
+    sql = MERGE_SQL.format(
+        catalog=CATALOG,
+        path=path,
+        cols=COLS,
+        casts=", ".join(f"CAST({m} AS DOUBLE) AS {m}" for m in METRICS),
+    )
+    for stmt in sql.split("\n;\n"):
+        execute(w, wh, stmt)
+    return {"sessions": len(todo), "rows": len(df), "seconds": round(time.monotonic() - t0)}
+
+
+def main(argv: list[str] | None = None) -> None:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--all", action="store_true", help="Recompute every session")
+    p.add_argument("--sessions", nargs="+", help="Only these session ids")
+    args = p.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    print(json.dumps(run(args.sessions, args.all), indent=1))
+
+
+if __name__ == "__main__":
+    main()
