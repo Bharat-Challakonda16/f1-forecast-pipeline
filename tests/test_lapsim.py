@@ -108,3 +108,49 @@ def test_calibration_reproduces_a_known_car():
     a = apexes(real, 5.0)
     assert np.max(np.abs(lap.kph[a] - real[a])) < 2  # apex speeds restored
     assert np.corrcoef(lap.kph, real)[0, 1] > 0.99
+
+
+def test_team_car_follows_its_fingerprint_and_stays_realistic():
+    from f1_forecast.sim.team_cars import team_car
+
+    base = Car(mass_kg=800, power_kw=700, mu=1.8, cla=4.5, cda=1.2)
+    s, k = corners_track()
+    t0 = simulate_lap(s, k, base).lap_time_s
+    better = team_car(
+        base,
+        {
+            "low_speed_corner_kph": 3,
+            "medium_speed_corner_kph": 3,
+            "high_speed_corner_kph": 3,
+            "straight_kph": 2,
+        },
+    )
+    worse = team_car(
+        base,
+        {
+            "low_speed_corner_kph": -3,
+            "medium_speed_corner_kph": -3,
+            "high_speed_corner_kph": -3,
+            "straight_kph": -2,
+        },
+    )
+    assert simulate_lap(s, k, better).lap_time_s < t0 < simulate_lap(s, k, worse).lap_time_s
+    # contradictory, partly missing fingerprint: still a sensible car (no wild values)
+    odd = team_car(
+        base,
+        {
+            "low_speed_corner_kph": 0.7,
+            "medium_speed_corner_kph": -4.0,
+            "high_speed_corner_kph": None,
+            "straight_kph": float("nan"),
+        },
+    )
+    assert 1.6 < odd.mu < 2.0 and 3.5 < odd.cla < 5.5 and odd.power_kw == base.power_kw
+    # a straight-line car gains more where straights matter
+    fast_straight = team_car(base, {"straight_kph": 4})
+    s2, k2 = oval(straight_m=2500)  # long straights
+    gain_long = (
+        1 - simulate_lap(s2, k2, fast_straight).lap_time_s / simulate_lap(s2, k2, base).lap_time_s
+    )
+    gain_twisty = 1 - simulate_lap(s, k, fast_straight).lap_time_s / t0
+    assert gain_long > gain_twisty > 0

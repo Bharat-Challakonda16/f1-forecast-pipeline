@@ -364,6 +364,24 @@ the end), which a constant-power model can't reproduce: 2026 top speeds come out
 low and the fitted power / drag are *effective* values, not physical ones. The lab works
 with changes against this calibrated baseline.
 
+**Team cars** (`sim/team_cars.py`): the field-average car at a track, changed by a team's
+fingerprint: grip and downforce move so the car's corner limit at typical slow / medium /
+fast apex speeds shifts by the team's measured kph (least squares with a gentle pull
+towards small changes, since grip and downforce act alike and three noisy numbers can't
+pin both down); straight-line efficiency moves power and drag together.
+
+**Does it know which tracks suit which car? No, not usefully.** Out of sample (2022–26,
+1,050 team-races, fingerprints from earlier rounds only): predicting each team's
+qualifying gap as its average gap so far gives an error of 1.35% of lap time; adding the
+simulator's track effect makes it 1.42%. The simulator's "better / worse here than
+usual" correlates with what happened at r = −0.04. The physics points the right way (a
+straight-line advantage is worth 3× more at Monza than at Monaco), but a typical team's
+profile moves its gap by ~0.3% between track types while real gaps swing ±1.35% from race
+to race (driver laps, conditions, upgrades, tyres). Even the plainest check (straight-line
+heavy cars at power tracks) finds only r = −0.16. So the rules lab shows team-by-team
+effects as illustrations from each car's fingerprint, not as predictions; the forecast
+keeps using its own car × track-type effects (field model).
+
 ## Tyre models (2019+)
 
 - Per stint (≥8 clean laps), lap time is fuel-corrected (`100·ln t + 0.035·lap`) and
