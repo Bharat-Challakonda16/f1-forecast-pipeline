@@ -1,4 +1,4 @@
-"""Grid Oracle: the next race."""
+"""Pitwall AI: the next race."""
 
 from __future__ import annotations
 

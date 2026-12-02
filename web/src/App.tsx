@@ -65,14 +65,14 @@ export default function App() {
   const all = PAGES.flatMap((g) => g.items);
   const current = all.find((p) => p.to === loc.pathname);
   useEffect(() => {
-    document.title = current && current.to !== "/" ? `${current.label} · Grid Oracle` : "Grid Oracle";
+    document.title = current && current.to !== "/" ? `${current.label} · Pitwall AI` : "Pitwall AI";
   }, [current]);
 
   return (
     <div className="shell">
       <div className="topbar">
         <Link to="/" className="brand" style={{ margin: 0 }}>
-          <span className="brand-mark" aria-hidden /> Grid Oracle
+          <span className="brand-mark" aria-hidden /> Pitwall AI
         </Link>
         <button onClick={() => setOpen(!open)} aria-expanded={open}>
           {open ? "Close" : "Menu"}
@@ -80,7 +80,7 @@ export default function App() {
       </div>
       <nav className={`nav${open ? " open" : ""}`} aria-label="Pages">
         <Link to="/" className="brand">
-          <span className="brand-mark" aria-hidden /> Grid Oracle
+          <span className="brand-mark" aria-hidden /> Pitwall AI
         </Link>
         {PAGES.map((g) => (
           <div key={g.group}>

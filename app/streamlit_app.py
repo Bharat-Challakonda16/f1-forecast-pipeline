@@ -1,4 +1,4 @@
-"""Grid Oracle: entry point. Names the pages in the sidebar and runs the chosen one."""
+"""Pitwall AI: entry point. Names the pages in the sidebar and runs the chosen one."""
 
 from __future__ import annotations
 

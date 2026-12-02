@@ -1,4 +1,4 @@
-# F1 Forecast Pipeline (working name: Grid Oracle)
+# Pitwall AI (repo: f1-forecast-pipeline)
 
 > Data-driven predictions for the **upcoming** Formula 1 races (whatever is next on the calendar, today), updated after every session, built on a Databricks lakehouse with Monte Carlo race simulation. Public launch target: before the 2027 season opener.
 

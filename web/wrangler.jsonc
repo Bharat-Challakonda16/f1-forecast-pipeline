@@ -1,9 +1,9 @@
-// Grid Oracle on Cloudflare Workers: the React site (static assets in dist/) plus the AI
+// Pitwall AI on Cloudflare Workers: the React site (static assets in dist/) plus the AI
 // endpoints under /api (worker/index.ts). Secrets (set once, never in the repo):
 //   ANTHROPIC_API_KEY, VISITOR_SALT
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "grid-oracle",
+  "name": "pitwall-ai",
   "main": "worker/index.ts",
   "compatibility_date": "2026-05-01",
   "compatibility_flags": ["nodejs_compat"],

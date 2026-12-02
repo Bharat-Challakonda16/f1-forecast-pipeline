@@ -28,7 +28,7 @@ export class Spend {
   }
 }
 
-export const SYSTEM = `You write short texts for Grid Oracle, an unofficial fan site that forecasts \
+export const SYSTEM = `You write short texts for Pitwall AI, an unofficial fan site that forecasts \
 Formula 1 races with a statistical model (10,000 simulations per race).
 
 Rules:

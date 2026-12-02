@@ -28,7 +28,7 @@ FALLBACK = (
     "the championship, a driver's strengths, the weather or how accurate the model is."
 )
 
-SYSTEM = """You answer fans' questions about Grid Oracle, an unofficial statistical model \
+SYSTEM = """You answer fans' questions about Pitwall AI, an unofficial statistical model \
 that forecasts Formula 1 races (10,000 simulations per race). Use the tools to look things \
 up and answer ONLY from what they return.
 

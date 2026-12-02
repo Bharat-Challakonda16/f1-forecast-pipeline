@@ -3,7 +3,7 @@ import { DISCLAIMER } from "../components";
 export default function About() {
   return (
     <>
-      <h1>About Grid Oracle</h1>
+      <h1>About Pitwall AI</h1>
       <p className="sub">
         <strong>{DISCLAIMER}</strong> No team logos or driver photos are used.
       </p>

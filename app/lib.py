@@ -31,7 +31,7 @@ def load(name: str):
 
 
 def setup(title: str) -> dict | None:
-    st.set_page_config(page_title=f"{title} · Grid Oracle", layout="wide")
+    st.set_page_config(page_title=f"{title} · Pitwall AI", layout="wide")
     meta = load("meta")
     if meta is None:
         st.error("No forecast published yet. Run `python -m f1_forecast.predict.live`.")

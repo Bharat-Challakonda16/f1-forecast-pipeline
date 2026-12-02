@@ -6,7 +6,7 @@ import streamlit as st
 from lib import DISCLAIMER, footer, setup
 
 meta = setup("About")
-st.title("About Grid Oracle")
+st.title("About Pitwall AI")
 st.markdown(f"""
 **{DISCLAIMER}** No team logos or driver photos are used.
 

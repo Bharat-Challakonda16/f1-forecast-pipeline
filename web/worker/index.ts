@@ -1,4 +1,4 @@
-// Grid Oracle on Cloudflare: serves the React site (static assets) and the AI endpoints
+// Pitwall AI on Cloudflare: serves the React site (static assets) and the AI endpoints
 // under /api. The Anthropic key lives only here (a Worker secret). Every AI call passes
 // the daily limits (limiter.ts) and the same checks as the Python pipeline (ai/*.ts).
 import Anthropic from "@anthropic-ai/sdk";
@@ -35,7 +35,7 @@ const json = (body: unknown, status = 200) =>
 async function visitorId(req: Request, env: Env): Promise<string> {
   const ip = req.headers.get("cf-connecting-ip") ?? "local";
   const day = new Date().toISOString().slice(0, 10);
-  const bytes = new TextEncoder().encode(`${env.VISITOR_SALT ?? "grid-oracle"}|${day}|${ip}`);
+  const bytes = new TextEncoder().encode(`${env.VISITOR_SALT ?? "pitwall-ai"}|${day}|${ip}`);
   const hash = await crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(hash).slice(0, 12)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
