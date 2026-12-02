@@ -6,135 +6,154 @@
 
 ---
 
-## What it will do
+**Live site: <https://pitwall-ai.bharatchallakonda.workers.dev>**
 
-- **Qualifying:** pole and grid-position probabilities per driver
-- **Race:** win / podium / points probabilities from 10,000 lap-by-lap Monte Carlo simulations per event
-- **Strategy:** each team's likely tyre strategy
-- **Season:** drivers' and constructors' championship odds, updated after every race
-- **Weather-aware:** chance of a wet qualifying and race from 25 years of local climate, moved by the forecast in the last week; wet sessions simulated; track temperature from the forecast
-- **Driver traits since 2001:** teammate-network model (qualifying pace, race pace, wet skill, starts, tyre management, consistency, error rate)
-- **Rules lab:** change technical regulations and re-simulate with a physics lap-time model
-- **Honest validation:** published backtests against simple baselines
+## What it does
 
-## Planned architecture
+- **Race forecasts:** pole, win, podium, points and retirement chances for every driver,
+  from 10,000 lap-by-lap simulations of the next race, updated before the weekend, after
+  practice and after qualifying
+- **Championship:** title odds and the likely range of final points, from simulated seasons
+- **Weather-aware:** wet chances from 25 years of local climate, moved by the forecast in
+  the last week; wet sessions simulated; track temperature from the forecast
+- **Driver traits since 2001:** a Bayesian teammate-network model (qualifying and race pace,
+  wet skill, starts, tyre management, consistency, error rate)
+- **Labs that run in your browser:** what-if (rain, penalties, safety cars, upgrades...),
+  watch a simulated race lap by lap, and a rules lab with a physics lap simulator on 26
+  calibrated tracks
+- **AI on top, kept honest:** race briefs, reviews, commentary, a what-if and rules
+  translator and a chat, all written from the model's own numbers and checked twice
+- **Honest validation:** every past race predicted again with only what was known before
+  it, compared with simple rules
+
+## Architecture
 
 ```
- Sources (Jolpica, FastF1, OpenF1, Open-Meteo, RSS/GDELT)
-        │  GitHub Actions (scheduled) + local scripts download & cache raw files
+ Sources: Jolpica, FastF1, OpenF1, Open-Meteo, FIA documents, news feeds, pre-season testing
+        │  GitHub Actions (scheduled): download once, land as immutable files
         ▼
  ┌──────────── Databricks Free Edition (Unity Catalog) ────────────┐
- │ BRONZE  raw, as received, with ingest metadata                  │
+ │ BRONZE  raw, as received (Auto Loader, each file read once)     │
  │ SILVER  clean, typed, deduplicated, quality-checked             │
- │ GOLD    features + simulation inputs + versioned predictions    │
+ │ GOLD    features, model fits, backtests, versioned predictions  │
+ └─────────────────────────────────────────────────────────────────┘
+        │  Forecast workflow (daily 10:30 UTC): simulate, write small JSON files
+        ▼
+ site_data/*.json on the `data` branch
+        │  Deploy site workflow (after every forecast)
+        ▼
+ ┌──────────── Cloudflare Worker (free plan) ──────────────────────┐
+ │ React site (static files) + the forecast JSON                   │
+ │ /api/*   AI endpoints: key kept here, daily limits + spend cap  │
  └─────────────────────────────────────────────────────────────────┘
         ▼
- Simulation (NumPy / Spark): qualifying → Monte Carlo race → season
-        ▼
- Precomputed JSON/Parquet → Streamlit (MVP) → React static site (final)
+ Visitor's browser: pages + the Python race simulator (Pyodide, in a web worker)
 ```
 
-Pipelines are incremental and idempotent: downloads never repeat (landed files are immutable), bronze loads exactly once (Auto Loader / `MERGE` on file path), and silver is rebuilt deterministically from bronze with 37 data quality checks that fail the build. Every prediction is stored with its model version, data cutoff and the weather it assumed.
+Pipelines are incremental and idempotent: downloads never repeat, bronze loads exactly
+once, and silver and gold are rebuilt deterministically with data quality and known-F1-fact
+checks that fail the build. Every prediction is stored with its model version, data cutoff
+and the weather it assumed. The site needs no server of its own: the labs run the same
+Python simulator as the forecast, compiled for the browser. See
+[docs/site.md](docs/site.md) for how the site works.
 
-**Current data (Phase 1):** 2001 → latest race results, qualifying and ~880k laps; 2018+ telemetry and car positions (~880M rows, FastF1 + OpenF1); hourly weather per circuit since 2001. See [docs/data_dictionary.md](docs/data_dictionary.md) for every table, key and row count, and [docs/methodology.md](docs/methodology.md) for how each feature is measured and validated.
+**Data:** 2001 → latest race results, qualifying and ~880k laps; 2018+ telemetry and car
+positions (~880M rows, FastF1 + OpenF1); hourly weather per circuit since 2001; FIA
+documents and news since 2019; pre-season testing since 2022. See
+[docs/data_dictionary.md](docs/data_dictionary.md) for every table and
+[docs/methodology.md](docs/methodology.md) for how each feature is measured and validated.
 
-**How good is it? (Phase 3 backtest, 2026 season, settings tuned on 2025 only)**
+**How good is it?** (backtest, model `sim_v11`, settings tuned on 2025 only; 2026 is the
+fair test, 22 races)
 
 | Before qualifying | Model | Best simple rule |
 |---|---|---|
-| Winner log loss (lower is better), before the weekend | **1.65** | 1.88 (championship order) |
-| Winner log loss, after practice | **1.58** | 1.88 |
-| Podium finishers picked | **54%** | 52% (previous race) |
-| Pole log loss, after practice | **1.93** | 2.05 (championship order) |
+| Winner log loss (lower is better), before the weekend | **1.64** | 1.83 (championship order) |
+| Winner log loss, after practice | **1.61** | 1.83 |
+| Podium finishers picked, before the weekend | **58%** | 52% (previous race) |
+| Pole log loss, after practice | **1.92** | 2.07 (championship order) |
 
 | After qualifying | Model | Grid order |
 |---|---|---|
-| Winner log loss | **1.10** | 1.27 |
-| Winner picked | 71% | 71% |
+| Winner log loss | **1.12** | 1.28 |
+| Winner picked | 68% | 68% |
 
 Probabilities are well calibrated. The weak spot is the model's single favourite in 2026:
-before qualifying it won 4–5 of 21 races, against 7 for the championship leader. In 2025
-it did better than the simple rules. See [docs/backtest_report.md](docs/backtest_report.md).
+before qualifying it won 5 of 22 races, against 8 for the championship leader. In 2025 it
+did better than the simple rules. See [docs/backtest_report.md](docs/backtest_report.md).
 
 ## Phase checklist
 
 - [x] **0. Setup:** repo, tooling, CI, Databricks catalog/schemas, hello Delta job
-- [x] **1. Data pipeline:** Jolpica (2001+), OpenF1 (2023+), FastF1 (2018–22), Open-Meteo history, 2027 calendar, circuit facts; bronze → silver; 33 DQ checks; idempotency proven
-- [x] **2. Features:** Bayesian driver traits (7, since 2001), car profiles incl. telemetry corner speeds, tyre models, safety-car / incident rates, pace trends; 36 known-fact and quality checks
+- [x] **1. Data pipeline:** Jolpica (2001+), OpenF1 (2023+), FastF1 (2018–22), Open-Meteo history, 2027 calendar, circuit facts; bronze → silver; DQ checks; idempotency proven
+- [x] **2. Features:** Bayesian driver traits (7, since 2001), car profiles incl. telemetry corner speeds, tyre models, safety-car / incident rates, pace trends; known-fact and quality checks
 - [x] **3. Simulator:** qualifying model, vectorised lap-by-lap race sim (strategies, safety cars, overtaking calibrated per circuit), season and championship odds, joint car / driver / track model, after-practice update, leak-free backtests tuned on 2025 and tested on 2026
-- [x] **4. MVP launch:** Streamlit app on Streamlit Community Cloud, daily forecast workflow publishing to the `data` branch
+- [x] **4. MVP launch:** Streamlit app, daily forecast workflow publishing to the `data` branch
 - [x] **5. Weather pipeline:** daily forecasts + past forecasts (2024+), wet chance from climate and forecast, track temperature from the forecast, wet sessions simulated, weather stored with every prediction
 - [x] **6. Constructors + news:** FIA documents (upgrade lists, stewards' decisions) and F1 news read by AI; known grid penalties in the forecast (sim_v9); winter carry-over and new-team start (sim_v10); upgrades tested and shown for context only
-- [x] **7. Rules lab:** car fingerprints from telemetry, physics lap simulator on 26 calibrated tracks, rules lab page (sliders, rule packages, AI free text), tested on the 2026 rules; pre-season testing in the forecast after rule changes and for new teams (sim_v11; first-race car error roughly halved in 2022 and 2026)
-- [ ] **8. Polish + launch:** React front end, full docs, backtest report
+- [x] **7. Rules lab:** car fingerprints from telemetry, physics lap simulator on 26 calibrated tracks, rules lab (sliders, rule packages, AI free text), tested on the 2026 rules; pre-season testing in the forecast after rule changes and for new teams (sim_v11; first-race car error roughly halved in 2022 and 2026)
+- [x] **8. Polish + launch:** Pitwall AI, a React site on Cloudflare; the simulator runs in the browser; AI endpoints in a Worker with daily limits and a spend cap; automatic deploy after every forecast; docs
 - [ ] **9. Run it:** automatic post-race refresh and live accuracy tracking
 
-## The app (Phase 4)
+## The site
 
-A Streamlit app:
-
-- **Next race:** pole / win / podium / points chances for every driver, likely tyre
-  strategies, weather, how the forecast changed after practice and qualifying, and an AI
-  race brief.
-- **Championship:** title odds, the likely range of final points and what each contender
-  needs (AI-written from the simulated seasons).
-- **Watch a race:** one simulated race lap by lap, with AI commentary on its key moments.
-- **What-if lab:** ask "what if it rains?" or "Verstappen starts from the pit lane"; the
-  simulator re-runs the race in the app with and without the change.
-- **Rules lab:** change every car (downforce, drag, power, grip, weight, DRS, overtaking,
-  tyre wear), load a rule package (2026 rules, ground effect, no DRS...) or describe any idea
-  in your own words (AI turns it into settings); a physics lap simulator shows the lap time
-  at 26 tracks and the race simulator re-runs the next race.
-- **Drivers:** each driver's traits as the model rates them, with an AI scouting card.
-- **Ask the model:** a chat that answers questions by looking them up in our data.
-- **How accurate:** the backtest against simple rules, and an AI review of every race.
-- **About:** the method and the data sources.
+| Page | What it shows |
+|---|---|
+| **Next race** | every driver's chances, likely tyre strategies, weather, news, how the forecast changed over the weekend, an AI race brief |
+| **Championship** | title odds and the likely range of final points, with an AI summary |
+| **Drivers** | each driver's traits as the model rates them, with an AI scouting card |
+| **Watch a race** | one simulated race lap by lap (position chart, running order, commentary) |
+| **What-if lab** | change the weather, safety cars, grid penalties, driver or team pace, or ask in your own words; 2,000 races with and without the change, then an AI explanation |
+| **Rules lab** | change every car (downforce, drag, power, grip, weight, DRS, overtaking, tyre wear), load a rule package or describe an idea; lap times at 26 tracks, which teams gain, the next race re-run |
+| **Ask the model** | a chat that looks answers up in the forecast data |
+| **How accurate** | the backtest against simple rules, and an AI review of every race |
 
 **AI features, kept honest.** The model's numbers never come from the AI. Every text is
 written from facts the pipeline computed. Then every number in it must match those facts,
 and a second, cheaper model checks every claim, including who a number belongs to. A text
 that still fails after one retry is dropped, so the site shows no text rather than a wrong
-one. Texts are only rewritten when their facts change. Each run and each visitor are
-capped, so the whole site costs a few dollars a month (a larger language model for the
-published texts, a small fast one for checks, chat and what-ifs). Code:
-`src/f1_forecast/ai/`.
+one. The published texts are written by the daily forecast run (`src/f1_forecast/ai/`); the
+interactive ones by the Worker (`web/worker/ai/`, the same prompts and checks). Each visitor
+and the whole site have daily limits, and AI spending stops at $0.30 a day.
 
-The `Forecast` workflow runs daily at 10:30 UTC, after the 09:00 data build. It forecasts
-the next race at every stage the data allows, plus the championship. It saves the results
-to `gold.predictions` and publishes small JSON files (`site_data/`) on the **`data`
-branch**: today's `main` plus the files, force-pushed. The app deploys from that branch,
-so it never needs Databricks credentials.
-
-**Run it locally**
+**Run the site locally**
 
 ```powershell
-pip install -e ".[app]"
-python -m f1_forecast.predict.live          # writes site_data/ (needs the Databricks config)
-streamlit run app/streamlit_app.py
+cd web
+npm install
+npm run data        # copy the latest published forecast (data branch) into public/data
+npm run dev         # the site at http://localhost:5173 (labs work; AI needs the Worker)
+# with the AI Worker: put ANTHROPIC_API_KEY in web/.dev.vars (gitignored), then
+npm run build; npx wrangler dev   # http://localhost:8787
 ```
 
-**Deploy (one time):** on [share.streamlit.io](https://share.streamlit.io), create an app
-from this repository with branch `data`, main file `app/streamlit_app.py` and Python 3.12.
-The `data` branch exists after the first `Forecast` run. Streamlit Cloud redeploys on
-every push to that branch.
+**Deploy:** the `Deploy site` workflow builds and deploys after every `Forecast` run and on
+site changes. It needs the repository secrets `CLOUDFLARE_API_TOKEN` (an "Edit Cloudflare
+Workers" token) and `CLOUDFLARE_ACCOUNT_ID`, and passes `ANTHROPIC_API_KEY` to the Worker.
+
+**Forecast data:** the `Forecast` workflow runs daily at 10:30 UTC, after the 09:00 data
+build, forecasts the next race at every stage the data allows plus the championship, saves
+the results to `gold.predictions` and publishes `site_data/` on the `data` branch.
+`python -m f1_forecast.predict.live` does the same locally (needs the Databricks config).
+The original Streamlit app (`app/`) still runs from that branch.
 
 ## Repo layout
 
 ```
-configs/                 sources.yaml (endpoints, limits), calendar_2027.csv, circuits_seed.csv
-src/f1_forecast/ingest/  downloaders: jolpica, openf1, fastf1_ingest, openmeteo, weather_forecast (+ shared http client)
-src/f1_forecast/features/ Bayesian trait models + joint field model (PyMC), corner detection, rain + track temperature models, fit runners
-src/f1_forecast/sim/     event inputs, qualifying, race engine, strategies, season odds, blend
-src/f1_forecast/backtest/ season backtest, metrics, tuning
-src/f1_forecast/predict/ live forecasts for the next race + championship, JSON for the app
-app/                     Streamlit app (next race, championship, accuracy, about)
-src/f1_forecast/ops/     run_job (trigger Databricks jobs), run_sql (run layered SQL locally)
-databricks/notebooks/    bronze loaders (10-12), silver build + quality (20-21)
-databricks/sql/          silver/*.sql, gold/*.sql (rebuilt in order), quality/*_checks.sql
-databricks/resources/    Databricks jobs (Asset Bundle)
-.github/workflows/       ci, ingest_{jolpica,openf1,fastf1,openmeteo,weather_forecast}, build_silver, fit_features, backtest, predict
-docs/                    data_dictionary.md, methodology.md, backtest_report.md
-tests/                   pytest suite
+configs/                  sources.yaml (endpoints, limits), calendar_2027.csv, circuits_seed.csv
+src/f1_forecast/ingest/   downloaders: jolpica, openf1, fastf1_ingest, openmeteo, weather_forecast, fia_docs, news, testing
+src/f1_forecast/features/ Bayesian trait models + joint field model (PyMC), corners, fingerprints, tracks, rain + track temperature models
+src/f1_forecast/sim/      event inputs, qualifying, race engine, strategies, season odds, lap simulator, rules lab, web.py (browser API)
+src/f1_forecast/backtest/ season backtest, metrics, tuning, testing evaluation
+src/f1_forecast/predict/  live forecasts for the next race + championship, JSON for the site
+src/f1_forecast/ai/       AI texts and news reading, with the number and claim checks
+src/f1_forecast/ops/      run_job (trigger Databricks jobs), run_sql (run layered SQL locally)
+web/                      Pitwall AI: React site (src/), Cloudflare Worker with the AI endpoints (worker/)
+app/                      the original Streamlit app
+databricks/               notebooks, sql (silver, gold, quality checks), resources (Asset Bundle jobs)
+.github/workflows/        CI, ingestion, data build, feature fits, forecast, site deploy
+docs/                     methodology, data dictionary, backtest report, site
+tests/                    pytest suite (web/worker/*.test.ts for the Worker)
 ```
 
 ## Local setup

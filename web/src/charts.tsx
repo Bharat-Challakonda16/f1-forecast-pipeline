@@ -125,7 +125,9 @@ export function PositionsChart({
   const [hover, setHover] = useState<number | null>(null);
   const laps = pos.length - 1;
   const n = names.length;
-  const W = 760, H = 420, L = 34, R = 150, T = 10, B = 28;
+  // narrow screens draw on a smaller canvas, so labels stay readable when it scales down
+  const narrow = typeof window !== "undefined" && window.matchMedia?.("(max-width: 600px)").matches;
+  const W = narrow ? 400 : 760, H = narrow ? 380 : 420, L = 30, R = narrow ? 92 : 150, T = 10, B = 28;
   const x = (lap: number) => L + ((W - L - R) * lap) / Math.max(laps, 1);
   const y = (p: number) => T + ((H - T - B) * (p - 1)) / Math.max(n - 1, 1);
   const order = [...names.keys()].sort((a, b) => final[a] - final[b]);
@@ -178,7 +180,7 @@ export function PositionsChart({
                 <>
                   <circle cx={x(lp)} cy={y(p)} r={4} fill={SLOTS[k]} stroke="var(--surface)" strokeWidth={2} />
                   <text x={x(lp) + 8} y={y(p) + 4} fontSize={12} fill="var(--ink)">
-                    P{p} {names[d].split(" ").slice(-1)[0]}
+                    P{p} {names[d].split(" ").slice(-1)[0].slice(0, narrow ? 10 : 20)}
                   </text>
                 </>
               )}
