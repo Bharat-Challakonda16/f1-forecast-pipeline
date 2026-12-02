@@ -57,7 +57,9 @@ log = logging.getLogger(__name__)
 # sim_v10: + winter carry-over: a new season's first car keeps the measured share of last
 #         season's gap to the field (more after a regulation change, with more
 #         uncertainty); renamed teams continue their predecessor. Only first races change.
-MODEL_VERSION = "sim_v10"
+# sim_v11: + pre-season testing after a big rule change and for new teams (season openers
+#          only; precision-weighted with the carry-over). Other races identical to sim_v10.
+MODEL_VERSION = "sim_v11"
 
 
 @dataclass

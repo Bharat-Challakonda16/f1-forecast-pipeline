@@ -309,6 +309,16 @@ def load_event_inputs(
             for col in ("season", "round", "value", "std_err", "n_samples"):
                 fe[col] = pd.to_numeric(fe[col])
             field_cutoff = str(fe["data_cutoff"].max())[:10]
+            # this season's pre-season testing, if it ended before the cutoff
+            tp = _q(
+                w,
+                wh,
+                f"""
+                SELECT constructor_id, double(test_gap_pct) AS gap
+                FROM {cat}.gold.testing_pace
+                WHERE season = {season} AND last_test_date < DATE'{as_of}'""",
+            )
+            testing = {r.constructor_id: float(r.gap) for r in tp.itertuples()} or None
             drivers, teams = apply_field_effects(
                 fe,
                 drivers,
@@ -316,6 +326,7 @@ def load_event_inputs(
                 season=season,
                 circuit_id=cid,
                 speed_profile=ev["speed_profile"],
+                testing=testing,
             )
 
     # Retirements: scale the per-team / per-driver rates to the field's recent level.

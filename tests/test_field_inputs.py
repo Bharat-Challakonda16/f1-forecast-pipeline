@@ -5,6 +5,7 @@ import pandas as pd
 
 from f1_forecast.sim.field_inputs import (
     NEW_TEAM_SD,
+    TESTING_SD,
     WINTER_CARRY,
     WINTER_SD,
     apply_field_effects,
@@ -156,6 +157,43 @@ def test_renamed_team_continues_its_predecessor():
     assert out.loc["audi", "source"] == "last_season"
     assert out.loc["cadillac", "car_se"] == NEW_TEAM_SD  # genuinely new: slow, very uncertain
     assert out.loc["cadillac", "car"] > out.loc["audi", "car"]
+
+
+FIVE = ["a", "b", "c", "d", "e"]
+
+
+def test_testing_moves_cars_after_a_rule_change_only():
+    e = cars([(t, 2025, 24, v) for t, v in zip(FIVE, [-1.0, -0.5, 0.0, 0.5, 1.0], strict=True)])
+    # testing says "e" is quickest, "a" slowest; mean gap 0 so the level is unchanged
+    testing = dict(zip(FIVE, [1.0, 0.5, 0.0, -0.5, -1.0], strict=True))
+    before = team_inputs(e, FIVE, 2026, None, "race").set_index("constructor_id")
+    after = team_inputs(e, FIVE, 2026, None, "race", testing).set_index("constructor_id")
+    sd_p, sd_t = before.loc["e", "car_se"], TESTING_SD["race"]
+    w = sd_p**2 / (sd_p**2 + sd_t**2)
+    assert 0.5 < w < 0.8  # rule change: last season is a poor guide, testing trusted more
+    assert np.isclose(
+        after.loc["e", "car"], before.loc["e", "car"] + w * (-1.0 - before.loc["e", "car"])
+    )
+    assert after.loc["e", "car_se"] < min(sd_p, sd_t)
+    assert np.isclose(after["car"].mean(), before["car"].mean())  # order moves, level doesn't
+    assert set(after["source"]) == {"last_season+testing"}
+    # a normal winter: testing is not used (the carry-over alone was more accurate)
+    e2 = cars([(t, 2026, 24, v) for t, v in zip(FIVE, [-1.0, -0.5, 0.0, 0.5, 1.0], strict=True)])
+    normal = team_inputs(e2, FIVE, 2027, None, "race", testing)
+    assert set(normal["source"]) == {"last_season"}
+    # too few teams tested: nothing changes
+    few = team_inputs(e, FIVE, 2026, None, "race", {"a": 1.0, "b": 0.0})
+    assert np.allclose(few["car"], before["car"])
+
+
+def test_testing_places_a_new_team_even_in_a_normal_winter():
+    e = cars([(t, 2026, 24, v) for t, v in zip(FIVE, [-1.0, -0.5, 0.0, 0.5, 1.0], strict=True)])
+    testing = {**dict(zip(FIVE, [-1.0, -0.5, 0.0, 0.5, 1.0], strict=True)), "new": -0.2}
+    out = team_inputs(e, [*FIVE, "new"], 2027, None, "race", testing).set_index("constructor_id")
+    assert out.loc["new", "source"] == "new_team+testing"
+    assert out.loc["new", "car"] < 1.0  # pulled from +2% toward its quick testing
+    assert out.loc["new", "car_se"] < NEW_TEAM_SD
+    assert out.loc["a", "source"] == "last_season"
 
 
 def test_second_season_driver_gets_young_step():
