@@ -11,6 +11,7 @@ The difference is the scenario's effect.
 from __future__ import annotations
 
 import copy
+import dataclasses
 import math
 from dataclasses import dataclass, field
 from typing import Any
@@ -127,12 +128,20 @@ class Scenario:
     not_starting: list[str] = field(default_factory=list)
     safety_car_factor: float | None = None  # x the circuit's safety-car / VSC chances
     track_temp_c: float | None = None
+    overtaking_factor: float | None = None  # x the ease of passing (rules lab)
+    tyre_wear_factor: float | None = None  # x every compound's wear rate (rules lab)
 
     def is_empty(self) -> bool:
         return self == Scenario()
 
 
-LIMITS = {"pace_s": 3.0, "safety_car_factor": (0.0, 5.0), "track_temp_c": (5.0, 65.0)}
+LIMITS = {
+    "pace_s": 3.0,
+    "safety_car_factor": (0.0, 5.0),
+    "track_temp_c": (5.0, 65.0),
+    "overtaking_factor": (0.2, 5.0),
+    "tyre_wear_factor": (0.2, 3.0),
+}
 
 
 def validate(sc: Scenario, b: Bundle) -> list[str]:
@@ -157,6 +166,11 @@ def validate(sc: Scenario, b: Bundle) -> list[str]:
     lo, hi = LIMITS["track_temp_c"]
     if sc.track_temp_c is not None and not lo <= sc.track_temp_c <= hi:
         errs.append(f"track temperature must be {lo}-{hi} C")
+    for name in ("overtaking_factor", "tyre_wear_factor"):
+        lo, hi = LIMITS[name]
+        v = getattr(sc, name)
+        if v is not None and not lo <= v <= hi:
+            errs.append(f"{name} must be {lo}-{hi}")
     if len(drivers - set(sc.not_starting)) < 10:
         errs.append("too few drivers left")
     return errs
@@ -177,6 +191,14 @@ def apply(b: Bundle, sc: Scenario) -> tuple[Bundle, dict[str, int]]:
                 c[k] = min(0.95, c[k] * sc.safety_car_factor)
     if sc.track_temp_c is not None:
         c["track_temp_c"] = sc.track_temp_c
+    if sc.overtaking_factor is not None and nb.calibration is not None:
+        nb.calibration = dataclasses.replace(
+            nb.calibration, k=nb.calibration.k * sc.overtaking_factor
+        )
+    if sc.tyre_wear_factor is not None:
+        for col in ("wear_pct_per_lap_35c", "wear_pct_per_lap_per_10c"):
+            if col in ev.tyres:
+                ev.tyres[col] = ev.tyres[col].astype(float) * sc.tyre_wear_factor
     to_pct = 100 / (float(c["base_lap_ms"]) / 1000)  # seconds per lap -> % of lap time
     d, t = ev.drivers, ev.teams
     for drv, s in sc.driver_pace_s.items():

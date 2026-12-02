@@ -65,7 +65,7 @@ it did better than the simple rules. See [docs/backtest_report.md](docs/backtest
 - [x] **4. MVP launch:** Streamlit app on Streamlit Community Cloud, daily forecast workflow publishing to the `data` branch
 - [x] **5. Weather pipeline:** daily forecasts + past forecasts (2024+), wet chance from climate and forecast, track temperature from the forecast, wet sessions simulated, weather stored with every prediction
 - [x] **6. Constructors + news:** FIA documents (upgrade lists, stewards' decisions) and F1 news read by AI; known grid penalties in the forecast (sim_v9); winter carry-over and new-team start (sim_v10); upgrades tested and shown for context only
-- [ ] **7. Rules lab:** physics lap simulator, regulation sliders, 2021→2022 backtest
+- [ ] **7. Rules lab:** ✅ car fingerprints from telemetry, physics lap simulator on 26 calibrated tracks, rules lab page (sliders, rule packages, AI free text), tested on the 2026 rules; next: pre-season testing + news for new-rules seasons
 - [ ] **8. Polish + launch:** React front end, full docs, backtest report
 - [ ] **9. Run it:** automatic post-race refresh and live accuracy tracking
 
@@ -81,6 +81,10 @@ A Streamlit app:
 - **Watch a race:** one simulated race lap by lap, with AI commentary on its key moments.
 - **What-if lab:** ask "what if it rains?" or "Verstappen starts from the pit lane"; the
   simulator re-runs the race in the app with and without the change.
+- **Rules lab:** change every car (downforce, drag, power, grip, weight, DRS, overtaking,
+  tyre wear), load a rule package (2026 rules, ground effect, no DRS...) or describe any idea
+  in your own words (AI turns it into settings); a physics lap simulator shows the lap time
+  at 26 tracks and the race simulator re-runs the next race.
 - **Drivers:** each driver's traits as the model rates them, with an AI scouting card.
 - **Ask the model:** a chat that answers questions by looking them up in our data.
 - **How accurate:** the backtest against simple rules, and an AI review of every race.

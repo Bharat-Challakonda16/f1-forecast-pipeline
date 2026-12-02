@@ -382,6 +382,32 @@ heavy cars at power tracks) finds only r = −0.16. So the rules lab shows team-
 effects as illustrations from each car's fingerprint, not as predictions; the forecast
 keeps using its own car × track-type effects (field model).
 
+## Rules lab (Phase 7)
+
+Every track is calibrated on the same cars, **2025** (the last DRS season and the best fit:
+speed trace r median 0.983, 7 kph; Miami from 2024, Madrid from 2026). A rule change
+(`sim/rules_lab.py`) scales every car: downforce, drag, power, tyre grip (%), weight (kg),
+DRS strength, plus two race knobs (overtaking ease, tyre wear) that go to the race
+simulator. The page shows the field-average car's lap time at all 26 tracks, an
+illustration of which teams gain (team cars from fingerprints, see above: not a
+prediction), and the next race re-simulated with the change.
+
+**Tested on the 2026 rules.** The FIA's targets (about −30% downforce, much less drag,
+−30 kg) applied to the 2025 cars, against the real 2025 → 2026 change in the median
+qualifying lap (17 dry sessions): predicted +2.6% slower on average, real +3.5%; the
+track-by-track pattern r = 0.14, wrong above all on long straights (Monza +0.5% vs +4.0%,
+Spa, Silverstone, Melbourne). Making the straights slower (less power or less drag saved)
+lifts the pattern to r ≈ 0.5, consistent with the 2026 battery running short on long
+straights, which the physics doesn't model. The best fit (−15% downforce, −10% drag, −15%
+power, −30 kg: +3.4% average, r = 0.50, 1.0% error per track vs 1.8% for the FIA version)
+is offered as "2026 cars as they turned out", labelled as fitted, not a prediction.
+
+**Free text** (`ai/rules.py`): a fast model maps an idea to the knobs with one assumption
+per number, uses a medium size and asks small / medium / large when the idea has none, and
+says what it can't represent (a budget cap, contracts, calendar). Values are clipped to the
+lab's limits. Checked by hand on five ideas (DRS ban, refuelling, "more downforce", budget
+cap, narrower and lighter cars): all mapped sensibly, the budget cap refused.
+
 ## Tyre models (2019+)
 
 - Per stint (≥8 clean laps), lap time is fuel-corrected (`100·ln t + 0.035·lap`) and

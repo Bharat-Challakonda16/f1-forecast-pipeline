@@ -180,6 +180,52 @@ def weekend_news(ctx: Ctx, season: int, rnd: int) -> dict[str, list[dict]]:
     return out
 
 
+def rules_lab_data(ctx: Ctx, season: int, circuit_id: str) -> dict | None:
+    """Everything the rules lab page needs (Phase 7): the calibrated tracks (2025 cars),
+    each team's latest car fingerprint and the presets. None if the tables aren't there."""
+    from f1_forecast.sim.rules_lab import BASELINE, PRESETS, tracks_payload
+
+    try:
+        models = ctx.q(
+            f"SELECT circuit_id, i, s_m, k_eff, drs_share FROM {CATALOG}.gold.track_models"
+        )
+        calib = ctx.q(f"SELECT * FROM {CATALOG}.gold.track_calibration")
+        fp = ctx.q(
+            f"""
+            SELECT * FROM {CATALOG}.gold.car_fingerprints
+            WHERE season = (SELECT max(season) FROM {CATALOG}.gold.car_fingerprints
+                            WHERE season <= {int(season)})
+            QUALIFY row_number() OVER (PARTITION BY constructor_id ORDER BY as_of_round DESC) = 1"""
+        )
+    except Exception as exc:  # the lab must never stop the forecast
+        log.warning("rules lab data: %s", exc)
+        return None
+    for df in (models, calib, fp):
+        for c in df.columns:
+            if c not in ("circuit_id", "constructor_id", "session_id", "computed_at"):
+                df[c] = pd.to_numeric(df[c], errors="coerce")
+    fp_cols = [
+        "low_speed_corner_kph",
+        "medium_speed_corner_kph",
+        "high_speed_corner_kph",
+        "straight_kph",
+        "top_kph",
+        "drs_gain_kph",
+        "brake_kph",
+    ]
+    return {
+        "baseline": BASELINE,
+        "next_circuit": circuit_id,
+        "tracks": tracks_payload(models, calib),
+        "fingerprints": {
+            r["constructor_id"]: {c: _clean(r.get(c)) for c in fp_cols}
+            for r in fp.to_dict("records")
+        },
+        "fingerprint_season": int(fp["season"].max()) if len(fp) else None,
+        "presets": {name: rc.to_dict() for name, rc in PRESETS.items()},
+    }
+
+
 def known_penalties(news: dict[str, list[dict]]) -> dict[str, int]:
     """Grid places per driver from the stewards' decisions published so far."""
     return merge_penalties(
@@ -485,9 +531,16 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
         ("drivers", [_clean(d) for d in drivers_page]),
         ("sim_inputs", bundle.to_dict()),
         ("reviews", [_clean(r) for r in reviews]),
+        ("rules_lab", rules_lab_data(ctx, info["season"], info["circuit_id"]) or {}),
         ("meta", meta),
     ):
-        (out / f"{name}.json").write_text(json.dumps(obj, indent=1), encoding="utf-8")
+        # the lab's track arrays are big: written compact
+        text = (
+            json.dumps(obj, separators=(",", ":"))
+            if name == "rules_lab"
+            else json.dumps(obj, indent=1)
+        )
+        (out / f"{name}.json").write_text(text, encoding="utf-8")
 
     # versioned record of what we predicted, when
     p = pred.copy()

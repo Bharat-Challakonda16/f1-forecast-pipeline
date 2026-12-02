@@ -83,11 +83,12 @@ def ai_text(t: dict | None, *, headline_level: str = "subheader") -> bool:
 
 
 # ---------------------------------------------------------------------- live AI features
-SESSION_LIMIT = {"whatif": 5, "chat": 10, "replay": 10}  # per visitor session
+SESSION_LIMIT = {"whatif": 5, "chat": 10, "replay": 10, "rules": 8}  # per visitor session
 DAILY_LIMIT = {
     "whatif": 150,
     "chat": 300,
     "replay": 300,
+    "rules": 200,
 }  # whole site, per UTC day (per app process)
 
 

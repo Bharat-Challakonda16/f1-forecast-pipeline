@@ -18,6 +18,7 @@ PAGES = [
     "views/about.py",
     "views/drivers.py",
     "views/whatif.py",
+    "views/rules_lab.py",
     "views/replay.py",
     "views/ask.py",
 ]
@@ -206,6 +207,35 @@ def site_data(tmp_path, monkeypatch):
                 "uncertainty": "Wet unknown.",
             }
         },
+    }
+    # rules lab: one small calibrated track and two teams' fingerprints
+    k = [0.0] * 200 + [0.02 * (1 - abs(x)) for x in [i / 20 - 1 for i in range(41)]] + [0.0] * 100
+    files["rules_lab"] = {
+        "baseline": "2025 cars",
+        "next_circuit": "x",
+        "fingerprint_season": 2026,
+        "tracks": {
+            "x": {
+                "season": 2025,
+                "real_lap_s": 30.0,
+                "trace_r": 0.98,
+                "car": {
+                    "mass_kg": 800,
+                    "power_kw": 700,
+                    "mu": 1.8,
+                    "cla": 4.5,
+                    "cda": 1.2,
+                    "traction": 0.6,
+                    "braking": 0.6,
+                    "drs_drag": 0.8,
+                },
+                "s": [5.0 * i for i in range(len(k))],
+                "k": k,
+                "drs": [1.0 if v == 0 else 0.0 for v in k],
+            }
+        },
+        "fingerprints": {"t1": {"straight_kph": 2.0}, "t2": {"low_speed_corner_kph": 1.5}},
+        "presets": {"Lighter": {"mass_kg": -50, "notes": ["test"]}},
     }
     for name, obj in files.items():
         (out / f"{name}.json").write_text(json.dumps(obj))

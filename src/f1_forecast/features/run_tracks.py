@@ -1,6 +1,6 @@
 """Build and calibrate the lap simulator's track for every circuit (Phase 7).
 
-Per circuit, from its latest qualifying session with positions (2023+): the track shape
+Per circuit, from its BASELINE_SEASON qualifying session (else its latest, 2023+): the track shape
 (``sim/track.py``) and the calibration that makes the field-average car reproduce the real
 speed trace (``sim/calibrate.py``). Writes two gold tables (replaced each run, small):
 
@@ -31,6 +31,11 @@ from f1_forecast.sim.track import STEP_M, build_track
 
 log = logging.getLogger(__name__)
 
+# Every track is calibrated on the same season's cars, so the rules lab has one starting
+# point: 2025, the last DRS season (no 2026 battery management, best fit) and the base for
+# testing the 2026 rules preset against reality. If a circuit's 2025 data can't be used:
+# the nearest earlier season (same kind of car), then later ones.
+BASELINE_SEASON = 2025
 # minimum car + driver mass by season (kg; qualifying fuel is small); 2026 cars are lighter
 MASS_KG = {2023: 798, 2024: 798, 2025: 800, 2026: 768}
 POWER_KW = 720.0  # at the wheels; power and drag can't be separated, CdA is fitted
@@ -76,64 +81,84 @@ def run(circuits: list[str] | None = None) -> dict:
 
     w = WorkspaceClient()
     wh = next(iter(w.warehouses.list())).id
-    latest = query_df(
+    options = query_df(
         w,
         wh,
-        f"""SELECT e.circuit_id, p.session_id, p.season
+        f"""SELECT e.circuit_id, p.session_id, p.season,
+                   row_number() OVER (
+                     PARTITION BY e.circuit_id
+                     ORDER BY CASE WHEN p.season = {BASELINE_SEASON} THEN 0
+                                   WHEN p.season < {BASELINE_SEASON} THEN 1 ELSE 2 END,
+                              abs(p.season - {BASELINE_SEASON})) AS pref
             FROM (SELECT DISTINCT session_id, season, round
                   FROM {CATALOG}.gold.quali_best_lap_positions) p
-            JOIN {CATALOG}.silver.events e USING (season, round)
-            QUALIFY row_number() OVER (PARTITION BY e.circuit_id ORDER BY p.season DESC) = 1""",
+            JOIN {CATALOG}.silver.events e USING (season, round)""",
     )
+    options["pref"] = options["pref"].astype(int)
     if circuits:
-        latest = latest[latest["circuit_id"].isin(circuits)]
+        options = options[options["circuit_id"].isin(circuits)]
     models, cals, failed, t0 = [], [], [], time.monotonic()
-    for r in latest.sort_values("circuit_id").itertuples():
-        try:
-            pos = query_df(
-                w,
-                wh,
-                f"""SELECT driver_id, t_s, x, y FROM {CATALOG}.gold.quali_best_lap_positions
-                    WHERE session_id = '{r.session_id}'""",
-            )
-            tel = query_df(
-                w,
-                wh,
-                f"""SELECT driver_id, t_s, speed_kph, drs, throttle_pct
-                    FROM {CATALOG}.gold.quali_best_lap_telemetry
-                    WHERE session_id = '{r.session_id}'""",
-            )
-            track = build_track(pos)
-            season = int(r.season)
-            if season >= ACTIVE_AERO_FROM:  # no DRS: straight mode on fast full-throttle runs
-                tel["low_drag"] = (tel["throttle_pct"].astype(float) >= 98) & (
-                    tel["speed_kph"].astype(float) >= STRAIGHT_MODE_KPH
-                )
-            real, drs = by_distance(tel, track.length_m, track.s)
-            base = Car(mass_kg=MASS_KG.get(season, 798), power_kw=POWER_KW, **BASE)
-            ct = calibrate(track, real, base, drs)
-        except Exception as exc:  # one bad circuit must not stop the rest
-            log.warning("%s: %s", r.circuit_id, exc)
-            failed.append(r.circuit_id)
-            continue
-        cals.append(calibration_row(ct, r.circuit_id, season, r.session_id))
-        models.append(
-            pd.DataFrame(
-                {
-                    "circuit_id": r.circuit_id,
-                    "season": season,
-                    "i": np.arange(len(track.s)),
-                    "s_m": track.s,
-                    "x_m": track.x,
-                    "y_m": track.y,
-                    "k": track.k,
-                    "k_eff": ct.k_eff,
-                    "drs_share": ct.drs if ct.drs is not None else 0.0,
-                    "real_kph": ct.real_kph,
-                }
-            )
+    for circuit_id, opts in options.sort_values("pref").groupby("circuit_id", sort=True):
+        # the baseline season first; if its data can't be used, the next most recent season
+        for r in opts.itertuples():
+            ok = _one(w, wh, r, models, cals)
+            if ok:
+                break
+        else:
+            failed.append(circuit_id)
+    return _store(w, wh, models, cals, failed, circuits, t0)
+
+
+def _one(w, wh, r, models: list, cals: list) -> bool:
+    """Build and calibrate one circuit from one session; False if its data can't be used."""
+    try:
+        pos = query_df(
+            w,
+            wh,
+            f"""SELECT driver_id, t_s, x, y FROM {CATALOG}.gold.quali_best_lap_positions
+                WHERE session_id = '{r.session_id}'""",
         )
-        log.info("%s %s: %s", r.circuit_id, season, cals[-1])
+        tel = query_df(
+            w,
+            wh,
+            f"""SELECT driver_id, t_s, speed_kph, drs, throttle_pct
+                FROM {CATALOG}.gold.quali_best_lap_telemetry
+                WHERE session_id = '{r.session_id}'""",
+        )
+        track = build_track(pos)
+        season = int(r.season)
+        if season >= ACTIVE_AERO_FROM:  # no DRS: straight mode on fast full-throttle runs
+            tel["low_drag"] = (tel["throttle_pct"].astype(float) >= 98) & (
+                tel["speed_kph"].astype(float) >= STRAIGHT_MODE_KPH
+            )
+        real, drs = by_distance(tel, track.length_m, track.s)
+        base = Car(mass_kg=MASS_KG.get(season, 798), power_kw=POWER_KW, **BASE)
+        ct = calibrate(track, real, base, drs)
+    except Exception as exc:  # one bad session must not stop the rest
+        log.warning("%s %s: %s", r.circuit_id, r.session_id, exc)
+        return False
+    cals.append(calibration_row(ct, r.circuit_id, season, r.session_id))
+    models.append(
+        pd.DataFrame(
+            {
+                "circuit_id": r.circuit_id,
+                "season": season,
+                "i": np.arange(len(track.s)),
+                "s_m": track.s,
+                "x_m": track.x,
+                "y_m": track.y,
+                "k": track.k,
+                "k_eff": ct.k_eff,
+                "drs_share": ct.drs if ct.drs is not None else 0.0,
+                "real_kph": ct.real_kph,
+            }
+        )
+    )
+    log.info("%s %s: %s", r.circuit_id, season, cals[-1])
+    return True
+
+
+def _store(w, wh, models: list, cals: list, failed: list, circuits, t0: float) -> dict:
     if not cals:
         return {"circuits": 0, "failed": failed}
     stamp = datetime.now(UTC).replace(tzinfo=None)
