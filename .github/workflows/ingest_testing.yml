@@ -6,7 +6,7 @@ name: Ingest pre-season testing
 on:
   workflow_dispatch:
   schedule:
-    - cron: "20 4 * * *"
+    - cron: "20 */6 * * *"
 
 concurrency:
   group: ingest-testing
