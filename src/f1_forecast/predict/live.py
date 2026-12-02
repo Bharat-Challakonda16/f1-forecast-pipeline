@@ -49,6 +49,7 @@ from f1_forecast.predict.review import (
     stage_predictions,
 )
 from f1_forecast.predict.scenarios import championship_scenarios
+from f1_forecast.predict.track_record import track_record
 from f1_forecast.sim.blend import QUALI_BLEND, QUALI_COLS, blend_many
 from f1_forecast.sim.inputs import load_event_inputs
 from f1_forecast.sim.scenario import Bundle, merge_penalties
@@ -513,6 +514,7 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
     drivers_page = driver_profiles(ev.drivers, dn, tn)
     bundle.names = season["names"]
     reviews = latest_review(ctx, today, dn)
+    record = track_record(ctx, today, MODEL_VERSION, season["names"])
 
     meta = {
         "generated_at": created.isoformat(timespec="seconds") + "Z",
@@ -531,6 +533,7 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
         ("drivers", [_clean(d) for d in drivers_page]),
         ("sim_inputs", bundle.to_dict()),
         ("reviews", [_clean(r) for r in reviews]),
+        ("track_record", _clean(record)),
         ("rules_lab", rules_lab_data(ctx, info["season"], info["circuit_id"]) or {}),
         ("meta", meta),
     ):

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AI_NOTE, Loading, Missing, Segmented } from "../components";
-import { type AccuracyRow, type Insights, useData } from "../data";
+import { type AccuracyRow, type Insights, type TrackRecord, useData } from "../data";
 
 const STAGES: Record<string, string> = {
   pre_weekend: "Before the weekend",
@@ -32,6 +32,7 @@ export default function Accuracy() {
   const acc = useData<AccuracyRow[]>("accuracy");
   const insights = useData<Insights>("insights");
   const [picked, setPicked] = useState<number | null>(null);
+  const live = useData<TrackRecord>("track_record");
   if (acc === undefined) return <Loading what="backtest" />;
   if (!acc?.length) return <Missing text="No backtest results published." />;
 
@@ -49,6 +50,9 @@ export default function Accuracy() {
         favourite, and (after qualifying) the driver on pole. The model's settings were tuned
         on 2025 only. <strong>2026 is the fair test.</strong>
       </p>
+      {live?.races?.length ? <LiveRecord live={live} /> : null}
+
+      <h2>The backtest</h2>
       <Segmented label="Season" value={season} onChange={setPicked} options={seasons.map((s) => ({ value: s, label: String(s) }))} />
 
       {Object.entries(STAGES).map(([stage, label]) => {
@@ -115,5 +119,75 @@ export default function Accuracy() {
         <li><em>Favourite won</em>: how often the driver with the highest chance won. With about 20 races a season, this moves a lot by luck.</li>
       </ul>
     </>
+  );
+}
+
+const SHORT: Record<string, string> = { pre_weekend: "Before the weekend", post_practice: "After practice", post_quali: "After qualifying" };
+
+function LiveRecord({ live }: { live: TrackRecord }) {
+  return (
+    <section>
+      <h2>Live record: the forecasts people saw</h2>
+      <p className="caption">
+        Every forecast published on this site before a race, scored against what happened. The backtest below
+        re-predicts past races; this is the real-time record, and it grows with every race.
+      </p>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Forecast made</th>
+              <th className="num">Races</th>
+              <th className="num">Favourite won</th>
+              <th className="num">Podium finishers picked</th>
+              <th className="num" title="How surprised the forecast was by the winner; lower is better">Winner surprise</th>
+              <th className="num" title="The backtest's average for this stage (2026)">Backtest expects</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(live.summary).map(([stage, s]) => (
+              <tr key={stage}>
+                <td>{SHORT[stage] ?? stage}</td>
+                <td className="num">{s.races}</td>
+                <td className="num">{s.favourite_won} of {s.races}</td>
+                <td className="num">{s.podium_hits_pct}%</td>
+                <td className="num"><strong>{s.log_loss_win.toFixed(2)}</strong></td>
+                <td className="num">{s.backtest.log_loss_win?.toFixed(2) ?? "–"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {live.races.map((r) => (
+        <details key={r.race} className="card" open={r === live.races[0]}>
+          <summary>{r.race}: won by {r.winner}</summary>
+          <p className="caption">Podium: {r.podium.join(", ")}</p>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Forecast made</th>
+                  <th>Our favourite</th>
+                  <th className="num">Favourite finished</th>
+                  <th className="num">Winner's chance</th>
+                  <th className="num">Podium picked</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.stages.map((s) => (
+                  <tr key={s.stage}>
+                    <td>{SHORT[s.stage] ?? s.stage}</td>
+                    <td>{s.favourite} ({s.favourite_win_pct}%)</td>
+                    <td className="num">{s.winner_hit ? "✅ won" : `P${s.favourite_finished}`}</td>
+                    <td className="num">{s.winner_win_pct}% (our no. {s.winner_model_rank})</td>
+                    <td className="num">{s.podium_hits} of 3</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      ))}
+    </section>
   );
 }

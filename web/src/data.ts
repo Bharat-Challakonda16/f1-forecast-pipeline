@@ -147,3 +147,21 @@ export interface AccuracyRow {
   value: number;
   n_events: number;
 }
+
+export interface TrackStage {
+  stage: string;
+  model_version: string;
+  favourite: string;
+  favourite_win_pct: number;
+  favourite_finished: number;
+  winner_win_pct: number;
+  winner_model_rank: number;
+  winner_hit: boolean;
+  podium_hits: number;
+  log_loss_win: number;
+}
+
+export interface TrackRecord {
+  races: { race: string; race_date: string; winner: string; podium: string[]; stages: TrackStage[] }[];
+  summary: Record<string, { races: number; favourite_won: number; podium_hits_pct: number; log_loss_win: number; backtest: Record<string, number> }>;
+}
