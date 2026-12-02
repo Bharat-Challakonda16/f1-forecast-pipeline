@@ -1,0 +1,23 @@
+# Loads newly landed pre-season testing laps (OpenF1 2023+, FastF1 2020-2022) into bronze
+# (Auto Loader; each file is read once). Kept apart from the race tables.
+resources:
+  jobs:
+    testing_bronze:
+      name: f1_forecast_testing_bronze
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: setup_catalog
+          notebook_task:
+            notebook_path: ../notebooks/00_setup_catalog.py
+            base_parameters:
+              catalog: ${var.catalog}
+
+        - task_key: bronze_testing
+          depends_on:
+            - task_key: setup_catalog
+          notebook_task:
+            notebook_path: ../notebooks/11_bronze_autoloader.py
+            base_parameters:
+              catalog: ${var.catalog}
+              source: testing
+              tables: openf1_sessions,openf1_drivers,openf1_laps,openf1_stints,fastf1_laps

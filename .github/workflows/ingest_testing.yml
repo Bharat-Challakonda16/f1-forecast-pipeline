@@ -1,0 +1,52 @@
+name: Ingest pre-season testing
+
+# Lap times from pre-season testing: OpenF1 (2023+) and, once, FastF1 for 2020-2022 (needs
+# the F1 TV login). Each testing day is landed once; runs with nothing new take a minute
+# and don't sign in to F1 TV.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 4 * * *"
+
+concurrency:
+  group: ingest-testing
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      F1_USERNAME: ${{ secrets.F1_USERNAME }}
+      F1_PASSWORD: ${{ secrets.F1_PASSWORD }}
+      FASTF1_AUTH_METHOD: password
+      LANDING: /Volumes/f1_forecast/bronze/landing
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install ".[fastf1]"
+
+      - name: Check secrets
+        run: |
+          for v in DATABRICKS_HOST DATABRICKS_TOKEN F1_USERNAME F1_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "::error::Missing repository secret $v"; exit 1; fi
+          done
+
+      - name: Land testing days
+        id: land
+        run: python -m f1_forecast.ingest.testing --store volume --location "$LANDING"
+
+      - name: Load bronze tables
+        if: steps.land.outputs.landed != '0'
+        run: python -m f1_forecast.ops.run_job f1_forecast_testing_bronze --timeout-min 60
