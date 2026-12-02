@@ -87,18 +87,27 @@ fastf1 AS (
 all_laps AS (
   SELECT * FROM openf1 UNION ALL SELECT * FROM fastf1
 ),
--- team name as written -> constructor id, from the same season's race sessions
-team_ids AS (
-  SELECT d.season, d.team_name, min(e.constructor_id) AS constructor_id
+race_names AS (
+  SELECT d.season, d.round, d.team_name, d.code, e.constructor_id
   FROM ${catalog}.silver.session_drivers d
   JOIN ${catalog}.silver.entries e
     ON e.season = d.season AND e.round = d.round AND e.driver_id = d.driver_id
-  WHERE d.team_name IS NOT NULL
-  GROUP BY ALL
-  HAVING count(DISTINCT e.constructor_id) = 1
+),
+-- team name as written -> constructor id, from the same season's race sessions (the most
+-- common match: a reserve driver's practice outing can't override a team's name)
+team_ids AS (
+  SELECT season, team_name, mode(constructor_id) AS constructor_id
+  FROM race_names WHERE team_name IS NOT NULL GROUP BY ALL
+),
+-- some FastF1 testing laps have no team name: the driver's team at the season's first race
+code_ids AS (
+  SELECT season, code, min_by(constructor_id, round) AS constructor_id
+  FROM race_names WHERE code IS NOT NULL GROUP BY ALL
 )
 SELECT a.source, a.season, a.test_date, a.day_id, a.driver_number, a.code, a.team_name,
-  t.constructor_id, a.lap_number, a.lap_time_s, a.compound, a.stint, a.stint_laps, a.st_kph
+  coalesce(t.constructor_id, c.constructor_id) AS constructor_id, a.lap_number, a.lap_time_s,
+  a.compound, a.stint, a.stint_laps, a.st_kph
 FROM all_laps a
 LEFT JOIN team_ids t ON t.season = a.season AND t.team_name = a.team_name
+LEFT JOIN code_ids c ON c.season = a.season AND c.code = a.code
 WHERE a.lap_time_s BETWEEN 60 AND 200 AND NOT a.pit_out AND NOT a.pit_in;

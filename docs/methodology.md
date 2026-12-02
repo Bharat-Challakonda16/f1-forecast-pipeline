@@ -408,6 +408,49 @@ says what it can't represent (a budget cap, contracts, calendar). Values are cli
 lab's limits. Checked by hand on five ideas (DRS ban, refuelling, "more downforce", budget
 cap, narrower and lighter cars): all mapped sensibly, the budget cap refused.
 
+## Pre-season testing (Phase 7)
+
+Before a season's first race the forecast only knows last season (see
+[constructor development](#constructor-development-phase-6)). After a big rule change that
+is a poor guide, so testing is added.
+
+**Measure** (`gold.testing_pace`, from every testing lap: OpenF1 2023+, FastF1 2022; 2020
+and 2021 are not in FastF1's archive so far): per team, the mean of its 5 fastest laps and
+the median lap of its long runs (stints of 8+ laps, within 108% of its best), each as %
+behind the median team, averaged. Fuel loads and engine modes are unknown, so this is
+noisy: it misses the first-race car by about 0.5% of lap time, every winter alike.
+
+**How it is used** (`sim/field_inputs.add_testing`): last season's carried-over car and
+testing are combined by their measured accuracy (weight on testing =
+sd_last² / (sd_last² + sd_testing²); about 0.6 after a rule change). Only the order and
+gaps move, never the field's level.
+
+**Tested season by season** (`backtest/testing_eval.py`). Each season's first-race car
+(field model, relative to the field) is predicted with error sizes measured on the other
+seasons only. Mean error, % of lap time:
+
+| Season | Last season only | Testing only | Combined |
+|---|---|---|---|
+| 2022 (new rules), qualifying | 0.55 | 0.32 | **0.19** |
+| 2022 (new rules), race pace | 0.51 | 0.48 | **0.29** |
+| 2026 (new rules), qualifying | 0.65 | 0.36 | **0.31** |
+| 2026 (new rules), race pace | 0.65 | 0.33 | **0.39** |
+| 2023–2025 (normal), qualifying | **0.27** | 0.46 | 0.33 |
+| 2023–2025 (normal), race pace | **0.23** | 0.44 | 0.26 |
+
+After both rule changes testing roughly halved the error. In normal winters the
+carry-over alone was better: in the budget-cap era teams change little over winter, and
+testing's fuel noise is bigger than that change (2023 especially, where testing
+misled). So testing is used **after a big rule change and for brand-new teams** (a new
+team has no last season: its +2.0% ± 1.2% start is pulled toward its testing pace), not in
+normal winters. A single least-squares blend for all seasons did worse than either
+(it mixed the two situations). In 2026 the combined start ranked Mercedes and Ferrari
+first and Aston Martin and Cadillac last, as the first race did; the gaps were still
+smaller than reality.
+
+Pre-season news is shown on the site for the first race but not used in the model: there
+is not yet a way to test it.
+
 ## Tyre models (2019+)
 
 - Per stint (≥8 clean laps), lap time is fuel-corrected (`100·ln t + 0.035·lap`) and

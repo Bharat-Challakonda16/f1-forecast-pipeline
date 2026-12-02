@@ -1,7 +1,7 @@
-# Backtest report (Phases 3, 5 and 6)
+# Backtest report (Phases 3, 5, 6 and 7)
 
 How well the simulator predicts real races, and how that compares with simple rules anyone
-could apply. Model version **`sim_v10`** (field model `field_rw_v2`); the tables below are
+could apply. Model version **`sim_v11`** (field model `field_rw_v2`); the tables below are
 `sim_v7` (weather-blind); weather is compared in [Weather](#weather-sim_v8), grid penalties
 and car upgrades in [News](#news-sim_v9). Numbers are stored in
 `gold.backtest_results` (per-season averages), `gold.backtest_events` (per race),
@@ -141,6 +141,7 @@ about as good on win probabilities (log loss 1.827 vs 1.807, Brier slightly bett
 | sim_v8 | + weather: wet chances, wet sessions simulated, forecast track temperature | 1.661 | 1.106 | 71% |
 | sim_v9 | + grid penalties known before each stage (AI-read stewards' decisions) | 1.661 | 1.106 | 71% |
 | sim_v10 | + winter carry-over and a slower start for brand-new teams (season openers only) | 1.655 | 1.106 | 71% |
+| sim_v11 | + pre-season testing after a big rule change and for new teams (2026 opener only) | 1.642 | 1.105 | 71% |
 
 ## Weather (sim_v8)
 
@@ -225,6 +226,27 @@ won, and McLaren's end-of-2024 advantage is now partly shrunk). In 2026 most of 
 comes from Cadillac (10.5% → 0.4% to win, it qualified last); Cadillac is one of the five
 new teams the new-team rule was learned from, so that part is not an independent test.
 Season averages move by less than 0.01.
+
+## Pre-season testing (sim_v11)
+
+Testing is only used after a big rule change and for brand-new teams
+([methodology](methodology.md#pre-season-testing-phase-7)), so in these two backtest
+seasons only the 2026 opener changes (2025 was a normal winter: identical to sim_v10).
+The main evidence is the season-by-season test of first-race car pace in the methodology
+(2022 and 2026 both predicted with weights that never saw them). Model only:
+
+| 2026 Australia | sim_v10 | sim_v11 |
+|---|---|---|
+| Winner log loss, before the weekend | 2.259 | **1.978** |
+| Podium finishers picked, before the weekend | 0 of 3 | **2 of 3** |
+| Running order (Spearman), before the weekend | 0.465 | **0.596** |
+| Winner log loss, after practice | 1.611 | **1.566** |
+| Pole log loss, before the weekend | 2.536 | **2.291** |
+| Winner log loss, after qualifying | 0.651 | **0.643** |
+
+Every measure improved. It is one race, so this supports rather than proves the change.
+2026 season averages: winner log loss before the weekend 1.650 → 1.637, podium finishers
+picked 54.5% → 57.6%.
 
 ## Calibration (2026, before the weekend)
 

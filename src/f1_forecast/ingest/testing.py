@@ -27,6 +27,8 @@ import logging
 import os
 import shutil
 import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -117,6 +119,44 @@ def fastf1_days(year: int) -> list[tuple[int, int, str]]:
     return out
 
 
+# A day without laps is tried again on later runs (it may be a sign-in or network problem)
+# and only accepted as empty after this many attempts.
+MAX_EMPTY_ATTEMPTS = 3
+
+
+def _marker(store: Store, name: str) -> dict[str, Any] | None:
+    path = f"{ROOT}/_done/{name}.json"
+    return json.loads(store.read(path)) if store.exists(path) else None
+
+
+def _attempts(store: Store, name: str) -> int:
+    m = _marker(store, name)
+    return int(m.get("attempts", 1)) if m else 0
+
+
+def fastf1_final(store: Store, year: int, test: int, day: int) -> bool:
+    m = _marker(store, f"fastf1_{year}_T{test}_D{day}")
+    return bool(m) and (m["laps"] > 0 or m.get("attempts", 1) >= MAX_EMPTY_ATTEMPTS)
+
+
+@contextmanager
+def _captured(logger: str) -> Iterator[list[str]]:
+    """Collect a library's log messages (why FastF1 found no data) for the marker."""
+    notes: list[str] = []
+
+    class Keep(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            notes.append(f"{record.levelname}: {record.getMessage()}"[:300])
+
+    handler = Keep(logging.INFO)
+    lg = logging.getLogger(logger)
+    lg.addHandler(handler)
+    try:
+        yield notes
+    finally:
+        lg.removeHandler(handler)
+
+
 def fastf1_testing(store: Store, years: list[int]) -> list[str]:
     """Land the lap table of every FastF1 testing day not landed yet."""
     import fastf1
@@ -126,25 +166,27 @@ def fastf1_testing(store: Store, years: list[int]) -> list[str]:
 
     os.environ.setdefault("FASTF1_AUTH_METHOD", "password")
     fastf1.set_log_level("WARNING")
-    done, landed, signed_in = done_names(store), [], False
+    landed, signed_in = [], False
     for year in years:
         cache = Path(tempfile.mkdtemp(prefix="fastf1_"))
         try:
             fastf1.Cache.enable_cache(str(cache))
-            days = [d for d in fastf1_days(year) if f"fastf1_{year}_T{d[0]}_D{d[1]}" not in done]
+            days = [d for d in fastf1_days(year) if not fastf1_final(store, year, d[0], d[1])]
             for test, day, date in days:
                 if not signed_in:
                     log.info("F1 TV sign-in OK (%s)", check_login()["product"])
                     signed_in = True
                 sid = f"{year}_T{test}_D{day}"
+                attempts = _attempts(store, f"fastf1_{sid}") + 1
                 session = fastf1.get_testing_session(year, test, day)
-                try:
-                    session.load(laps=True, telemetry=False, weather=False, messages=False)
-                    laps = pd.DataFrame(session.laps)
-                except Exception as exc:  # no timing published (e.g. 2022's private test)
-                    laps, error = pd.DataFrame(), f"{type(exc).__name__}: {exc}"[:200]
-                else:
-                    error = None
+                with _captured("fastf1") as notes:
+                    try:
+                        session.load(laps=True, telemetry=False, weather=False, messages=False)
+                        laps = pd.DataFrame(session.laps)
+                    except Exception as exc:  # no timing published (2022's private test)
+                        laps, error = pd.DataFrame(), f"{type(exc).__name__}: {exc}"[:200]
+                    else:
+                        error = None
                 if len(laps):
                     extra = {
                         "_year": str(year),
@@ -159,9 +201,16 @@ def fastf1_testing(store: Store, years: list[int]) -> list[str]:
                 mark_done(
                     store,
                     f"fastf1_{sid}",
-                    {"session_id": sid, "date": date, "laps": len(laps), "error": error},
+                    {
+                        "session_id": sid,
+                        "date": date,
+                        "laps": len(laps),
+                        "error": error,
+                        "attempts": attempts,
+                        "fastf1_log": notes[-10:],
+                    },
                 )
-                log.info("%s (%s): %d laps %s", sid, date, len(laps), error or "")
+                log.info("%s (%s): %d laps %s %s", sid, date, len(laps), error or "", notes[-3:])
         finally:
             shutil.rmtree(cache, ignore_errors=True)
     return landed

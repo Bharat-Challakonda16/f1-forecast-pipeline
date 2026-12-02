@@ -52,11 +52,11 @@ NEW_TEAM_SD = 1.2
 ROOKIE_SKILL_SD = 0.3
 # Pre-season testing (Phase 7, docs/methodology.md#pre-season-testing): how far a team's
 # testing pace (gold.testing_pace.test_gap_pct) is from its first-race car, % of lap time,
-# 2020-2026. Same noise every winter (fuel, engine modes, programmes). Combined with the
+# 2022-2026. Same noise every winter (fuel, engine modes, programmes). Combined with the
 # carry-over by precision (each trusted by its measured accuracy). Used after a big rule
-# change and for brand-new teams, where it halved the first-race error in 2026; in normal
-# winters the carry-over alone was better (TESTING_IN_NORMAL_WINTERS).
-TESTING_SD = {"quali": 0.53, "race": 0.48}
+# change and for brand-new teams, where it roughly halved the first-race error in 2022 and
+# 2026; in normal winters the carry-over alone was better (TESTING_IN_NORMAL_WINTERS).
+TESTING_SD = {"quali": 0.51, "race": 0.51}
 TESTING_IN_NORMAL_WINTERS = False
 MIN_TESTING_TEAMS = 5
 # Remaining weekend-to-weekend team form once car-per-round and car x track type are

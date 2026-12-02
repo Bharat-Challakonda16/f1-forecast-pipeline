@@ -81,7 +81,8 @@ Row counts as of **2026-11-24** (data through the 2026 Las Vegas GP, round 21).
 
 ## Silver: pre-season testing (Phase 7)
 
-`testing_laps`: one row per testing lap, 2020+ (OpenF1 2023+, FastF1 2020–2022): season,
+`testing_laps`: one row per testing lap (OpenF1 2023+, FastF1 2022; FastF1 found no
+timing for 2020–2021 and the private 2022 Barcelona test, retried up to 3 times): season,
 date, day, driver number and code, team as written and `constructor_id` (matched by name to
 the same season's race entries), lap time, tyre compound, stint and stint length, speed
 trap. Pit-out and in-laps removed. Kept apart from `silver.laps`, so testing never enters

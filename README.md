@@ -65,7 +65,7 @@ it did better than the simple rules. See [docs/backtest_report.md](docs/backtest
 - [x] **4. MVP launch:** Streamlit app on Streamlit Community Cloud, daily forecast workflow publishing to the `data` branch
 - [x] **5. Weather pipeline:** daily forecasts + past forecasts (2024+), wet chance from climate and forecast, track temperature from the forecast, wet sessions simulated, weather stored with every prediction
 - [x] **6. Constructors + news:** FIA documents (upgrade lists, stewards' decisions) and F1 news read by AI; known grid penalties in the forecast (sim_v9); winter carry-over and new-team start (sim_v10); upgrades tested and shown for context only
-- [ ] **7. Rules lab:** ✅ car fingerprints from telemetry, physics lap simulator on 26 calibrated tracks, rules lab page (sliders, rule packages, AI free text), tested on the 2026 rules; next: pre-season testing + news for new-rules seasons
+- [x] **7. Rules lab:** car fingerprints from telemetry, physics lap simulator on 26 calibrated tracks, rules lab page (sliders, rule packages, AI free text), tested on the 2026 rules; pre-season testing in the forecast after rule changes and for new teams (sim_v11; first-race car error roughly halved in 2022 and 2026)
 - [ ] **8. Polish + launch:** React front end, full docs, backtest report
 - [ ] **9. Run it:** automatic post-race refresh and live accuracy tracking
 
