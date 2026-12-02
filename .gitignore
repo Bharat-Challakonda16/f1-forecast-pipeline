@@ -43,3 +43,8 @@ web/dist/
 /fastf1/
 .cache/
 site_data/
+
+# web (Phase 8)
+web/node_modules/
+web/dist/
+web/public/data/

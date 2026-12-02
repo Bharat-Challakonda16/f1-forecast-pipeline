@@ -1,0 +1,139 @@
+import { type ReactNode, useState } from "react";
+import type { AiText, Meta } from "./data";
+
+export const DISCLAIMER =
+  "Unofficial fan project, not affiliated with Formula 1, the FIA or any team. " +
+  "Probabilities from a statistical model: for fun, not for betting.";
+
+export const AI_NOTE =
+  "Written by AI (Claude) from the forecast's own numbers. Every number in the text is " +
+  "checked against our data before it is published.";
+
+export const pct = (v: number | null | undefined, digits = 0) =>
+  v == null || Number.isNaN(v) ? "–" : `${(100 * v).toFixed(digits)}%`;
+
+/** A probability in a table cell: number plus a thin bar (0-100%). */
+export function Pct({ v }: { v: number | null | undefined }) {
+  if (v == null) return <span className="pct">–</span>;
+  return (
+    <span className="pct">
+      {pct(v)}
+      <span className="track" aria-hidden>
+        <span className="fill" style={{ width: `${Math.min(100, 100 * v)}%` }} />
+      </span>
+    </span>
+  );
+}
+
+export function Team({ name, color }: { name: string; color?: string }) {
+  return (
+    <span>
+      {color && <span className="swatch" style={{ background: color }} aria-hidden />}
+      {name}
+    </span>
+  );
+}
+
+/** Horizontal bars, one series: label, bar, value at the tip, tooltip on hover/focus. */
+export function BarChart({
+  rows,
+  max,
+  label,
+}: {
+  rows: { key: string; name: ReactNode; value: number; text: string; tip: string }[];
+  max?: number;
+  label: string;
+}) {
+  const [hover, setHover] = useState<string | null>(null);
+  const top = max ?? Math.max(...rows.map((r) => r.value), 1e-9);
+  return (
+    <div className="bars" role="list" aria-label={label}>
+      {rows.map((r) => (
+        <div key={r.key} style={{ display: "contents" }} role="listitem">
+          <div className="name">{r.name}</div>
+          <div
+            className="row"
+            tabIndex={0}
+            aria-label={r.tip}
+            onMouseEnter={() => setHover(r.key)}
+            onMouseLeave={() => setHover(null)}
+            onFocus={() => setHover(r.key)}
+            onBlur={() => setHover(null)}
+          >
+            <div className="bar" style={{ width: `${(85 * r.value) / top}%` }} />
+            <span className="val">{r.text}</span>
+            {hover === r.key && <div className="tip">{r.tip}</div>}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function AiCard({ t, small }: { t?: AiText | null; small?: boolean }) {
+  if (!t || !(t.headline || t.body)) return null;
+  return (
+    <div className="card ai-card">
+      {t.headline && (small ? <p><strong>{t.headline}</strong></p> : <h3>{t.headline}</h3>)}
+      {(t.body || "").split(/\n\n+/).map((p, i) => (
+        <p key={i}>{p}</p>
+      ))}
+      {t.key_points?.length ? (
+        <ul>
+          {t.key_points.map((k, i) => (
+            <li key={i}>{k}</li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="caption">{AI_NOTE}</p>
+    </div>
+  );
+}
+
+export function Segmented<T extends string | number>({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+}) {
+  return (
+    <div className="seg" role="group" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={String(o.value)}
+          aria-pressed={o.value === value}
+          onClick={() => onChange(o.value)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Footer({ meta }: { meta?: Meta | null }) {
+  return (
+    <footer className="foot">
+      {meta && (
+        <>
+          Updated {meta.generated_at.replace("T", " ").replace("Z", "")} UTC · model{" "}
+          {meta.model_version} · {meta.sims.toLocaleString()} simulations per stage.{" "}
+        </>
+      )}
+      {DISCLAIMER}
+    </footer>
+  );
+}
+
+export function Loading({ what = "forecast" }: { what?: string }) {
+  return <p className="loading">Loading the {what}…</p>;
+}
+
+export function Missing({ text }: { text: string }) {
+  return <p className="notice">{text}</p>;
+}

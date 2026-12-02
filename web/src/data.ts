@@ -1,0 +1,149 @@
+// Loads the published forecast files (served at /data/<name>.json, copied from site_data/).
+import { useEffect, useState } from "react";
+
+const cache = new Map<string, Promise<unknown>>();
+
+export function loadData<T>(name: string): Promise<T | null> {
+  if (!cache.has(name)) {
+    cache.set(
+      name,
+      fetch(`/data/${name}.json`)
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    );
+  }
+  return cache.get(name) as Promise<T | null>;
+}
+
+/** undefined while loading, null if the file isn't published. */
+export function useData<T>(name: string): T | null | undefined {
+  const [v, setV] = useState<T | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    loadData<T>(name).then((d) => live && setV(d));
+    return () => {
+      live = false;
+    };
+  }, [name]);
+  return v;
+}
+
+// ------------------------------------------------------------------ shapes
+
+export interface Meta {
+  generated_at: string;
+  model_version: string;
+  sims: number;
+  event: string;
+  latest_stage: string;
+}
+
+export interface ForecastRow {
+  driver_id: string;
+  code: string;
+  full_name: string;
+  constructor_id: string;
+  team_name: string;
+  team_color?: string;
+  p_pole?: number | null;
+  p_top3_grid?: number | null;
+  p_win: number;
+  p_podium: number;
+  p_points: number;
+  p_dnf: number;
+  expected_position?: number;
+}
+
+export interface NextRace {
+  event: {
+    season: number;
+    round: number;
+    event_name: string;
+    circuit_id: string;
+    race_date: string;
+    is_sprint?: boolean;
+    circuit_name?: string;
+    country?: string;
+  };
+  stages: { stage: string; label: string }[];
+  latest_stage: string;
+  forecasts: Record<string, ForecastRow[]>;
+  strategies?: Record<string, { strategy: string; share: number }[]>;
+  weather?: {
+    p_wet_quali?: number;
+    p_wet_race?: number;
+    track_temp_c?: number;
+    sessions?: { session: string; lead_days?: number; forecast_mm?: number }[];
+  };
+  news?: {
+    grid_penalties?: { driver_id: string; places: number; reason?: string; url: string }[];
+    upgrades?: { constructor_id: string; component?: string; reason?: string; url: string }[];
+    headlines?: {
+      kind: string;
+      driver_id?: string;
+      constructor_id?: string;
+      title: string;
+      url: string;
+      site?: string;
+    }[];
+  };
+}
+
+export interface Standing {
+  current_points: number;
+  expected_points: number;
+  points_p05: number;
+  points_p95: number;
+  p_title: number;
+  p_top3: number;
+  constructor_id: string;
+  team_name?: string;
+  team_color?: string;
+}
+
+export interface Season {
+  season: number;
+  drivers: (Standing & { driver_id: string; full_name: string })[];
+  constructors: Standing[];
+  remaining_events: { round: number; event_name: string }[];
+  names: Record<string, string>;
+}
+
+export interface AiText {
+  headline?: string;
+  body?: string;
+  key_points?: string[];
+}
+
+export interface Insights {
+  race_brief?: { event?: string; stages?: Record<string, AiText> };
+  reviews?: (AiText & { verdict?: string; race?: string })[];
+  title?: Record<string, AiText>;
+  drivers?: Record<
+    string,
+    { summary?: string; strengths?: string[]; weaknesses?: string[]; uncertainty?: string }
+  >;
+}
+
+export interface DriverProfile {
+  driver_id: string;
+  full_name: string;
+  team_name: string;
+  team_color?: string;
+  traits: {
+    trait: string;
+    grid_rank: number | null;
+    grid_size: number;
+    verdict: string;
+    data: string;
+  }[];
+}
+
+export interface AccuracyRow {
+  season: number;
+  stage: string;
+  method: string;
+  metric: string;
+  value: number;
+  n_events: number;
+}
