@@ -83,6 +83,23 @@ On top of those, the site's AI spending stops at `DAILY_USD_CAP` ($0.30 a day, a
 about $9 a month); each request also has its own small budget. Every call uses a small,
 fast model.
 
+## Beat the model (web/worker/game.ts, game_rules.ts)
+
+A podium game. Players are anonymous: the browser makes a random key (kept in local
+storage) and the Worker stores only its SHA-256 hash, with the public nickname (3-20
+characters, reserved and rude names refused, unique ignoring case). Picks and results live
+in a second SQLite Durable Object.
+
+- A pick is three different drivers of the next race, in order; it can change until the
+  race start (`race_start_utc`), then it is locked.
+- Scoring: right driver in the right place 3, a podium finisher in the wrong place 1 (9 at
+  most). The model plays by the same rules with its three highest win chances; an hourly
+  cron (`17 * * * *`) keeps its pick current until the race starts and then it is frozen.
+- Results come from `track_record.json` (the daily forecast run, `podium_ids`), added by
+  the same cron or on the next page visit. Season totals, "beat the model" counts and the
+  leaderboard are computed from picks and results.
+- Limits: 60 picks or name changes per player and per IP a day.
+
 ## Deploy and run locally
 
 See the README (`Run the site locally`, `Deploy`). Tests: `npx vitest run` in `web/`

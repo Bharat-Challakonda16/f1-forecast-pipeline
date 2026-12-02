@@ -7,14 +7,17 @@ import { commentaryFacts, commentate } from "./ai/commentary";
 import { BudgetExceededError, Spend } from "./ai/llm";
 import * as rules from "./ai/rules";
 import * as whatif from "./ai/whatif";
+import { Game, type RaceInfo } from "./game";
+import { locksAt, modelPick, type Podium, raceKey, validPick } from "./game_rules";
 import { Limiter } from "./limiter";
 import type { Feature, Gate } from "./limits";
 
-export { Limiter };
+export { Game, Limiter };
 
 export interface Env {
   ASSETS: Fetcher;
   LIMITER: DurableObjectNamespace<Limiter>;
+  GAME: DurableObjectNamespace<Game>;
   ANTHROPIC_API_KEY?: string;
   VISITOR_SALT?: string;
   DAILY_USD_CAP?: string;
@@ -112,9 +115,73 @@ const ROUTES: Record<string, { feature: Feature; run: Handler }> = {
   },
 };
 
+// --------------------------------------------------------------------- beat the model
+
+/** The race open for picks (from the published forecast) and the model's pick for it. */
+async function currentRace(env: Env, url: URL) {
+  const race = await siteData<any>(env, url, "next_race");
+  if (!race?.event) return null;
+  const ev = race.event;
+  const info: RaceInfo = {
+    key: raceKey(ev.season, ev.round),
+    name: `${ev.season} ${ev.event_name}`,
+    locksAt: locksAt(ev).getTime(),
+  };
+  const rows: any[] = race.forecasts?.[race.latest_stage] ?? [];
+  const drivers = rows.map((r) => ({ id: String(r.driver_id), name: String(r.full_name), team: String(r.team_name ?? "") }));
+  const chance = Object.fromEntries(rows.map((r) => [String(r.driver_id), Number(r.p_win)]));
+  return { info, drivers, chance, model: modelPick(rows), season: String(ev.season) };
+}
+
+/** Freeze the model's pick before each race and record new results (hourly, and on use). */
+async function syncGame(env: Env, url: URL) {
+  const game = env.GAME.get(env.GAME.idFromName("global"));
+  const cur = await currentRace(env, url);
+  if (cur?.model) await game.setModelPick(cur.info, cur.model);
+  const record = await siteData<any>(env, url, "track_record");
+  for (const r of record?.races ?? [])
+    if (Array.isArray(r.podium_ids) && r.podium_ids.length === 3)
+      await game.addResult(raceKey(r.season, r.round), String(r.race), r.podium_ids as Podium);
+  return { game, cur };
+}
+
+async function playerId(token: unknown): Promise<string | null> {
+  if (typeof token !== "string" || token.length < 20 || token.length > 100) return null;
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`player|${token}`));
+  return [...new Uint8Array(hash).slice(0, 16)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function gameApi(req: Request, env: Env, url: URL): Promise<Response> {
+  if (req.method !== "POST") return json({ error: "use POST" }, 405);
+  const raw = await req.text();
+  if (raw.length > 2000) return json({ error: "request too large" }, 413);
+  let body: any;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return json({ error: "bad JSON" }, 400);
+  }
+  const player = await playerId(body.token);
+  if (!player) return json({ error: "missing player key" }, 400);
+  const { game, cur } = await syncGame(env, url);
+  if (!cur) return json({ error: "No race is open for picks yet." }, 503);
+  const ip = await visitorId(req, env);
+  if (url.pathname === "/api/game/join") {
+    const r = await game.join(player, String(body.name ?? ""), ip);
+    if (!r.ok) return json({ error: r.error }, 400);
+  } else if (url.pathname === "/api/game/pick") {
+    if (!validPick(body.pick, new Set(cur.drivers.map((d) => d.id)))) return json({ error: "Pick three different drivers from this race." }, 400);
+    const r = await game.pick(player, cur.info, body.pick, ip);
+    if (!r.ok) return json({ error: r.error }, 400);
+  } else if (url.pathname !== "/api/game/state") return json({ error: "not found" }, 404);
+  const state = await game.state(player, cur.info, cur.season);
+  return json({ ...state, drivers: cur.drivers, chances: cur.chance });
+}
+
 async function api(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(req.url);
   if (url.pathname === "/api/status") return json({ ai: !!env.ANTHROPIC_API_KEY });
+  if (url.pathname.startsWith("/api/game/")) return gameApi(req, env, url);
   const route = ROUTES[url.pathname];
   if (!route) return json({ error: "not found" }, 404);
   if (req.method !== "POST") return json({ error: "use POST" }, 405);
@@ -151,5 +218,9 @@ export default {
     const url = new URL(req.url);
     if (url.pathname.startsWith("/api/")) return api(req, env, ctx);
     return env.ASSETS.fetch(req);
+  },
+  // hourly: keep the model's pick current until the race starts, record new results
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(syncGame(env, new URL("https://assets.local/")).then(() => undefined));
   },
 } satisfies ExportedHandler<Env>;

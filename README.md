@@ -93,7 +93,7 @@ did better than the simple rules. See [docs/backtest_report.md](docs/backtest_re
 - [x] **6. Constructors + news:** FIA documents (upgrade lists, stewards' decisions) and F1 news read by AI; known grid penalties in the forecast (sim_v9); winter carry-over and new-team start (sim_v10); upgrades tested and shown for context only
 - [x] **7. Rules lab:** car fingerprints from telemetry, physics lap simulator on 26 calibrated tracks, rules lab (sliders, rule packages, AI free text), tested on the 2026 rules; pre-season testing in the forecast after rule changes and for new teams (sim_v11; first-race car error roughly halved in 2022 and 2026)
 - [x] **8. Polish + launch:** Pitwall AI, a React site on Cloudflare; the simulator runs in the browser; AI endpoints in a Worker with daily limits and a spend cap; automatic deploy after every forecast; docs
-- [ ] **9. Run it:** automatic post-race refresh and live accuracy tracking
+- [ ] **9. Run it:** ✅ live track record of published forecasts, ✅ weekend refresh after practice and qualifying, ✅ Beat the model (fan podium game); next: first race weekend running on its own
 
 ## The site
 
@@ -102,11 +102,12 @@ did better than the simple rules. See [docs/backtest_report.md](docs/backtest_re
 | **Next race** | every driver's chances, likely tyre strategies, weather, news, how the forecast changed over the weekend, an AI race brief |
 | **Championship** | title odds and the likely range of final points, with an AI summary |
 | **Drivers** | each driver's traits as the model rates them, with an AI scouting card |
+| **Beat the model** | pick the podium before each race under a nickname; scored against the result like the model's own pick, with a season leaderboard |
 | **Watch a race** | one simulated race lap by lap (position chart, running order, commentary) |
 | **What-if lab** | change the weather, safety cars, grid penalties, driver or team pace, or ask in your own words; 2,000 races with and without the change, then an AI explanation |
 | **Rules lab** | change every car (downforce, drag, power, grip, weight, DRS, overtaking, tyre wear), load a rule package or describe an idea; lap times at 26 tracks, which teams gain, the next race re-run |
 | **Ask the model** | a chat that looks answers up in the forecast data |
-| **How accurate** | the backtest against simple rules, and an AI review of every race |
+| **How accurate** | the live record of every published forecast, the backtest against simple rules, and an AI review of every race |
 
 **AI features, kept honest.** The model's numbers never come from the AI. Every text is
 written from facts the pipeline computed. Then every number in it must match those facts,

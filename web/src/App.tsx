@@ -8,6 +8,7 @@ import Accuracy from "./pages/Accuracy";
 import Championship from "./pages/Championship";
 import Drivers from "./pages/Drivers";
 import NextRace from "./pages/NextRace";
+import Play from "./pages/Play";
 import RulesLab from "./pages/RulesLab";
 import Watch from "./pages/Watch";
 import WhatIf from "./pages/WhatIf";
@@ -19,6 +20,7 @@ const PAGES = [
     { to: "/drivers", label: "Drivers", el: <Drivers /> },
   ] },
   { group: "Play", items: [
+    { to: "/play", label: "Beat the model", el: <Play /> },
     { to: "/watch", label: "Watch a race", el: <Watch /> },
     { to: "/what-if", label: "What-if lab", el: <WhatIf /> },
     { to: "/rules-lab", label: "Rules lab", el: <RulesLab /> },
