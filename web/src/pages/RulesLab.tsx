@@ -3,6 +3,7 @@ import { post, useAi } from "../api";
 import { DivergingBars, PairedBars } from "../charts";
 import { type NextRace, type Season, useData } from "../data";
 import { call, type CompareRow, useSim } from "../sim/client";
+import { TRACKS } from "../tracks";
 import SimStatus from "./SimStatus";
 
 const KNOBS: Record<string, [string, string, number]> = {
@@ -75,7 +76,7 @@ export default function RulesLab() {
   };
 
   const names = season?.names ?? {};
-  const nm = (id: string) => names[id] ?? id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const nm = (id: string) => TRACKS[id] ?? names[id] ?? id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const empty = Object.values(knobs).every((v) => v === 0);
   const key = JSON.stringify(knobs);
   const pick = track || info?.rules?.next_circuit || "";
