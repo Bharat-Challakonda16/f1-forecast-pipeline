@@ -43,9 +43,16 @@ async function visitorId(req: Request, env: Env): Promise<string> {
   return [...new Uint8Array(hash).slice(0, 12)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** A published data file, or null if it isn't published. A missing file comes back as the
+ *  site's HTML page (single-page-app routing), so only JSON counts. */
 async function siteData<T>(env: Env, url: URL, name: string): Promise<T | null> {
   const r = await env.ASSETS.fetch(new Request(new URL(`/data/${name}.json`, url)));
-  return r.ok ? ((await r.json()) as T) : null;
+  if (!r.ok || !(r.headers.get("content-type") ?? "").includes("json")) return null;
+  try {
+    return (await r.json()) as T;
+  } catch {
+    return null;
+  }
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
