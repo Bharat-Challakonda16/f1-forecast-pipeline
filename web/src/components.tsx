@@ -6,7 +6,7 @@ export const DISCLAIMER =
   "Probabilities from a statistical model: for fun, not for betting.";
 
 export const AI_NOTE =
-  "Written by AI (Claude) from the forecast's own numbers. Every number in the text is " +
+  "Written by AI from the forecast's own numbers. Every number in the text is " +
   "checked against our data before it is published.";
 
 export const pct = (v: number | null | undefined, digits = 0) =>

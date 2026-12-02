@@ -69,7 +69,7 @@ export default function Ask() {
             {turns.length > 0 && <button type="button" className="btn" onClick={() => setTurns([])} disabled={busy}>Start over</button>}
           </form>
           <p className="caption">
-            Answers are written by AI (Claude) from our forecast data and checked against it. It's a
+            Answers are written by AI from our forecast data and checked against it. It's a
             statistical model: chances, not certainties.
           </p>
         </>

@@ -79,7 +79,7 @@ if question:
 
 if history:
     st.caption(
-        "Answers are written by AI (Claude) from our forecast data and checked against it. "
+        "Answers are written by AI from our forecast data and checked against it. "
         "It's a statistical model: chances, not certainties."
     )
     if st.button("Start over"):

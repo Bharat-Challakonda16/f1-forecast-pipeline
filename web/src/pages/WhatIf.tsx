@@ -156,7 +156,7 @@ export default function WhatIf() {
               {plan?.understood && (
                 <p><strong>We simulated:</strong> {plan.summary}{plan.not_possible ? <span className="caption"> Left out: {plan.not_possible}</span> : null}</p>
               )}
-              <p className="caption">An AI (Claude) turns your question into the settings below; every number comes from the simulator. Or set things by hand.</p>
+              <p className="caption">An AI turns your question into the settings below; every number comes from the simulator. Or set things by hand.</p>
             </div>
           )}
 

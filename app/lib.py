@@ -58,7 +58,7 @@ def frame(rows: list[dict]) -> pd.DataFrame:
 
 
 AI_NOTE = (
-    "Written by AI (Claude) from the forecast's own numbers. Every number in the text is "
+    "Written by AI from the forecast's own numbers. Every number in the text is "
     "checked against our data before it is published."
 )
 
@@ -114,7 +114,7 @@ def allowance(feature: str) -> str | None:
 
 
 def ai_client():
-    """Anthropic client from the app's secrets, or None if AI is not set up here."""
+    """AI API client from the app's secrets, or None if AI is not set up here."""
     import os
 
     try:

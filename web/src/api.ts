@@ -37,4 +37,4 @@ export function useAi(): boolean | undefined {
 }
 
 export const AI_NOTE =
-  "Written by AI (Claude) from our simulator's numbers. Every number is checked against them before it is shown.";
+  "Written by AI from our simulator's numbers. Every number is checked against them before it is shown.";

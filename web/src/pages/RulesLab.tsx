@@ -174,7 +174,7 @@ export default function RulesLab() {
                   <button className="btn" onClick={applyIdea}>Use these settings</button>
                 </>
               )}
-              <p className="caption">An AI (Claude) translates your idea into the settings and says what it assumed; you can adjust every setting.</p>
+              <p className="caption">An AI translates your idea into the settings and says what it assumed; you can adjust every setting.</p>
             </div>
           )}
 

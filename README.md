@@ -95,8 +95,9 @@ written from facts the pipeline computed. Then every number in it must match tho
 and a second, cheaper model checks every claim, including who a number belongs to. A text
 that still fails after one retry is dropped, so the site shows no text rather than a wrong
 one. Texts are only rewritten when their facts change. Each run and each visitor are
-capped, so the whole site costs a few dollars a month (Claude Sonnet 5.5 for the texts,
-Claude Haiku 5.5 for checks, chat and what-ifs). Code: `src/f1_forecast/ai/`.
+capped, so the whole site costs a few dollars a month (a larger language model for the
+published texts, a small fast one for checks, chat and what-ifs). Code:
+`src/f1_forecast/ai/`.
 
 The `Forecast` workflow runs daily at 10:30 UTC, after the 09:00 data build. It forecasts
 the next race at every stage the data allows, plus the championship. It saves the results

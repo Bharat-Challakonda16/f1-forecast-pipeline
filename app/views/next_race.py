@@ -175,7 +175,7 @@ if any(news.get(k) for k in ("grid_penalties", "upgrades", "headlines")):
 
     st.subheader("News this weekend")
     st.caption(
-        "From official FIA documents and F1 news sites, read by AI (Claude) and checked "
+        "From official FIA documents and F1 news sites, read by AI and checked "
         "against the documents. Grid penalties are already in the forecast; upgrades and "
         "headlines are shown for context."
     )

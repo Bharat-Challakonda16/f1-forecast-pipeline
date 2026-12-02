@@ -190,7 +190,7 @@ export default function NextRace() {
         <>
           <h2>News this weekend</h2>
           <p className="caption">
-            From official FIA documents and F1 news sites, read by AI (Claude) and checked
+            From official FIA documents and F1 news sites, read by AI and checked
             against the documents. Grid penalties are already in the forecast; upgrades and
             headlines are shown for context.
           </p>

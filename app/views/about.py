@@ -36,7 +36,7 @@ st.markdown(f"""
 ### The AI parts
 
 The race briefs, reviews, title explanations, driver cards, commentary, what-if
-explanations and chat answers are written by AI (Claude, by Anthropic). The AI never
+explanations and chat answers are written by AI. The AI never
 produces the forecasts: it only puts our model's numbers into words. Every number it
 writes is checked against our data, and a second AI checks every claim before anything is
 shown. In the what-if lab the AI only translates your question into simulator settings;
