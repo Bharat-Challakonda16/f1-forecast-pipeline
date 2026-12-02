@@ -7,7 +7,10 @@ import Accuracy from "./pages/Accuracy";
 import Championship from "./pages/Championship";
 import Drivers from "./pages/Drivers";
 import NextRace from "./pages/NextRace";
+import RulesLab from "./pages/RulesLab";
 import Soon from "./pages/Soon";
+import Watch from "./pages/Watch";
+import WhatIf from "./pages/WhatIf";
 
 const PAGES = [
   { group: "Forecast", items: [
@@ -16,9 +19,9 @@ const PAGES = [
     { to: "/drivers", label: "Drivers", el: <Drivers /> },
   ] },
   { group: "Play", items: [
-    { to: "/watch", label: "Watch a race", el: <Soon title="Watch a race" /> },
-    { to: "/what-if", label: "What-if lab", el: <Soon title="What-if lab" /> },
-    { to: "/rules-lab", label: "Rules lab", el: <Soon title="Rules lab" /> },
+    { to: "/watch", label: "Watch a race", el: <Watch /> },
+    { to: "/what-if", label: "What-if lab", el: <WhatIf /> },
+    { to: "/rules-lab", label: "Rules lab", el: <RulesLab /> },
     { to: "/ask", label: "Ask the model", el: <Soon title="Ask the model" /> },
   ] },
   { group: "Trust", items: [

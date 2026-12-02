@@ -1,0 +1,220 @@
+"""The simulator for the website (Phase 8): JSON in, JSON out.
+
+The React site runs this module in the visitor's browser (Pyodide, in a web worker), so
+the labs need no server. It only wraps the functions the forecast already uses:
+``scenario.compare`` (what-if), ``scenario.run`` replays (watch a race) and the rules lab
+(``rules_lab``). Inputs come from the published ``sim_inputs.json`` / ``rules_lab.json``.
+Everything a visitor sends is checked (``scenario.validate``, the rules lab's limits)
+before it runs.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import numpy as np
+
+from f1_forecast.sim import rules_lab as lab
+from f1_forecast.sim.replay import key_events, plain_lines
+from f1_forecast.sim.scenario import LIMITS, Bundle, Scenario, compare, run, validate
+
+REPLAYS = 200
+MAX_SIMS = 5000
+
+_state: dict[str, Any] = {}
+
+
+def _bundle() -> Bundle:
+    if "bundle" not in _state:
+        raise RuntimeError("call load() first")
+    return _state["bundle"]
+
+
+def _clean(v: Any) -> Any:
+    """numpy / NaN -> plain JSON values."""
+    if isinstance(v, dict):
+        return {str(k): _clean(x) for k, x in v.items()}
+    if isinstance(v, list | tuple):
+        return [_clean(x) for x in v]
+    if isinstance(v, np.integer):
+        return int(v)
+    if isinstance(v, np.floating | float):
+        f = float(v)
+        return None if f != f else round(f, 5)
+    if isinstance(v, np.bool_):
+        return bool(v)
+    return v
+
+
+def _out(v: Any) -> str:
+    return json.dumps(_clean(v))
+
+
+def load(sim_inputs: str, rules_lab: str | None = None) -> str:
+    """Load the published inputs. Returns what the pages need to build their controls."""
+    b = Bundle.from_dict(json.loads(sim_inputs))
+    _state.clear()
+    _state["bundle"] = b
+    drivers = [
+        {"id": d, "name": b.names.get(d, d), "team": t}
+        for d, t in zip(b.ev.drivers["driver_id"], b.ev.drivers["constructor_id"], strict=True)
+    ]
+    teams = [{"id": t, "name": b.names.get(t, t)} for t in b.ev.teams["constructor_id"]]
+    info: dict[str, Any] = {
+        "stage": b.stage,
+        "drivers": drivers,
+        "teams": teams,
+        "limits": {"scenario": LIMITS, "rules": lab.LIMITS},
+        "circuit": {
+            k: b.ev.circuit.get(k) for k in ("circuit_id", "p_wet_race", "track_temp_c", "laps")
+        },
+    }
+    if rules_lab:
+        rl = json.loads(rules_lab)
+        _state["tracks"] = lab.tracks_from_payload(rl["tracks"])
+        _state["fingerprints"] = rl.get("fingerprints") or {}
+        _state["next_circuit"] = rl.get("next_circuit")
+        info["rules"] = {"tracks": sorted(_state["tracks"]), "next_circuit": rl.get("next_circuit")}
+    return _out(info)
+
+
+# --------------------------------------------------------------------------- what-if
+
+
+def scenario_from(d: dict) -> Scenario:
+    """A Scenario from the page's settings (unknown keys ignored, types coerced)."""
+
+    def num(k: str) -> float | None:
+        v = d.get(k)
+        return None if v is None or v == "" else float(v)
+
+    return Scenario(
+        wet_race_pct=num("wet_race_pct"),
+        wet_quali_pct=num("wet_quali_pct"),
+        driver_pace_s={str(k): float(v) for k, v in (d.get("driver_pace_s") or {}).items()},
+        team_pace_s={str(k): float(v) for k, v in (d.get("team_pace_s") or {}).items()},
+        grid_penalty={str(k): int(v) for k, v in (d.get("grid_penalty") or {}).items()},
+        not_starting=[str(x) for x in d.get("not_starting") or []],
+        safety_car_factor=num("safety_car_factor"),
+        track_temp_c=num("track_temp_c"),
+        overtaking_factor=num("overtaking_factor"),
+        tyre_wear_factor=num("tyre_wear_factor"),
+    )
+
+
+def _rows(df) -> list[dict]:
+    cols = [
+        "driver_id",
+        "name",
+        "p_win_before",
+        "p_win_after",
+        "p_podium_before",
+        "p_podium_after",
+        "p_points_before",
+        "p_points_after",
+    ]
+    return df[[c for c in cols if c in df.columns]].to_dict("records")
+
+
+def whatif(settings: str, sims: int = 2000) -> str:
+    """Run the next race with and without the change (same random draws)."""
+    b = _bundle()
+    sc = scenario_from(json.loads(settings))
+    problems = validate(sc, b)
+    if sc.is_empty():
+        problems.append("no changes")
+    if problems:
+        return _out({"problems": problems})
+    df = compare(b, sc, min(int(sims), MAX_SIMS))
+    return _out({"rows": _rows(df), "sims": min(int(sims), MAX_SIMS)})
+
+
+# --------------------------------------------------------------------------- replays
+
+
+def replay(i: int) -> str:
+    """One of REPLAYS simulated races, lap by lap, with template commentary."""
+    b = _bundle()
+    if "replays" not in _state:
+        _state["replays"] = run(b, REPLAYS, replays=REPLAYS).races[b.stage].replays
+    reps = _state["replays"]
+    rep = reps[int(i) % len(reps)]
+    ids = rep["driver_ids"]
+    n = len(ids)
+    out_lap = {d: 1 for d in rep.get("out_lap1", [])}
+    for k, out in enumerate(rep["out"]):
+        for d in out:
+            out_lap.setdefault(d, k + 2)
+    laps = [[int(g) for g in rep["grid"]], [int(p) + 1 for p in rep["lap1"]]]
+    laps += [[int(p) + 1 for p in ps] for ps in rep["positions"]]
+    # position per lap per driver; None once retired (lap 0 = the grid)
+    pos = [
+        [p if out_lap.get(d, 10**6) > lap else None for d, p in enumerate(row)]
+        for lap, row in enumerate(laps)
+    ]
+    events = key_events(rep, b.names)
+    return _out(
+        {
+            "i": int(i) % len(reps),
+            "drivers": [{"id": d, "name": b.names.get(d, d)} for d in ids],
+            "final": [int(x) for x in rep["final"]],
+            "laps": len(laps) - 1,
+            "pos": pos,
+            "wet": bool(rep.get("wet")),
+            "events": events,
+            "lines": [{"lap": lap, "text": t} for lap, t in plain_lines(events)],
+            "n": n,
+        }
+    )
+
+
+# --------------------------------------------------------------------------- rules lab
+
+
+def rule_change(d: dict) -> lab.RuleChange:
+    rc = lab.RuleChange(**{k: float(d.get(k) or 0.0) for k in lab.LIMITS})
+    return rc
+
+
+def _rules_checked(settings: str) -> tuple[lab.RuleChange | None, list[str]]:
+    if "tracks" not in _state:
+        return None, ["the rules lab data isn't loaded"]
+    rc = rule_change(json.loads(settings))
+    return rc, rc.problems()
+
+
+def rules_effects(settings: str) -> str:
+    """Lap time before / after at every calibrated track."""
+    rc, problems = _rules_checked(settings)
+    if problems or rc is None:
+        return _out({"problems": problems})
+    return _out({"rows": lab.circuit_effects(_state["tracks"], rc).to_dict("records")})
+
+
+def rules_teams(settings: str, circuit: str) -> str:
+    """Illustration: each team's change at one track, relative to the field."""
+    rc, problems = _rules_checked(settings)
+    if problems or rc is None:
+        return _out({"problems": problems})
+    if circuit not in _state["tracks"]:
+        return _out({"problems": [f"unknown track {circuit}"]})
+    te = lab.team_effects(_state["tracks"][circuit], _state["fingerprints"], rc)
+    return _out({"rows": te.to_dict("records")})
+
+
+def rules_race(settings: str, sims: int = 2000) -> str:
+    """The next race with the new rules: team gains at its track plus the race knobs."""
+    rc, problems = _rules_checked(settings)
+    nxt = _state.get("next_circuit")
+    if not problems and nxt not in _state.get("tracks", {}):
+        problems = ["the next race's track has no lap-simulator model"]
+    if problems or rc is None:
+        return _out({"problems": problems})
+    b = _bundle()
+    te = lab.team_effects(_state["tracks"][nxt], _state["fingerprints"], rc)
+    teams = set(b.ev.teams["constructor_id"])
+    gains = {t: float(v) for t, v in zip(te["constructor_id"], te["gain_vs_field_s"], strict=True)}
+    sc = lab.race_scenario(rc, {t: v for t, v in gains.items() if t in teams})
+    df = compare(b, sc, min(int(sims), MAX_SIMS))
+    return _out({"rows": _rows(df)})
