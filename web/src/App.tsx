@@ -3,12 +3,12 @@ import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Footer } from "./components";
 import { type Meta, useData } from "./data";
 import About from "./pages/About";
+import Ask from "./pages/Ask";
 import Accuracy from "./pages/Accuracy";
 import Championship from "./pages/Championship";
 import Drivers from "./pages/Drivers";
 import NextRace from "./pages/NextRace";
 import RulesLab from "./pages/RulesLab";
-import Soon from "./pages/Soon";
 import Watch from "./pages/Watch";
 import WhatIf from "./pages/WhatIf";
 
@@ -22,7 +22,7 @@ const PAGES = [
     { to: "/watch", label: "Watch a race", el: <Watch /> },
     { to: "/what-if", label: "What-if lab", el: <WhatIf /> },
     { to: "/rules-lab", label: "Rules lab", el: <RulesLab /> },
-    { to: "/ask", label: "Ask the model", el: <Soon title="Ask the model" /> },
+    { to: "/ask", label: "Ask the model", el: <Ask /> },
   ] },
   { group: "Trust", items: [
     { to: "/accuracy", label: "How accurate", el: <Accuracy /> },

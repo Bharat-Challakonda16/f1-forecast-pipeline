@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { AI_NOTE, post, useAi } from "../api";
 import { PositionsChart } from "../charts";
 import { type NextRace, useData } from "../data";
 import { call, useSim } from "../sim/client";
@@ -12,6 +13,7 @@ interface Replay {
   pos: (number | null)[][];
   wet: boolean;
   lines: { lap: number; text: string }[];
+  events: unknown[];
 }
 
 export default function Watch() {
@@ -22,6 +24,9 @@ export default function Watch() {
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const timer = useRef<number | null>(null);
+  const ai = useAi();
+  const [aiLines, setAiLines] = useState<{ headline: string; lines: { lap: number; text: string }[] } | null>(null);
+  const [writing, setWriting] = useState(false);
 
   const newRace = async () => {
     setBusy(true);
@@ -30,6 +35,13 @@ export default function Watch() {
       const r = await call<Replay>("replay", Math.floor(Math.random() * 200));
       setRep(r);
       setLap(r.laps);
+      setAiLines(null);
+      if (ai) {
+        setWriting(true);
+        post<{ commentary: { headline: string; lines: { lap: number; text: string }[] } | null }>("/api/commentary", { events: r.events, laps: r.laps })
+          .then(({ data }) => setAiLines(data?.commentary ?? null))
+          .finally(() => setWriting(false));
+      }
     } finally {
       setBusy(false);
     }
@@ -106,12 +118,14 @@ export default function Watch() {
                 </div>
                 <div>
                   <h3>Race commentary</h3>
+                  {aiLines && <p><strong>{aiLines.headline}</strong></p>}
+                  {writing && <p className="caption"><span className="spinner" aria-hidden />The commentator is writing…</p>}
                   <div className="card commentary" aria-live="polite">
-                    {rep.lines.filter((l) => l.lap <= Math.max(lap, 1)).map((l, k) => (
+                    {(aiLines?.lines ?? rep.lines).filter((l) => l.lap <= Math.max(lap, 1)).map((l, k) => (
                       <p key={k}><strong>Lap {l.lap}</strong> · {l.text}</p>
                     ))}
                   </div>
-                  <p className="caption">A simulated race, not a real one.</p>
+                  <p className="caption">A simulated race, not a real one.{aiLines ? ` ${AI_NOTE}` : ""}</p>
                 </div>
               </div>
             </>

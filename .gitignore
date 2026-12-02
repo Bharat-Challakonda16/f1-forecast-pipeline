@@ -51,3 +51,5 @@ web/public/data/
 web/tsconfig.tsbuildinfo
 web/public/py/
 !tests/data/
+web/.dev.vars
+web/.wrangler/

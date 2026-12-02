@@ -209,3 +209,12 @@ input[type="text"], input[type="number"] { font: inherit; padding: 7px 10px; bor
 footer.foot { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; }
 .loading { color: var(--muted); padding: 40px 0; }
 .notice { background: var(--warn-bg); border-radius: var(--radius); padding: 12px 16px; }
+
+/* chat */
+.chat { display: grid; gap: 10px; margin: 12px 0; }
+.bubble { max-width: 85%; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); }
+.bubble p { margin: 0 0 8px; }
+.bubble p:last-child { margin: 0; }
+.bubble.me { margin-left: auto; background: var(--accent-wash); border-color: transparent; }
+.bubble.bot { background: var(--surface); margin-top: 8px; }
+.bubble.muted { color: var(--ink-2); }

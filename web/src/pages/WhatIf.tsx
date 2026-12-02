@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from "react";
+import { AI_NOTE, post, useAi } from "../api";
 import { PairedBars } from "../charts";
 import { pct } from "../components";
 import { type NextRace, useData } from "../data";
@@ -7,6 +9,15 @@ import SimStatus from "./SimStatus";
 
 type Kind = "penalty" | "pitlane" | "dns" | "pace";
 interface DriverChange { driver: string; kind: Kind; amount: number }
+
+const EXAMPLES = [
+  "What if it rains during the race?",
+  "Verstappen starts from the pit lane",
+  "Ferrari bring a big upgrade",
+  "What if there are lots of safety cars?",
+];
+
+interface AiPlan { understood: boolean; summary?: string; settings?: Record<string, any>; skipped?: string[]; not_possible?: string | null }
 
 const SC_OPTIONS = [
   { v: 0, label: "None at all" },
@@ -27,6 +38,12 @@ export default function WhatIf() {
   const [draft, setDraft] = useState<DriverChange>({ driver: "", kind: "penalty", amount: 5 });
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ rows?: CompareRow[]; problems?: string[] } | null>(null);
+  const ai = useAi();
+  const [question, setQuestion] = useState("");
+  const [plan, setPlan] = useState<AiPlan | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [why, setWhy] = useState<{ headline: string; body: string } | null>(null);
 
   const name = (id: string) => info?.drivers.find((d) => d.id === id)?.name ?? id;
   const baseWet = Math.round(100 * (info?.circuit.p_wet_race ?? 0));
@@ -51,14 +68,54 @@ export default function WhatIf() {
     return s;
   };
 
-  const runIt = async () => {
+  const runIt = async (s?: Record<string, unknown>) => {
     setBusy(true);
+    setWhy(null);
+    let out: { rows?: CompareRow[]; problems?: string[] };
     try {
-      setResult(await call("whatif", JSON.stringify(settings()), 2000));
+      out = await call("whatif", JSON.stringify(s ?? settings()), 2000);
     } catch (e) {
-      setResult({ problems: [(e as Error).message] });
+      out = { problems: [(e as Error).message] };
     }
+    setResult(out);
     setBusy(false);
+    return out;
+  };
+
+  // the AI's settings into the controls, so the visitor can see and adjust them
+  const applySettings = (s: Record<string, any>) => {
+    setWet(s.wet_race_pct ?? null);
+    const f = s.safety_car_factor;
+    setSc(f == null ? 1 : SC_OPTIONS.reduce((b, o) => (Math.abs(o.v - f) < Math.abs(b - f) ? o.v : b), 1));
+    setTemp(s.track_temp_c ?? null);
+    const ch: DriverChange[] = [];
+    for (const [d, p] of Object.entries<number>(s.grid_penalty ?? {}))
+      ch.push(p >= 99 ? { driver: d, kind: "pitlane", amount: 99 } : { driver: d, kind: "penalty", amount: p });
+    for (const d of s.not_starting ?? []) ch.push({ driver: d, kind: "dns", amount: 0 });
+    for (const [d, v] of Object.entries<number>(s.driver_pace_s ?? {})) ch.push({ driver: d, kind: "pace", amount: v });
+    setChanges(ch);
+    const [t] = Object.entries<number>(s.team_pace_s ?? {});
+    setTeam(t ? { id: t[0], s: t[1] } : { id: "", s: 0 });
+  };
+
+  const askAi = async (q: string) => {
+    if (!q.trim()) return;
+    setAsking(true);
+    setAiError(null);
+    setPlan(null);
+    setWhy(null);
+    const { data, error } = await post<AiPlan>("/api/whatif/interpret", { question: q });
+    setAsking(false);
+    if (error || !data) return setAiError(error);
+    setPlan(data);
+    if (!data.understood || !data.settings || !Object.keys(data.settings).length) return;
+    applySettings(data.settings);
+    const out = await runIt(data.settings);
+    if (!out.rows) return;
+    const ex = await post<{ text: { headline: string; body: string } | null }>("/api/whatif/explain", {
+      question: q, summary: data.summary, rows: out.rows.slice(0, 12), wet: data.settings.wet_race_pct != null, kinds: Object.keys(data.settings),
+    });
+    if (ex.data?.text) setWhy(ex.data.text);
   };
 
   const describe = (c: DriverChange) =>
@@ -79,6 +136,30 @@ export default function WhatIf() {
         <SimStatus status={status} error={error} />
       ) : (
         <>
+          {ai && (
+            <div className="card">
+              <h3 style={{ marginTop: 0 }}>Ask in your own words</h3>
+              <div className="chips">
+                {EXAMPLES.map((e) => (
+                  <button key={e} className="chip" onClick={() => { setQuestion(e); askAi(e); }} disabled={asking || busy}>{e}</button>
+                ))}
+              </div>
+              <form className="row-actions" onSubmit={(e) => { e.preventDefault(); askAi(question); }}>
+                <input type="text" aria-label="Your what-if" value={question} maxLength={300} onChange={(e) => setQuestion(e.target.value)}
+                  placeholder="e.g. Norris gets a 5-place grid penalty and it's 10 degrees hotter" style={{ flex: 1, minWidth: 220 }} />
+                <button className="btn primary" disabled={asking || busy || !question.trim()}>
+                  {asking ? <><span className="spinner" aria-hidden />Reading…</> : "Simulate"}
+                </button>
+              </form>
+              {aiError && <p className="notice">{aiError}</p>}
+              {plan && !plan.understood && <p className="notice">{plan.not_possible ?? "That can't be simulated."} Try weather, pace, grid penalties, a driver not starting, safety cars or track temperature.</p>}
+              {plan?.understood && (
+                <p><strong>We simulated:</strong> {plan.summary}{plan.not_possible ? <span className="caption"> Left out: {plan.not_possible}</span> : null}</p>
+              )}
+              <p className="caption">An AI (Claude) turns your question into the settings below; every number comes from the simulator. Or set things by hand.</p>
+            </div>
+          )}
+
           <h2>Conditions</h2>
           <div className="controls">
             <div className="control">
@@ -153,7 +234,7 @@ export default function WhatIf() {
           </div>
 
           <div className="row-actions">
-            <button className="btn primary" onClick={runIt} disabled={busy}>
+            <button className="btn primary" onClick={() => runIt()} disabled={busy}>
               {busy ? <><span className="spinner" aria-hidden />Running 2,000 races twice…</> : "Simulate"}
             </button>
             <button className="btn" onClick={() => { setWet(null); setSc(1); setTemp(null); setChanges([]); setTeam({ id: "", s: 0 }); setResult(null); }}>Reset</button>
@@ -162,6 +243,13 @@ export default function WhatIf() {
           {result?.problems && <p className="notice">That can't be simulated: {result.problems.join("; ")}.</p>}
           {result?.rows && (
             <>
+              {why && (
+                <div className="card ai-card">
+                  <h3>{why.headline}</h3>
+                  <p>{why.body}</p>
+                  <p className="caption">{AI_NOTE}</p>
+                </div>
+              )}
               <h2>Chance to win</h2>
               <PairedBars
                 before="As forecast"

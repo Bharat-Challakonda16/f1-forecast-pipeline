@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { post, useAi } from "../api";
 import { DivergingBars, PairedBars } from "../charts";
 import { type NextRace, type Season, useData } from "../data";
 import { call, type CompareRow, useSim } from "../sim/client";
@@ -23,6 +24,14 @@ interface LabFile {
   presets: Record<string, Record<string, number | string[]>>;
 }
 interface Effect { circuit_id: string; delta_s: number; lap_before_s: number; lap_after_s: number; top_before_kph: number; top_after_kph: number }
+interface IdeaPlan {
+  understood: boolean;
+  summary?: string;
+  assumptions?: string[];
+  needs_amount?: boolean;
+  not_possible?: string | null;
+  sizes?: Record<string, { knobs: Record<string, number>; clipped: string[] }>;
+}
 interface TeamFx { constructor_id: string; change_s: number; gain_vs_field_s: number }
 
 export default function RulesLab() {
@@ -39,6 +48,31 @@ export default function RulesLab() {
   const [raceRows, setRaceRows] = useState<CompareRow[] | null>(null);
   const [busyRace, setBusyRace] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const ai = useAi();
+  const [idea, setIdea] = useState("");
+  const [plan, setPlan] = useState<IdeaPlan | null>(null);
+  const [size, setSize] = useState("medium");
+  const [asking, setAsking] = useState(false);
+  const [ideaError, setIdeaError] = useState<string | null>(null);
+
+  const askIdea = async () => {
+    if (!idea.trim()) return;
+    setAsking(true);
+    setIdeaError(null);
+    setPlan(null);
+    const { data, error } = await post<IdeaPlan>("/api/rules/interpret", { idea });
+    setAsking(false);
+    if (error || !data) return setIdeaError(error);
+    setPlan(data);
+    setSize("medium");
+  };
+  const applyIdea = () => {
+    const chosen = plan?.sizes?.[size];
+    if (!chosen) return;
+    setKnobs(Object.fromEntries(Object.keys(KNOBS).map((k) => [k, Math.round(chosen.knobs[k] ?? 0)])));
+    setNotes([...(plan?.assumptions ?? []), ...chosen.clipped]);
+    setPlan(null);
+  };
 
   const names = season?.names ?? {};
   const nm = (id: string) => names[id] ?? id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -109,6 +143,39 @@ export default function RulesLab() {
             <button className="btn" disabled={!preset} onClick={() => load(preset)}>Load package</button>
             <button className="btn" onClick={() => { setKnobs(ZERO); setNotes([]); setPreset(""); }}>Reset all</button>
           </div>
+
+          {ai && (
+            <div className="card">
+              <h3 style={{ marginTop: 0 }}>Or describe your own idea</h3>
+              <form className="row-actions" onSubmit={(e) => { e.preventDefault(); askIdea(); }}>
+                <input type="text" aria-label="Your idea" value={idea} maxLength={300} onChange={(e) => setIdea(e.target.value)}
+                  placeholder="e.g. What if refuelling came back? What if cars were narrower?" style={{ flex: 1, minWidth: 220 }} />
+                <button className="btn primary" disabled={asking || !idea.trim()}>
+                  {asking ? <><span className="spinner" aria-hidden />Reading…</> : "Translate into settings"}
+                </button>
+              </form>
+              {ideaError && <p className="notice">{ideaError}</p>}
+              {plan && !plan.understood && <p className="notice">{plan.not_possible ?? "That idea can't be expressed with the lab's settings."}</p>}
+              {plan?.understood && (
+                <>
+                  <p>{plan.summary}</p>
+                  {plan.not_possible && <p className="caption">Not modelled: {plan.not_possible}</p>}
+                  {plan.needs_amount && (
+                    <div className="row-actions">
+                      <span className="caption">How big a change?</span>
+                      <div className="seg" role="group" aria-label="How big a change">
+                        {["small", "medium", "large"].map((z) => (
+                          <button key={z} aria-pressed={size === z} onClick={() => setSize(z)}>{z}</button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <button className="btn" onClick={applyIdea}>Use these settings</button>
+                </>
+              )}
+              <p className="caption">An AI (Claude) translates your idea into the settings and says what it assumed; you can adjust every setting.</p>
+            </div>
+          )}
 
           <h2>Settings</h2>
           <p className="caption">Changes to every car, compared with today's.</p>
