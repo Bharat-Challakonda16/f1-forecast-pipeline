@@ -4,6 +4,7 @@ name: Build silver
 # workflows (and on demand); a failing error-level check fails this workflow.
 on:
   workflow_dispatch:
+  workflow_call:  # the weekend refresh
   schedule:
     - cron: "0 9 * * *"
 

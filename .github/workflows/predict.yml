@@ -18,6 +18,14 @@ on:
       sims:
         description: "Simulations per stage"
         default: "10000"
+  workflow_call:  # the weekend refresh
+    inputs:
+      today:
+        type: string
+        default: ""
+      sims:
+        type: string
+        default: "10000"
   schedule:
     - cron: "30 10 * * *"
 

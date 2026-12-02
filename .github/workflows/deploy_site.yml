@@ -6,7 +6,7 @@ name: Deploy site
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["Forecast"]
+    workflows: ["Forecast", "Weekend refresh"]
     types: [completed]
   push:
     branches: [main]

@@ -9,6 +9,11 @@ on:
       max_minutes:
         description: "Stop landing after this many minutes"
         default: "330"
+  workflow_call:  # the weekend refresh
+    inputs:
+      max_minutes:
+        type: string
+        default: "60"
   schedule:
     # Every 6 hours: finishes the backfill within a day, then picks up each session
     # (practice, qualifying, race) a few hours after it ends.

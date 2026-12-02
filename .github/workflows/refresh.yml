@@ -1,0 +1,71 @@
+name: Weekend refresh
+
+# On race weekends, refresh the forecast soon after practice and qualifying instead of
+# waiting for the next morning. Every hour (Friday to Monday) a cheap check, with no
+# Databricks, asks whether a session has ended since the published forecast was made and
+# OpenF1 has published it (src/f1_forecast/ops/refresh_check.py). Only then: land the new
+# data, rebuild silver/gold, forecast; the site redeploys after this workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Refresh even if nothing new is found"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "25 * * * 5,6,0,1"
+
+concurrency:
+  group: weekend-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install .
+
+      - name: New session since the last forecast?
+        id: check
+        run: |
+          git fetch -q origin data
+          git show origin/data:site_data/meta.json > meta.json
+          if [ "${{ inputs.force }}" = "true" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            python -m f1_forecast.ops.refresh_check --meta meta.json
+          fi
+
+  ingest:
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    uses: ./.github/workflows/ingest_openf1.yml
+    with:
+      max_minutes: "60"
+    secrets: inherit
+
+  build:
+    needs: ingest
+    uses: ./.github/workflows/build_silver.yml
+    secrets: inherit
+
+  forecast:
+    needs: build
+    uses: ./.github/workflows/predict.yml
+    secrets: inherit
