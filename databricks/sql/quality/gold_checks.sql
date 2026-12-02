@@ -217,3 +217,24 @@ FROM (
     QUALIFY row_number() OVER (PARTITION BY constructor_id ORDER BY as_of_round DESC) = 1
   )
 ) WHERE constructor_id = 'red_bull';
+
+-- ------------------------------------------------------------------ pre-season testing
+
+SELECT 'gold unique: testing_pace(season, team)', 'error', count(*),
+       array_join(slice(collect_list(concat(season, ':', constructor_id)), 1, 5), ', ')
+FROM (SELECT season, constructor_id FROM ${catalog}.gold.testing_pace GROUP BY ALL HAVING count(*) > 1);
+
+SELECT 'testing laps matched to a team (>= 98%)', 'warn',
+       CAST(count_if(constructor_id IS NULL) > 0.02 * count(*) AS INT),
+       array_join(slice(collect_set(CASE WHEN constructor_id IS NULL THEN concat(season, ' ', team_name) END), 1, 5), ', ')
+FROM ${catalog}.silver.testing_laps;
+
+SELECT 'testing gaps within 5% of the median team', 'error', count(*),
+       array_join(slice(collect_list(concat(season, ':', constructor_id, '=', round(test_gap_pct, 2))), 1, 5), ', ')
+FROM ${catalog}.gold.testing_pace WHERE abs(test_gap_pct) > 5;
+
+SELECT 'fact: Aston Martin slowest in 2026 testing, Ferrari or Mercedes quickest', 'warn',
+       CAST(NOT (max_by(constructor_id, test_gap_pct) = 'aston_martin'
+                 AND min_by(constructor_id, test_gap_pct) IN ('ferrari', 'mercedes')) AS INT),
+       concat('slowest=', max_by(constructor_id, test_gap_pct), ' quickest=', min_by(constructor_id, test_gap_pct))
+FROM ${catalog}.gold.testing_pace WHERE season = 2026;

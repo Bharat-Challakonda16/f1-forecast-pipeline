@@ -79,6 +79,18 @@ Row counts as of **2026-11-24** (data through the 2026 Las Vegas GP, round 21).
 (performance parts on floor/diffuser/sidepods/engine cover/bodywork), `published_utc`,
 `season_first_round` (new cars, not upgrades).
 
+## Silver: pre-season testing (Phase 7)
+
+`testing_laps`: one row per testing lap, 2020+ (OpenF1 2023+, FastF1 2020–2022): season,
+date, day, driver number and code, team as written and `constructor_id` (matched by name to
+the same season's race entries), lap time, tyre compound, stint and stint length, speed
+trap. Pit-out and in-laps removed. Kept apart from `silver.laps`, so testing never enters
+the race models.
+
+`gold.testing_pace`: per season and team, laps run, best lap, mean of the 5 fastest laps,
+median long-run lap (stints of 8+ laps, within 108% of the team's best), each as % gap to
+the median team, and `test_gap_pct` (their average), `last_test_date`.
+
 ## Gold (features)
 
 - `car_fingerprint_sessions` (per quali session × team) and `car_fingerprints` (season to
@@ -135,6 +147,7 @@ Row counts as of **2026-11-24** (data through the 2026 Las Vegas GP, round 21).
 | GDELT (2018+) | `gdelt_headlines`: headline, link, site, `seendate` (first seen, UTC) for each race weekend window (10 days before to 1 after), 6 specialist F1 sites | backfilling slowly (rate limits) |
 | News feeds (2026-11-30+) | `rss_items`: headline, link, published time, categories, summary cut to 300 chars (formula1.com, motorsport.com, autosport.com, the-race.com) | every 6 h |
 | AI news reader (`ai/news_reader.py`) | `ai_upgrades` (one row per new car part from the FIA upgrade lists: team, component as written, car area, reason; teams without parts get one row with `n_parts` 0), `ai_penalties` (one row per stewards' decision: grid penalties read by AI; decisions that don't mention the grid are `kind = not_read`), `ai_news_tags` (headlines tagged injury/illness, driver change, car upgrade, grid penalty, reliability problem or team change, with driver/team; `kind = none` marks a file read with nothing to tag). Every row has `extract_version` and `model`. | grows with the backfills |
+| Pre-season testing (2020+, `ingest/testing.py`) | `testing_openf1_sessions`, `testing_openf1_drivers`, `testing_openf1_laps`, `testing_openf1_stints` (2023+), `testing_fastf1_laps` (2020–2022): lap times, sectors, speed traps, tyres; no telemetry | every 6 h (one minute when nothing is new) |
 | Manual seeds | `seed_calendar_2027` (24), `seed_circuits` (28) | |
 
 Every bronze row carries `_source`, `_source_file` and `_ingested_at`.
