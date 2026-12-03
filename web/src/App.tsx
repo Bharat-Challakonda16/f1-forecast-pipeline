@@ -38,12 +38,8 @@ const OLD: Record<string, string> = {
 };
 
 function ThemeButton() {
-  const [dark, setDark] = useState(
-    () =>
-      document.documentElement.dataset.theme === "dark" ||
-      (!document.documentElement.dataset.theme &&
-        window.matchMedia?.("(prefers-color-scheme: dark)").matches),
-  );
+  // dark is the default look; light only when the visitor chose it
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== "light");
   const flip = () => {
     const next = dark ? "light" : "dark";
     document.documentElement.dataset.theme = next;

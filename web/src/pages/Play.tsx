@@ -167,12 +167,12 @@ export default function Play() {
             <div className="table-wrap">
               <table>
                 <thead>
-                  <tr><th className="num">#</th><th>Player</th><th className="num">Points</th><th className="num">Races</th><th className="num" title="Races where the player scored more than the model">Beat the model</th></tr>
+                  <tr><th>#</th><th>Player</th><th className="num">Points</th><th className="num">Races</th><th className="num" title="Races where the player scored more than the model">Beat the model</th></tr>
                 </thead>
                 <tbody>
                   {s.leaderboard.map((r) => (
                     <tr key={r.rank} style={r.you ? { background: "var(--accent-wash)" } : undefined}>
-                      <td className="num">{r.rank}</td>
+                      <td><span className={`pos${r.rank === 1 ? " lead" : ""}`}>{r.rank}</span></td>
                       <td>{r.name}{r.you ? " (you)" : ""}</td>
                       <td className="num"><strong>{r.points}</strong></td>
                       <td className="num">{r.races}</td>

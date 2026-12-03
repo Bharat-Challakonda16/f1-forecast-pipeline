@@ -108,7 +108,7 @@ export default function Watch() {
                       <tbody>
                         {order.slice(0, 10).map((d) => (
                           <tr key={d}>
-                            <td className="num" style={{ width: 40 }}>P{rep.pos[lap][d]}</td>
+                            <td style={{ width: 52 }}><span className={`pos${rep.pos[lap][d] === 1 ? " lead" : ""}`}>P{rep.pos[lap][d]}</span></td>
                             <td>{names[d]}</td>
                           </tr>
                         ))}

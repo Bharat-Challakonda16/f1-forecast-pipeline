@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import {
   AiCard,
   BarChart,
@@ -65,10 +65,8 @@ export default function NextRace() {
 
       <div className="tiles compact">
         {rows.slice(0, 3).map((r) => (
-          <div className="tile" key={r.driver_id}>
-            <div className="label">
-              <Team name={r.full_name} color={r.team_color} />
-            </div>
+          <div className="tile" key={r.driver_id} style={r.team_color ? ({ "--stripe": r.team_color } as CSSProperties) : undefined}>
+            <div className="label">{r.full_name}</div>
             <div className="value">{pct(r.p_win)}</div>
             <div className="note">chance to win</div>
           </div>

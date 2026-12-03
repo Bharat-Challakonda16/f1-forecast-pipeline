@@ -8,7 +8,7 @@ try {
   const t = localStorage.getItem("theme");
   if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
 } catch {
-  /* storage blocked: follow the system theme */
+  /* storage blocked: the dark default */
 }
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
