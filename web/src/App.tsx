@@ -1,36 +1,41 @@
-import { useEffect, useState } from "react";
-import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { type ReactNode, useEffect, useState } from "react";
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Footer } from "./components";
 import { type Meta, useData } from "./data";
-import About from "./pages/About";
-import Ask from "./pages/Ask";
-import Accuracy from "./pages/Accuracy";
-import Championship from "./pages/Championship";
-import Drivers from "./pages/Drivers";
-import NextRace from "./pages/NextRace";
+import ChatDock from "./pages/Ask";
+import { LabTab, RaceTab, SeasonTab, TrustTab } from "./pages/hubs";
 import Play from "./pages/Play";
-import RulesLab from "./pages/RulesLab";
-import Watch from "./pages/Watch";
-import WhatIf from "./pages/WhatIf";
 
-const PAGES = [
-  { group: "Forecast", items: [
-    { to: "/", label: "Next race", el: <NextRace /> },
-    { to: "/championship", label: "Championship", el: <Championship /> },
-    { to: "/drivers", label: "Drivers", el: <Drivers /> },
-  ] },
-  { group: "Play", items: [
-    { to: "/play", label: "Beat the model", el: <Play /> },
-    { to: "/watch", label: "Watch a race", el: <Watch /> },
-    { to: "/what-if", label: "What-if lab", el: <WhatIf /> },
-    { to: "/rules-lab", label: "Rules lab", el: <RulesLab /> },
-    { to: "/ask", label: "Ask the model", el: <Ask /> },
-  ] },
-  { group: "Trust", items: [
-    { to: "/accuracy", label: "How accurate", el: <Accuracy /> },
-    { to: "/about", label: "About", el: <About /> },
-  ] },
+const icon = (d: ReactNode) => (
+  <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+    {d}
+  </svg>
+);
+
+const TABS = [
+  { to: "/", label: "Race", el: <RaceTab />,
+    icon: icon(<><path d="M5 21V4" /><path d="M5 4h13l-2.5 4L18 12H5" /></>) },
+  { to: "/season", label: "Season", el: <SeasonTab />,
+    icon: icon(<><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 3M16 6h3a3 3 0 0 1-3 3" /><path d="M12 13v4M8 20h8" /></>) },
+  { to: "/play", label: "Play", el: <Play />,
+    icon: icon(<><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.8" fill="currentColor" /></>) },
+  { to: "/lab", label: "Lab", el: <LabTab />,
+    icon: icon(<><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" /><path d="M7.5 15h9" /></>) },
+  { to: "/trust", label: "Trust", el: <TrustTab />,
+    icon: icon(<><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></>) },
 ];
+
+// addresses from before the five tabs keep working
+const OLD: Record<string, string> = {
+  "/championship": "/season",
+  "/drivers": "/season?view=drivers",
+  "/watch": "/?view=simulate",
+  "/what-if": "/lab",
+  "/rules-lab": "/lab?view=rules",
+  "/accuracy": "/trust",
+  "/about": "/trust?view=how",
+  "/ask": "/?ask=1",
+};
 
 function ThemeButton() {
   const [dark, setDark] = useState(
@@ -50,61 +55,56 @@ function ThemeButton() {
     setDark(!dark);
   };
   return (
-    <button className="theme-btn" onClick={flip}>
-      {dark ? "Light mode" : "Dark mode"}
+    <button className="theme-btn" onClick={flip} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}>
+      {dark
+        ? icon(<><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>)
+        : icon(<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />)}
     </button>
   );
 }
 
 export default function App() {
   const meta = useData<Meta>("meta");
-  const [open, setOpen] = useState(false);
   const loc = useLocation();
   useEffect(() => {
-    setOpen(false);
     window.scrollTo(0, 0);
   }, [loc.pathname]);
-  const all = PAGES.flatMap((g) => g.items);
-  const current = all.find((p) => p.to === loc.pathname);
+  const current = TABS.find((t) => t.to === loc.pathname);
   useEffect(() => {
     document.title = current && current.to !== "/" ? `${current.label} · Pitwall AI` : "Pitwall AI";
   }, [current]);
 
+  const links = (cls: string) =>
+    TABS.map((t) => (
+      <NavLink key={t.to} to={t.to} end className={cls}>
+        {t.icon}
+        <span>{t.label}</span>
+      </NavLink>
+    ));
+
   return (
     <div className="shell">
-      <div className="topbar">
-        <Link to="/" className="brand" style={{ margin: 0 }}>
-          <span className="brand-mark" aria-hidden /> Pitwall AI
-        </Link>
-        <button onClick={() => setOpen(!open)} aria-expanded={open}>
-          {open ? "Close" : "Menu"}
-        </button>
-      </div>
-      <nav className={`nav${open ? " open" : ""}`} aria-label="Pages">
+      <header className="topnav">
         <Link to="/" className="brand">
           <span className="brand-mark" aria-hidden /> Pitwall AI
         </Link>
-        {PAGES.map((g) => (
-          <div key={g.group}>
-            <div className="group">{g.group}</div>
-            {g.items.map((p) => (
-              <NavLink key={p.to} to={p.to} end className="link">
-                {p.label}
-              </NavLink>
-            ))}
-          </div>
-        ))}
+        <nav className="tabs" aria-label="Main">{links("tab")}</nav>
         <ThemeButton />
-      </nav>
+      </header>
       <main>
         <Routes>
-          {all.map((p) => (
-            <Route key={p.to} path={p.to} element={p.el} />
+          {TABS.map((t) => (
+            <Route key={t.to} path={t.to} element={t.el} />
+          ))}
+          {Object.entries(OLD).map(([from, to]) => (
+            <Route key={from} path={from} element={<Navigate to={to} replace />} />
           ))}
           <Route path="*" element={<p>Page not found. <Link to="/">Go to the next race</Link>.</p>} />
         </Routes>
         <Footer meta={meta} />
       </main>
+      <nav className="bottombar" aria-label="Main">{links("btab")}</nav>
+      <ChatDock />
     </div>
   );
 }

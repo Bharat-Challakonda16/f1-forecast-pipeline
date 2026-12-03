@@ -63,11 +63,11 @@ export default function NextRace() {
         />
       )}
 
-      <div className="tiles">
+      <div className="tiles compact">
         {rows.slice(0, 3).map((r) => (
           <div className="tile" key={r.driver_id}>
             <div className="label">
-              <Team name={`${r.full_name} · ${r.team_name}`} color={r.team_color} />
+              <Team name={r.full_name} color={r.team_color} />
             </div>
             <div className="value">{pct(r.p_win)}</div>
             <div className="note">chance to win</div>
@@ -80,7 +80,7 @@ export default function NextRace() {
       <h2>Chance to win</h2>
       <BarChart
         label="Chance to win"
-        rows={rows.slice(0, 12).map((r) => ({
+        rows={rows.slice(0, 10).map((r) => ({
           key: r.driver_id,
           name: (
             <>
@@ -98,42 +98,44 @@ export default function NextRace() {
         favourite loses often.
       </p>
 
+      <div className="duo">
       {wx && (
-        <>
+        <div>
           <h2>Weather</h2>
-          <div className="tiles">
+          <div className="tiles compact">
             {wx.p_wet_quali != null && (
               <div className="tile">
-                <div className="label">Chance of a wet qualifying</div>
+                <div className="label">Wet qualifying</div>
                 <div className="value">{pct(wx.p_wet_quali)}</div>
               </div>
             )}
             {wx.p_wet_race != null && (
               <div className="tile">
-                <div className="label">Chance of a wet race</div>
+                <div className="label">Wet race</div>
                 <div className="value">{pct(wx.p_wet_race)}</div>
               </div>
             )}
             {wx.track_temp_c != null && (
               <div className="tile">
-                <div className="label">Track temperature</div>
+                <div className="label">Track temp.</div>
                 <div className="value">{wx.track_temp_c.toFixed(0)} °C</div>
               </div>
             )}
           </div>
           <p className="caption">
-            Wet = intermediate or wet tyres on at least 10% of laps. Based on{" "}
+            Wet = intermediate or wet tyres on at least 10% of laps. From{" "}
             {raceWx?.lead_days != null && raceWx.lead_days <= 7
-              ? `the weather forecast ${raceWx.lead_days.toFixed(0)} day(s) ahead (${(
-                  raceWx.forecast_mm ?? 0
-                ).toFixed(1)} mm of rain expected around the race) combined with how often it rains here at this time of year`
-              : "how often it rains here at this time of year (the race is too far away for a useful forecast)"}
-            . Each simulated weekend is wet or dry with these chances.
+              ? `the weather forecast (${(raceWx.forecast_mm ?? 0).toFixed(1)} mm of rain expected around the race) and how often it rains here at this time of year`
+              : "how often it rains here at this time of year (too far ahead for a weather forecast)"}
+            .
           </p>
-        </>
+        </div>
       )}
+      <News news={news} nm={nm} />
+      </div>
 
-      <h2>Every driver</h2>
+      <details className="fold">
+        <summary>Every driver: pole, podium, points, retirement{Object.keys(strategies).length > 0 ? ", tyres" : ""}</summary>
       <div className="table-wrap">
         <table>
           <thead>
@@ -185,15 +187,18 @@ export default function NextRace() {
           </tbody>
         </table>
       </div>
+      </details>
 
-      {(news.grid_penalties?.length || news.upgrades?.length || news.headlines?.length) ? (
-        <>
+      {race.stages.length > 1 && <WeekendChange race={race} />}
+    </>
+  );
+}
+
+function News({ news, nm }: { news: NonNullable<Race["news"]>; nm: (id?: string) => string }) {
+  if (!(news.grid_penalties?.length || news.upgrades?.length || news.headlines?.length)) return null;
+  return (
+        <div>
           <h2>News this weekend</h2>
-          <p className="caption">
-            From official FIA documents and F1 news sites, read by AI and checked
-            against the documents. Grid penalties are already in the forecast; upgrades and
-            headlines are shown for context.
-          </p>
           {news.grid_penalties?.length ? (
             <>
               <h3>Grid penalties (in the forecast)</h3>
@@ -206,10 +211,12 @@ export default function NextRace() {
                 ))}
               </ul>
             </>
-          ) : null}
+          ) : (
+            <p className="caption">No grid penalties so far.</p>
+          )}
           {news.upgrades?.some((u) => u.component) ? (
-            <>
-              <h3>New car parts (the FIA's official list)</h3>
+            <details className="fold">
+              <summary>New car parts ({new Set(news.upgrades.filter((u) => u.component).map((u) => u.constructor_id)).size} teams)</summary>
               <ul>
                 {Object.entries(
                   news.upgrades
@@ -228,10 +235,11 @@ export default function NextRace() {
                   </li>
                 ))}
               </ul>
-            </>
+              <p className="caption">From the FIA's official list.</p>
+            </details>
           ) : null}
           {news.headlines?.length ? (
-            <details open={!(news.grid_penalties?.length || news.upgrades?.length)}>
+            <details className="fold">
               <summary>Headlines ({news.headlines.length})</summary>
               <ul>
                 {news.headlines.map((h, i) => {
@@ -250,11 +258,11 @@ export default function NextRace() {
               </ul>
             </details>
           ) : null}
-        </>
-      ) : null}
-
-      {race.stages.length > 1 && <WeekendChange race={race} />}
-    </>
+          <p className="caption">
+            From FIA documents and F1 news sites, read by AI and checked against the documents.
+            Grid penalties are in the forecast; the rest is for context.
+          </p>
+        </div>
   );
 }
 
@@ -268,8 +276,8 @@ function WeekendChange({ race }: { race: Race }) {
   const byStage = (s: string, d: string) => race.forecasts[s]?.find((r) => r.driver_id === d);
   top.sort((a, b) => (byStage(last, b)?.p_win ?? 0) - (byStage(last, a)?.p_win ?? 0));
   return (
-    <>
-      <h2>How the picture changed over the weekend</h2>
+    <details className="fold">
+      <summary>How the picture changed over the weekend</summary>
       <div className="table-wrap">
         <table>
           <thead>
@@ -292,6 +300,6 @@ function WeekendChange({ race }: { race: Race }) {
           </tbody>
         </table>
       </div>
-    </>
+    </details>
   );
 }

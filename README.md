@@ -97,17 +97,16 @@ did better than the simple rules. See [docs/backtest_report.md](docs/backtest_re
 
 ## The site
 
-| Page | What it shows |
+Five tabs, and an **Ask the model** chat button on every page (a chat that looks answers up
+in the forecast data).
+
+| Tab | What it shows |
 |---|---|
-| **Next race** | every driver's chances, likely tyre strategies, weather, news, how the forecast changed over the weekend, an AI race brief |
-| **Championship** | title odds and the likely range of final points, with an AI summary |
-| **Drivers** | each driver's traits as the model rates them, with an AI scouting card |
-| **Beat the model** | pick the podium before each race under a nickname; scored against the result like the model's own pick, with a season leaderboard |
-| **Watch a race** | one simulated race lap by lap (position chart, running order, commentary) |
-| **What-if lab** | change the weather, safety cars, grid penalties, driver or team pace, or ask in your own words; 2,000 races with and without the change, then an AI explanation |
-| **Rules lab** | change every car (downforce, drag, power, grip, weight, DRS, overtaking, tyre wear), load a rule package or describe an idea; lap times at 26 tracks, which teams gain, the next race re-run |
-| **Ask the model** | a chat that looks answers up in the forecast data |
-| **How accurate** | the live record of every published forecast, the backtest against simple rules, and an AI review of every race |
+| **Race** | *Forecast:* every driver's chances, likely tyre strategies, weather, news, how the forecast changed over the weekend, an AI race brief. *Simulate the race:* one simulated race lap by lap (position chart, running order, commentary) |
+| **Season** | title odds and the likely range of final points for drivers and constructors, with AI summaries; each driver's traits as the model rates them, with an AI scouting card |
+| **Play** | Beat the model: pick the podium before each race under a nickname; scored against the result like the model's own pick, with a season leaderboard |
+| **Lab** | *Change this race:* weather, safety cars, grid penalties, driver or team pace, or ask in your own words; 2,000 races with and without the change, then an AI explanation. *Change the rules:* every car's downforce, drag, power, grip, weight, DRS, overtaking, tyre wear, a rule package or your own idea; lap times at 26 tracks, which teams gain, the next race re-run |
+| **Trust** | the live record of every published forecast with an AI review of every race, the backtest against simple rules, and how it all works |
 
 **AI features, kept honest.** The model's numbers never come from the AI. Every text is
 written from facts the pipeline computed. Then every number in it must match those facts,

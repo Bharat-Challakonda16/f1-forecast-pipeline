@@ -28,6 +28,24 @@ React 18 + Vite, no UI or chart library: charts are plain HTML/SVG following one
 system (light and dark), with hover tooltips and text labels so nothing depends on colour
 alone. Pages read the same JSON files the forecast publishes (`src/data.ts`).
 
+Five tabs (`App.tsx`): a top bar on wide screens, a bottom bar with icons on phones. Each tab
+is a switch over the pages it holds (`hub.tsx`, `pages/hubs.tsx`); the chosen view is in the
+address (`?view=`), and a view mounts when first opened and then stays mounted so a
+simulation survives switching back.
+
+| Tab | Address | Views |
+|---|---|---|
+| Race | `/` | Forecast · Simulate the race (`?view=simulate`) |
+| Season | `/season` | Drivers' title · Constructors · Driver profiles |
+| Play | `/play` | Beat the model |
+| Lab | `/lab` | Change this race (what-if) · Change the rules (`?view=rules`) |
+| Trust | `/trust` | Live record · Backtest · How it works |
+
+"Ask the model" is a chat button on every page (`pages/Ask.tsx`; `?ask=1` opens it). The
+old addresses (`/what-if`, `/accuracy`, `/ask`, ...) redirect to their new place. Design
+rule: no view is taller than 3 screens (the first plus two scrolls) on a laptop or a phone,
+even after running a simulation; long tables show the top 10 first and details fold away.
+
 ## The simulator in the browser (web/src/sim, src/f1_forecast/sim/web.py)
 
 The labs use the forecast's own Python simulator, not a rewrite, so the site and the

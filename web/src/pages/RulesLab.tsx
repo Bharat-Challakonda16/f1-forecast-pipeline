@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { post, useAi } from "../api";
 import { DivergingBars, PairedBars } from "../charts";
+import { Segmented } from "../components";
 import { type NextRace, type Season, useData } from "../data";
 import { call, type CompareRow, useSim } from "../sim/client";
 import { TRACKS } from "../tracks";
@@ -55,6 +56,7 @@ export default function RulesLab() {
   const [size, setSize] = useState("medium");
   const [asking, setAsking] = useState(false);
   const [ideaError, setIdeaError] = useState<string | null>(null);
+  const [view, setView] = useState<"laps" | "teams" | "race">("laps");
 
   const askIdea = async () => {
     if (!idea.trim()) return;
@@ -125,10 +127,8 @@ export default function RulesLab() {
       <h1>Rules lab</h1>
       <p className="sub">
         What if F1 changed the rules? Change every car (starting from{" "}
-        <strong>{file?.baseline ?? "2025 cars"}</strong>) and our lap simulator drives it around
-        every track; the race simulator shows what it does to the next race. The lap simulator is
-        physics (grip, downforce, drag, power, weight), calibrated so its laps match real
-        qualifying speed traces.
+        <strong>{file?.baseline ?? "2025 cars"}</strong>) and our physics lap simulator drives it
+        around every track, then the race simulator shows what it does to the next race.
       </p>
       {!info ? (
         <SimStatus status={status} error={error} />
@@ -180,7 +180,7 @@ export default function RulesLab() {
 
           <h2>Settings</h2>
           <p className="caption">Changes to every car, compared with today's.</p>
-          <div className="controls">
+          <div className="controls pair">
             {Object.entries(KNOBS).map(([k, [label, unit, step]]) => {
               const [lo, hi] = info.limits.rules[k];
               return (
@@ -203,8 +203,19 @@ export default function RulesLab() {
             <p className="caption" style={{ marginTop: 20 }}>Move a slider or load a package to see what changes.</p>
           ) : (
             <>
-              <h2>Lap time at every track</h2>
-              <p className="caption">The average car's qualifying lap, before and after.</p>
+              <h2>What changes</h2>
+              <Segmented
+                label="Results"
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: "laps", label: "Lap times" },
+                  { value: "teams", label: "Who gains" },
+                  ...(race && info.rules.tracks.includes(info.rules.next_circuit) ? [{ value: "race" as const, label: "Next race" }] : []),
+                ]}
+              />
+              {view === "laps" && (<>
+              <p className="caption">The average car's qualifying lap at every track, before and after.</p>
               {effects ? (
                 <>
                   <p>
@@ -230,8 +241,10 @@ export default function RulesLab() {
               ) : (
                 <p className="loading"><span className="spinner" aria-hidden />Driving 26 tracks…</p>
               )}
+              </>)}
 
-              <h2>Who gains, who loses (illustration)</h2>
+              {view === "teams" && (<>
+              <p className="caption">Which teams gain or lose on the field at a track (an illustration).</p>
               <select aria-label="Track" value={pick} onChange={(e) => setTrack(e.target.value)}>
                 {[...info.rules.tracks].sort((a, b) => nm(a).localeCompare(nm(b))).map((t) => <option key={t} value={t}>{nm(t)}</option>)}
               </select>
@@ -256,10 +269,11 @@ export default function RulesLab() {
                 these strengths did not reliably say which team does better at which track, and
                 teams also react to new rules in ways no physics can know.
               </p>
+              </>)}
 
-              {race && info.rules.tracks.includes(info.rules.next_circuit) && (
+              {view === "race" && race && info.rules.tracks.includes(info.rules.next_circuit) && (
                 <>
-                  <h2>What it would do to the {race.event.event_name}</h2>
+                  <p className="caption">What these rules would do to the {race.event.event_name}.</p>
                   <button className="btn primary" onClick={runRace} disabled={busyRace}>
                     {busyRace ? <><span className="spinner" aria-hidden />Simulating…</> : "Run the race 2,000 times with these rules"}
                   </button>
@@ -267,7 +281,7 @@ export default function RulesLab() {
                     <div style={{ marginTop: 14 }}>
                       <PairedBars before="Now" after="With these rules" rows={raceRows.slice(0, 10).map((r) => ({ key: r.driver_id, name: r.name, a: r.p_win_before, b: r.p_win_after }))} />
                       <p className="caption">
-                        Team pace changes come from the illustration above (that part is uncertain);
+                        Team pace changes come from "Who gains" (that part is uncertain);
                         overtaking and tyre wear change the race simulator directly. Lap-time changes
                         the whole field shares don't change who wins.
                       </p>
@@ -281,7 +295,7 @@ export default function RulesLab() {
           <details className="card" style={{ marginTop: 24 }}>
             <summary>How the rules lab works, and its limits</summary>
             <ul>
-              <li>Every track is rebuilt from car positions and calibrated so the average 2025 car matches the real qualifying speed trace; the settings then act through physics.</li>
+              <li>The lap simulator is physics (grip, downforce, drag, power, weight). Every track is rebuilt from car positions and calibrated so the average 2025 car matches the real qualifying speed trace; the settings then act through physics.</li>
               <li><strong>Tested on 2026:</strong> the FIA's 2026 targets predicted cars +2.6% slower on average (real +3.5%) but got the track-by-track pattern mostly wrong, above all on long straights: the 2026 battery runs short there, which the physics doesn't model. The "2026 cars as they turned out" package is fitted to what happened.</li>
               <li>Engine power and drag can't be told apart per team from the data, and team-by-team effects are illustrations.</li>
             </ul>

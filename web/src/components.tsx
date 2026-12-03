@@ -70,21 +70,30 @@ export function BarChart({
   );
 }
 
+/** AI-written text: the headline and the start of the text, the rest behind "Read more". */
 export function AiCard({ t, small }: { t?: AiText | null; small?: boolean }) {
+  const [open, setOpen] = useState(false);
   if (!t || !(t.headline || t.body)) return null;
+  const paras = (t.body || "").split(/\n\n+/).filter(Boolean);
+  const long = paras.length > 1 || (paras[0]?.length ?? 0) > 260 || !!t.key_points?.length;
   return (
     <div className="card ai-card">
       {t.headline && (small ? <p><strong>{t.headline}</strong></p> : <h3>{t.headline}</h3>)}
-      {(t.body || "").split(/\n\n+/).map((p, i) => (
-        <p key={i}>{p}</p>
+      {(open ? paras : paras.slice(0, 1)).map((p, i) => (
+        <p key={i} className={!open && long ? "clamp" : undefined}>{p}</p>
       ))}
-      {t.key_points?.length ? (
+      {open && t.key_points?.length ? (
         <ul>
           {t.key_points.map((k, i) => (
             <li key={i}>{k}</li>
           ))}
         </ul>
       ) : null}
+      {long && (
+        <button className="link-btn" onClick={() => setOpen(!open)} aria-expanded={open}>
+          {open ? "Show less" : "Read more"}
+        </button>
+      )}
       <p className="caption">{AI_NOTE}</p>
     </div>
   );

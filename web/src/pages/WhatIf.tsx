@@ -27,6 +27,11 @@ const SC_OPTIONS = [
   { v: 3, label: "Three times as many" },
 ];
 
+/** How many hand settings differ from the forecast (shown on the folded controls). */
+function changeCount(wet: number | null, baseWet: number, sc: number, temp: number | null, baseTemp: number, drivers: number, teamS: number) {
+  return (wet != null && wet !== baseWet ? 1 : 0) + (sc !== 1 ? 1 : 0) + (temp != null && temp !== baseTemp ? 1 : 0) + drivers + (teamS !== 0 ? 1 : 0);
+}
+
 export default function WhatIf() {
   const race = useData<NextRace>("next_race");
   const { info, error, status } = useSim();
@@ -160,7 +165,9 @@ export default function WhatIf() {
             </div>
           )}
 
-          <h2>Conditions</h2>
+          <details className="fold" open={!ai}>
+          <summary>{ai ? "Or set things by hand" : "Set the conditions"}{changeCount(wet, baseWet, sc, temp, baseTemp, changes.length, team.s) ? ` (${changeCount(wet, baseWet, sc, temp, baseTemp, changes.length, team.s)} set)` : ""}</summary>
+          <h3>Conditions</h3>
           <div className="controls">
             <div className="control">
               <label htmlFor="wet">Chance of a wet race <output>{wet ?? baseWet}%</output></label>
@@ -180,7 +187,7 @@ export default function WhatIf() {
             </div>
           </div>
 
-          <h2>Drivers and teams</h2>
+          <h3>Drivers and teams</h3>
           <div className="row-actions">
             <select aria-label="Driver" value={draft.driver} onChange={(e) => setDraft({ ...draft, driver: e.target.value })}>
               <option value="">Pick a driver…</option>
@@ -232,6 +239,7 @@ export default function WhatIf() {
               <span className="caption">Negative = faster. 0.3 s per lap is a big upgrade.</span>
             </div>
           </div>
+          </details>
 
           <div className="row-actions">
             <button className="btn primary" onClick={() => runIt()} disabled={busy}>
@@ -256,7 +264,8 @@ export default function WhatIf() {
                 after="With your change"
                 rows={result.rows.slice(0, 10).map((r) => ({ key: r.driver_id, name: r.name, a: r.p_win_before, b: r.p_win_after }))}
               />
-              <h3>Top 10, win and podium</h3>
+              <details className="fold">
+              <summary>Top 10: win and podium, before and after</summary>
               <div className="table-wrap">
                 <table>
                   <thead>
@@ -281,10 +290,11 @@ export default function WhatIf() {
                   </tbody>
                 </table>
               </div>
+              </details>
               <p className="caption">
                 "As forecast" re-runs the published forecast with 2,000 instead of 10,000 races, so it
-                can differ by a point or two from the Next race page. Both use the same random draws,
-                so the difference is your change.
+                can differ by a point or two from the Race page. Both use the same random draws, so
+                the difference is your change.
               </p>
             </>
           )}
