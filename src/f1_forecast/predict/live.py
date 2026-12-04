@@ -134,7 +134,7 @@ def latest_review(ctx: Ctx, today: date, dn: pd.DataFrame) -> list[dict]:
     preds = stage_predictions(ctx, race["season"], race["round"], MODEL_VERSION)
     wet = ctx.q(f"""
         SELECT is_wet FROM {CATALOG}.gold.session_rain
-        WHERE season = {race['season']} AND round = {race['round']} AND session_code = 'R'""")
+        WHERE season = {race["season"]} AND round = {race["round"]} AND session_code = 'R'""")
     was_wet = None if wet.empty or wet.iloc[0, 0] is None else str(wet.iloc[0, 0]) == "true"
     names_map = dict(zip(dn["driver_id"], dn["full_name"], strict=False))
     facts = review_facts(race, result, preds, names_map, was_wet=was_wet)
@@ -376,6 +376,51 @@ def with_names(df: pd.DataFrame, dn: pd.DataFrame, tn: pd.DataFrame) -> pd.DataF
     return out
 
 
+def career_data(
+    ctx: Ctx, season: int, grid: list[str], sr_drivers: pd.DataFrame
+) -> dict[str, dict]:
+    """Honours, career totals, records and the season-by-season table for every current
+    driver (Driver profiles page). Empty if the career tables aren't built yet."""
+    from f1_forecast.predict.careers import career_payload
+
+    try:
+        seasons = ctx.q(f"""
+            SELECT driver_id, season, starts, wins, podiums, poles, sprint_wins, teams, last_team,
+                   final_position, final_points
+            FROM {CATALOG}.gold.driver_career_seasons""")
+        ids = ", ".join(f"'{d}'" for d in grid)
+        bio = ctx.q(f"SELECT * FROM {CATALOG}.gold.driver_bio WHERE driver_id IN ({ids})")
+    except Exception as exc:  # the profiles must never stop the forecast
+        log.warning("career data: %s", exc)
+        return {}
+    cur = sr_drivers.assign(current_points=pd.to_numeric(sr_drivers["current_points"]))
+    cur = cur.sort_values("current_points", ascending=False).reset_index(drop=True)
+    standings_now = {
+        r.driver_id: (i + 1, float(r.current_points)) for i, r in enumerate(cur.itertuples())
+    }
+    decided = cur.loc[pd.to_numeric(cur["p_title"]) >= 0.9999, "driver_id"]
+    return career_payload(
+        seasons, bio, grid, season, standings_now, decided.iloc[0] if len(decided) else None
+    )
+
+
+def tracks_data(ctx: Ctx) -> dict:
+    """Circuit outlines (from the lap simulator's track models) and circuit locations."""
+    from f1_forecast.predict.careers import tracks_payload
+
+    try:
+        models = ctx.q(f"""
+            SELECT circuit_id, season, i, s_m, x_m, y_m FROM {CATALOG}.gold.track_models
+            QUALIFY season = max(season) OVER (PARTITION BY circuit_id)""")
+        circuits = ctx.q(
+            f"SELECT circuit_id, latitude, longitude, name, country FROM {CATALOG}.silver.circuits"
+        )
+    except Exception as exc:
+        log.warning("tracks data: %s", exc)
+        return {}
+    return tracks_payload(models, circuits)
+
+
 def accuracy(ctx: Ctx) -> list[dict]:
     a = ctx.q(f"""
         SELECT season, stage, method, metric, value, n_events FROM {CATALOG}.gold.backtest_results
@@ -463,6 +508,7 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
                 "p_title",
                 "p_top3",
                 "expected_rank",
+                "rank_distribution",
             ],
         ),
         "constructors": records(
@@ -478,6 +524,7 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
                 "p_title",
                 "p_top3",
                 "expected_rank",
+                "rank_distribution",
             ],
         ),
         "remaining_events": [
@@ -512,6 +559,11 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
     }
 
     drivers_page = driver_profiles(ev.drivers, dn, tn)
+    careers = career_data(ctx, info["season"], [d["driver_id"] for d in drivers_page], sr.drivers)
+    numbers = {d["driver_id"]: d.get("car_number") for d in bundle.to_dict().get("drivers", [])}
+    for d in drivers_page:
+        d.update(careers.get(d["driver_id"], {}))
+        d["car_number"] = numbers.get(d["driver_id"])
     bundle.names = season["names"]
     reviews = latest_review(ctx, today, dn)
     record = track_record(ctx, today, MODEL_VERSION, season["names"])
@@ -535,12 +587,13 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
         ("reviews", [_clean(r) for r in reviews]),
         ("track_record", _clean(record)),
         ("rules_lab", rules_lab_data(ctx, info["season"], info["circuit_id"]) or {}),
+        ("tracks", tracks_data(ctx)),
         ("meta", meta),
     ):
-        # the lab's track arrays are big: written compact
+        # the track arrays are big: written compact
         text = (
             json.dumps(obj, separators=(",", ":"))
-            if name == "rules_lab"
+            if name in ("rules_lab", "tracks")
             else json.dumps(obj, indent=1)
         )
         (out / f"{name}.json").write_text(text, encoding="utf-8")

@@ -1,32 +1,82 @@
-import { useEffect, useRef, useState } from "react";
-import { AI_NOTE, post, useAi } from "../api";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { post, useAi } from "../api";
 import { PositionsChart } from "../charts";
-import { type NextRace, useData } from "../data";
+import { type NextRace, type Tracks, useData } from "../data";
 import { call, useSim } from "../sim/client";
+import { outlinePath, pointAt } from "../ui";
 import SimStatus from "./SimStatus";
 
 interface Replay {
   i: number;
-  drivers: { id: string; name: string }[];
+  drivers: { id: string; name: string; team: string | null; number: number | null }[];
   final: number[];
   laps: number;
   pos: (number | null)[][];
+  cum?: (number | null)[][];
+  base_lap_s?: number;
+  sc?: boolean[];
+  vsc?: boolean[];
+  pits?: number[][];
   wet: boolean;
   lines: { lap: number; text: string }[];
   events: unknown[];
 }
 
+const LAP_SECONDS = 1.1; // real seconds per race lap while playing
+
+/** Each car's progress in laps (e.g. 12.4) at race clock ``t`` seconds; null once retired. */
+function progressAt(rep: Replay, t: number): (number | null)[] {
+  const cum = rep.cum ?? [];
+  const n = rep.drivers.length;
+  const out: (number | null)[] = [];
+  for (let d = 0; d < n; d++) {
+    const first = cum[0]?.[d];
+    if (first == null) { out.push(null); continue; }
+    if (t <= first) {
+      // lap 1, from a grid slot just behind the line
+      const gridSlot = (rep.pos[0][d] ?? n) - 1;
+      out.push(-gridSlot * 0.006 + (t / first) * (1 + gridSlot * 0.006));
+      continue;
+    }
+    let k = 0;
+    while (k + 1 < cum.length && cum[k + 1]?.[d] != null && (cum[k + 1][d] as number) <= t) k++;
+    const a = cum[k][d] as number, b = cum[k + 1]?.[d];
+    if (b == null) {
+      // finished (k = last lap) or retired after lap k + 1
+      out.push(k + 1 >= rep.laps ? rep.laps : k + 1 < cum.length ? null : k + 1);
+      continue;
+    }
+    out.push(k + 1 + Math.min(1, (t - a) / (b - a)));
+  }
+  return out;
+}
+
 export default function Watch() {
   const race = useData<NextRace>("next_race");
+  const tracks = useData<Tracks>("tracks");
   const { info, error, status } = useSim();
   const [rep, setRep] = useState<Replay | null>(null);
-  const [lap, setLap] = useState(0);
+  const [clock, setClock] = useState(0);
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const timer = useRef<number | null>(null);
   const ai = useAi();
   const [aiLines, setAiLines] = useState<{ headline: string; lines: { lap: number; text: string }[] } | null>(null);
   const [writing, setWriting] = useState(false);
+  const raf = useRef<number | null>(null);
+
+  const rows = race?.forecasts?.[race.latest_stage] ?? [];
+  const color = (team: string | null) => rows.find((r) => r.constructor_id === team)?.team_color ?? "#888";
+  const code = (id: string, name: string) => rows.find((r) => r.driver_id === id)?.code ?? name.split(" ").slice(-1)[0].slice(0, 3).toUpperCase();
+  const outline = race ? tracks?.outlines?.[race.event.circuit_id] : undefined;
+  const geo = useMemo(() => (outline ? outlinePath(outline, 1000, 60, true) : null), [outline]);
+
+  // race clock: the leader's race time; ends when the leader takes the flag
+  const endTime = useMemo(() => {
+    if (!rep?.cum?.length) return 0;
+    const lastLap = rep.cum[rep.cum.length - 1].filter((x): x is number => x != null);
+    return lastLap.length ? Math.min(...lastLap) : 0;
+  }, [rep]);
+  const lapTime = rep?.base_lap_s ?? 90;
 
   const newRace = async () => {
     setBusy(true);
@@ -34,7 +84,7 @@ export default function Watch() {
     try {
       const r = await call<Replay>("replay", Math.floor(Math.random() * 200));
       setRep(r);
-      setLap(r.laps);
+      setClock(0);
       setAiLines(null);
       if (ai) {
         setWriting(true);
@@ -42,6 +92,7 @@ export default function Watch() {
           .then(({ data }) => setAiLines(data?.commentary ?? null))
           .finally(() => setWriting(false));
       }
+      setPlaying(true);
     } finally {
       setBusy(false);
     }
@@ -49,26 +100,39 @@ export default function Watch() {
 
   useEffect(() => {
     if (!playing || !rep) return;
-    timer.current = window.setInterval(() => {
-      setLap((l) => {
-        if (l >= rep.laps) {
-          setPlaying(false);
-          return l;
-        }
-        return l + 1;
+    let prev = performance.now();
+    const tick = (now: number) => {
+      const dt = (now - prev) / 1000;
+      prev = now;
+      setClock((c) => {
+        const next = c + (dt / LAP_SECONDS) * lapTime;
+        if (next >= endTime) { setPlaying(false); return endTime; }
+        return next;
       });
-    }, 110);
-    return () => {
-      if (timer.current) window.clearInterval(timer.current);
+      raf.current = requestAnimationFrame(tick);
     };
-  }, [playing, rep]);
+    raf.current = requestAnimationFrame(tick);
+    return () => { if (raf.current) cancelAnimationFrame(raf.current); };
+  }, [playing, rep, endTime, lapTime]);
 
+  const prog = rep ? progressAt(rep, clock) : [];
+  // the lap the leader is on (lap 3.4 done = running lap 4); 0 = on the grid
+  const leaderLap = rep ? Math.min(rep.laps, Math.max(0, Math.ceil(Math.max(...prog.map((p) => p ?? -1)) - 1e-9))) : 0;
+  const lapIdx = Math.min(leaderLap, rep?.laps ?? 0);
+  const order = rep ? [...rep.drivers.keys()].sort((a, b) => (prog[b] ?? -1e9) - (prog[a] ?? -1e9)) : [];
+  const leaderProg = rep ? prog[order[0]] ?? 0 : 0;
+  const neutral = rep?.sc?.[lapIdx] ? (rep.vsc?.[lapIdx] ? "VIRTUAL SAFETY CAR" : "SAFETY CAR") : null;
+  const pitting = new Set(rep?.pits?.[lapIdx] ?? []);
+  const finished = rep != null && clock >= endTime && endTime > 0;
   const names = rep?.drivers.map((d) => d.name) ?? [];
-  const order = rep
-    ? [...names.keys()]
-        .filter((d) => rep.pos[lap][d] != null)
-        .sort((a, b) => (rep.pos[lap][a] as number) - (rep.pos[lap][b] as number))
-    : [];
+
+  const setLap = (lap: number) => {
+    if (!rep?.cum?.length) return;
+    setPlaying(false);
+    if (lap <= 0) return setClock(0);
+    const row = rep.cum[Math.min(lap, rep.cum.length) - 1].filter((x): x is number => x != null);
+    setClock(row.length ? Math.min(...row) : 0);
+  };
 
   return (
     <>
@@ -76,7 +140,6 @@ export default function Watch() {
       <p className="sub">
         One of thousands of ways the <strong>{race?.event.event_name ?? "next race"}</strong> could
         go, as our simulator plays it out: starts, pit stops, safety cars, crashes and overtakes.
-        Press the button again for a different race.
       </p>
       {!info ? (
         <SimStatus status={status} error={error} />
@@ -87,47 +150,108 @@ export default function Watch() {
               {busy ? <><span className="spinner" aria-hidden />Simulating…</> : rep ? "Simulate another race" : "Simulate a race"}
             </button>
             {rep && (
-              <button className="btn" onClick={() => { if (lap >= rep.laps) setLap(0); setPlaying(!playing); }}>
-                {playing ? "Pause" : "Play the race"}
+              <button className="btn" onClick={() => { if (finished) setClock(0); setPlaying(!playing); }}>
+                {playing ? "⏸ Pause" : finished ? "↺ Replay" : "▶ Play"}
               </button>
             )}
+            {rep && (
+              <div className="control lap-slider">
+                <label htmlFor="lap">{lapIdx === 0 ? "Starting grid" : finished ? "Chequered flag" : `Lap ${lapIdx}`} <output>{lapIdx} / {rep.laps}</output></label>
+                <input id="lap" type="range" min={0} max={rep.laps} value={lapIdx} onChange={(e) => setLap(+e.target.value)} />
+              </div>
+            )}
           </div>
+
           {rep && (
             <>
-              <div className="control" style={{ margin: "8px 0 14px" }}>
-                <label htmlFor="lap">{lap === 0 ? "Starting grid" : `After lap ${lap}`} <output>{lap} / {rep.laps}</output></label>
-                <input id="lap" type="range" min={0} max={rep.laps} value={lap} onChange={(e) => { setPlaying(false); setLap(+e.target.value); }} />
-              </div>
-              {rep.wet && <p className="notice">A wet race.</p>}
-              <PositionsChart pos={rep.pos} names={names} final={rep.final} upto={lap} />
-              <div className="split" style={{ marginTop: 16 }}>
-                <div>
-                  <h3>{lap === 0 ? "Starting grid" : `Order after lap ${lap}`}</h3>
-                  <div className="table-wrap">
-                    <table>
-                      <tbody>
-                        {order.slice(0, 10).map((d) => (
-                          <tr key={d}>
-                            <td style={{ width: 52 }}><span className={`pos${rep.pos[lap][d] === 1 ? " lead" : ""}`}>P{rep.pos[lap][d]}</span></td>
-                            <td>{names[d]}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+              <div className="watch-grid">
+                <div className="chart-box track-map">
+                  <div className="map-head">
+                    <strong>{race?.event.circuit_name ?? ""}</strong>
+                    {rep.wet && <span className="flag-pill wet">WET RACE</span>}
+                    {neutral && <span className="flag-pill sc">⚠ {neutral}</span>}
+                    {finished && <span className="flag-pill fin">🏁 FINISHED</span>}
                   </div>
+                  {geo ? (
+                    <svg viewBox={`${geo.box.x} ${geo.box.y} ${geo.box.w} ${geo.box.h}`} role="img" aria-label={`Track map, lap ${lapIdx}`}>
+                      <path d={geo.d} className="track-line-under" />
+                      <path d={geo.d} className="track-line thin" />
+                      <circle cx={geo.pts[0][0]} cy={geo.pts[0][1]} r={14} className="track-sf" />
+                      {(() => {
+                        // positions first, then labels: a code is skipped when a car just
+                        // ahead on the road is already labelled there (packs stay readable)
+                        const placed = order
+                          .map((d) => ({ d, p: prog[d] }))
+                          .filter((x): x is { d: number; p: number } => x.p != null)
+                          .map((x) => ({ ...x, xy: pointAt(geo, x.p) }));
+                        const labelled: [number, number][] = [];
+                        const show = new Set<number>();
+                        for (const c of placed) {
+                          if (labelled.every(([lx, ly]) => Math.hypot(lx - c.xy[0], ly - c.xy[1]) > 70)) {
+                            labelled.push(c.xy);
+                            show.add(c.d);
+                          }
+                        }
+                        return [...placed].reverse().map(({ d, xy: [cx, cy] }) => {
+                          const dr = rep.drivers[d];
+                          const lead = d === order[0];
+                          return (
+                            <g key={dr.id} className="car" style={{ "--c": color(dr.team) } as CSSProperties} transform={`translate(${cx.toFixed(1)},${cy.toFixed(1)})`}>
+                              <circle r={lead ? 24 : 20} className="car-dot" />
+                              <text className="car-num" y={7}>{dr.number ?? ""}</text>
+                              {show.has(d) && <text className="car-code" x={28} y={-14}>{code(dr.id, dr.name)}</text>}
+                            </g>
+                          );
+                        });
+                      })()}
+                    </svg>
+                  ) : (
+                    <p className="caption">No track map for this circuit yet.</p>
+                  )}
                 </div>
-                <div>
-                  <h3>Race commentary</h3>
-                  {aiLines && <p><strong>{aiLines.headline}</strong></p>}
-                  {writing && <p className="caption"><span className="spinner" aria-hidden />The commentator is writing…</p>}
-                  <div className="card commentary" aria-live="polite">
-                    {(aiLines?.lines ?? rep.lines).filter((l) => l.lap <= Math.max(lap, 1)).map((l, k) => (
-                      <p key={k}><strong>Lap {l.lap}</strong> · {l.text}</p>
-                    ))}
-                  </div>
-                  <p className="caption">A simulated race, not a real one.{aiLines ? ` ${AI_NOTE}` : ""}</p>
+                <div className="tower" aria-live="off">
+                  <div className="tower-head">LAP {lapIdx} / {rep.laps}</div>
+                  <ol>
+                    {order.map((d, k) => {
+                      const dr = rep.drivers[d];
+                      const p = prog[d];
+                      const gap = p == null ? "OUT" : k === 0 ? "Leader" : leaderProg - p >= 1 ? `+${Math.floor(leaderProg - p)} lap` : `+${((leaderProg - p) * lapTime).toFixed(1)}s`;
+                      return (
+                        <li key={dr.id} className={p == null ? "out" : ""} style={{ "--c": color(dr.team) } as CSSProperties}>
+                          <span className="t-pos">{p == null ? "–" : k + 1}</span>
+                          <span className="t-num">{dr.number ?? ""}</span>
+                          <span className="t-code">{code(dr.id, dr.name)}</span>
+                          <span className="t-gap">{pitting.has(d) && p != null ? <b className="pit">PIT</b> : gap}</span>
+                        </li>
+                      );
+                    })}
+                  </ol>
                 </div>
               </div>
+
+              <h3>Race commentary</h3>
+              {aiLines && <p><strong>{aiLines.headline}</strong></p>}
+              {writing && <p className="caption"><span className="spinner" aria-hidden />The commentator is writing…</p>}
+              <div className="card commentary" aria-live="polite">
+                {(aiLines?.lines ?? rep.lines).filter((l) => l.lap <= Math.max(lapIdx, 1)).map((l, k) => (
+                  <p key={k}><strong>Lap {l.lap}</strong> · {l.text}</p>
+                ))}
+              </div>
+              <p className="caption">A simulated race, not a real one.</p>
+
+              <details className="fold">
+                <summary>The whole race at a glance</summary>
+                <PositionsChart
+                  pos={rep.pos}
+                  names={names}
+                  final={rep.final}
+                  upto={rep.laps}
+                  colors={rep.drivers.map((d) => color(d.team))}
+                  numbers={rep.drivers.map((d) => d.number)}
+                  dashed={rep.drivers.map((d, i) => rep.drivers.findIndex((x) => x.team === d.team) !== i)}
+                  out={rep.drivers.map((_, i) => rep.pos[rep.laps]?.[i] == null)}
+                />
+              </details>
             </>
           )}
         </>

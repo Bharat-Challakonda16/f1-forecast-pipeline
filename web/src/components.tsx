@@ -5,9 +5,10 @@ export const DISCLAIMER =
   "Unofficial fan project, not affiliated with Formula 1, the FIA or any team. " +
   "Probabilities from a statistical model: for fun, not for betting.";
 
+/** The one AI note for the whole site, in the footer of every page. */
 export const AI_NOTE =
-  "Written by AI from the forecast's own numbers. Every number in the text is " +
-  "checked against our data before it is published.";
+  "Texts on this site are written by AI from our model's numbers; every number is checked " +
+  "against our data before it is shown.";
 
 export const pct = (v: number | null | undefined, digits = 0) =>
   v == null || Number.isNaN(v) ? "–" : `${(100 * v).toFixed(digits)}%`;
@@ -94,7 +95,6 @@ export function AiCard({ t, small }: { t?: AiText | null; small?: boolean }) {
           {open ? "Show less" : "Read more"}
         </button>
       )}
-      <p className="caption">{AI_NOTE}</p>
     </div>
   );
 }
@@ -134,7 +134,7 @@ export function Footer({ meta }: { meta?: Meta | null }) {
           {meta.model_version} · {meta.sims.toLocaleString()} simulations per stage.{" "}
         </>
       )}
-      {DISCLAIMER}
+      {DISCLAIMER} {AI_NOTE}
     </footer>
   );
 }

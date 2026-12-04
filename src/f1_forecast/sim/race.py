@@ -340,6 +340,9 @@ def simulate_race(
             "out": [],
             "out_lap1": np.flatnonzero(dnf_lap[r] <= 1).tolist(),
             "wet": bool(wet[r]),
+            # race time (s) of every car after lap 1, 2, ... (track-map replay)
+            "cum": [np.round(cum[r] / 1000, 2).tolist()],
+            "base_lap_s": round(float(base_ms) / 1000, 3),
         }
         for r in range(min(n_replays, sims))
     ]
@@ -476,6 +479,7 @@ def simulate_race(
             rep["vsc"].append(bool(vsc_now[r]))
             rep["pits"].append(np.flatnonzero(pitting[r]).tolist())
             rep["out"].append(np.flatnonzero(dnf_lap[r] == lap).tolist())
+            rep["cum"].append(np.round(cum[r] / 1000, 2).tolist())
 
     # ------------------------------------------------------------------ classification
     finished = dnf_lap > laps

@@ -67,6 +67,7 @@ export interface NextRace {
   };
   stages: { stage: string; label: string }[];
   latest_stage: string;
+  laps?: number;
   forecasts: Record<string, ForecastRow[]>;
   strategies?: Record<string, { strategy: string; share: number }[]>;
   weather?: {
@@ -90,6 +91,8 @@ export interface NextRace {
 }
 
 export interface Standing {
+  /** chance of finishing in each position, index 0 = P1 */
+  rank_distribution?: number[] | null;
   current_points: number;
   expected_points: number;
   points_p05: number;
@@ -117,6 +120,8 @@ export interface AiText {
 
 export interface Insights {
   race_brief?: { event?: string; stages?: Record<string, AiText> };
+  /** per stage, per driver: why they're on the podium */
+  podium_why?: { event?: string; stages?: Record<string, Record<string, AiText>> };
   reviews?: (AiText & { verdict?: string; race?: string })[];
   title?: Record<string, AiText>;
   drivers?: Record<
@@ -125,18 +130,57 @@ export interface Insights {
   >;
 }
 
+export type Badge = { stat: string; basis: "total" | "rate"; level: "record" | "joint_record" | "grid" };
+
+export interface CareerRow {
+  season: number;
+  team: string;
+  position: number | null;
+  points: number | null;
+  starts: number;
+  wins: number;
+  podiums: number;
+  poles: number;
+  sprint_wins: number;
+  so_far: boolean;
+}
+
 export interface DriverProfile {
   driver_id: string;
   full_name: string;
+  constructor_id?: string;
   team_name: string;
   team_color?: string;
+  car_number?: number | null;
   traits: {
     trait: string;
     grid_rank: number | null;
     grid_size: number;
     verdict: string;
     data: string;
+    rating?: number | null;
+    rating_low?: number | null;
+    rating_high?: number | null;
+    tier?: string | null;
   }[];
+  overall?: number | null;
+  overall_tier?: string | null;
+  strengths?: string[];
+  weaknesses?: string[];
+  rating_can_move?: boolean;
+  bio?: { nationality?: string; country_code?: string; permanent_number?: number | null; date_of_birth?: string | null } | null;
+  honours?: { titles: number[]; best: { position: number; season: number } | null };
+  totals?: { titles: number; wins: number; podiums: number; poles: number; sprint_wins: number; starts: number };
+  rates?: { win_rate: number | null; podium_rate: number | null; pole_rate: number | null };
+  teams?: string[];
+  badges?: Badge[];
+  rising?: string | null;
+  career?: CareerRow[];
+}
+
+export interface Tracks {
+  outlines: Record<string, { season: number; length_m: number; x: number[]; y: number[] }>;
+  locations: Record<string, { lat: number; lon: number; name: string; country: string }>;
 }
 
 export interface AccuracyRow {

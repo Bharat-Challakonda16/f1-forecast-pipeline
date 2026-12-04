@@ -22,6 +22,22 @@ export default function ChatDock() {
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  // a one-time hint next to the bubble on a visitor's first visit
+  const [hint, setHint] = useState(false);
+  useEffect(() => {
+    let seen = true;
+    try {
+      seen = localStorage.getItem("pitwall_chat_hint") === "1";
+      localStorage.setItem("pitwall_chat_hint", "1");
+    } catch {
+      /* no storage: show it this once */
+      seen = false;
+    }
+    if (seen) return;
+    setHint(true);
+    const t = window.setTimeout(() => setHint(false), 7000);
+    return () => window.clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
@@ -61,10 +77,12 @@ export default function ChatDock() {
   return (
     <>
       {!open && (
-        <button className="chat-fab" onClick={() => setOpen(true)} aria-label="Ask the model">
-          <svg viewBox="0 0 24 24" aria-hidden><path d="M4 5h16v11H9l-5 4z" /></svg>
-          <span>Ask the model</span>
-        </button>
+        <>
+          {hint && <div className="chat-hint" role="status">Ask me anything about the race</div>}
+          <button className="chat-fab" onClick={() => setOpen(true)} aria-label="Ask the model">
+            <svg viewBox="0 0 24 24" aria-hidden><path d="M4 5h16v11H9l-5 4z" /><circle cx="8.5" cy="10.5" r="1" /><circle cx="12" cy="10.5" r="1" /><circle cx="15.5" cy="10.5" r="1" /></svg>
+          </button>
+        </>
       )}
       {open && (
         <div className="chat-panel" role="dialog" aria-label="Ask the model">
@@ -108,7 +126,7 @@ export default function ChatDock() {
               onChange={(e) => setQuestion(e.target.value)} placeholder="Ask a question" disabled={busy} />
             <button className="btn primary" disabled={busy || !question.trim()}>Ask</button>
           </form>
-          <p className="caption chat-foot">Written by AI from our data and checked against it. Chances, not certainties.</p>
+          <p className="caption chat-foot">Chances from our simulations, not certainties.</p>
         </div>
       )}
     </>

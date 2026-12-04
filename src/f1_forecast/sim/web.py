@@ -154,10 +154,34 @@ def replay(i: int) -> str:
         for lap, row in enumerate(laps)
     ]
     events = key_events(rep, b.names)
+    # race time after each lap (lap 1 = index 0), None once a car is out: the track map
+    # places every car by its gap to the leader
+    cum = [
+        [t if out_lap.get(d, 10**6) > lap else None for d, t in enumerate(row)]
+        for lap, row in enumerate(rep.get("cum") or [], start=1)
+    ]
+    dr = b.ev.drivers.set_index("driver_id")
+    info = []
+    for d in ids:
+        r = dr.loc[d] if d in dr.index else None
+        num = r.get("car_number") if r is not None else None
+        info.append(
+            {
+                "id": d,
+                "name": b.names.get(d, d),
+                "team": None if r is None else r.get("constructor_id"),
+                "number": None if num is None or num != num else int(num),
+            }
+        )
     return _out(
         {
             "i": int(i) % len(reps),
-            "drivers": [{"id": d, "name": b.names.get(d, d)} for d in ids],
+            "drivers": info,
+            "cum": cum,
+            "base_lap_s": rep.get("base_lap_s"),
+            "sc": [False, False, *rep.get("sc", [])],  # per lap from the grid (lap 0)
+            "vsc": [False, False, *rep.get("vsc", [])],
+            "pits": [[], [], *rep.get("pits", [])],
             "final": [int(x) for x in rep["final"]],
             "laps": len(laps) - 1,
             "pos": pos,

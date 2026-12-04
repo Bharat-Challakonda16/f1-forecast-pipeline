@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { AI_NOTE, Loading, Missing, Segmented } from "../components";
+import { BarChart, Loading, Missing, Segmented } from "../components";
 import { type AccuracyRow, type Insights, type TrackRecord, useData } from "../data";
 import { useShowAll } from "../hub";
+import { InfoTip } from "../ui";
 
 const STAGES: Record<string, string> = {
   pre_weekend: "Before the weekend",
@@ -21,16 +22,16 @@ const METRICS: Record<string, [string, boolean]> = {
   top3_hits: ["Top 3 in qualifying picked", true],
 };
 const METHODS: Record<string, string> = {
-  model: "Model",
-  championship: "Championship order",
-  previous_race: "Previous race",
-  grid: "Grid order",
-  previous_quali: "Previous qualifying",
+  model: "Our model",
+  championship: "Championship leader",
+  previous_race: "Last race's winner",
+  grid: "Driver on pole",
+  previous_quali: "Last qualifying",
 };
 const BADGE: Record<string, string> = { "good call": "✅ Good call", mixed: "➖ Mixed", missed: "❌ Missed" };
 const SHORT: Record<string, string> = { pre_weekend: "Before the weekend", post_practice: "After practice", post_quali: "After qualifying" };
 
-/** The re-prediction of past seasons: one season and one forecast stage at a time. */
+/** The re-prediction of past seasons: a headline chart, then the full table folded. */
 export function Backtest() {
   const acc = useData<AccuracyRow[]>("accuracy");
   const [picked, setPicked] = useState<number | null>(null);
@@ -48,14 +49,16 @@ export function Backtest() {
   const metrics = Object.keys(METRICS).filter((m) => s.some((r) => r.metric === m));
   const n = s.length ? Math.max(...s.map((r) => r.n_events)) : 0;
   const get = (metric: string, method: string) => s.find((r) => r.metric === metric && r.method === method)?.value;
+  const quali = stage.startsWith("qualifying");
+  const headMetric = quali ? "pole_hit" : "winner_hit";
 
   return (
     <>
       <h1>The backtest</h1>
       <p className="sub">
         Every race of the last two seasons predicted again <strong>using only data from before
-        that weekend</strong>, then compared with what happened and with simple rules anyone could
-        use. The settings were tuned on 2025 only, so <strong>2026 is the fair test.</strong>
+        that weekend</strong>, and compared with simple rules anyone could use. The settings were
+        tuned on 2025 only, so <strong>2026 is the fair test.</strong>
       </p>
       <div className="row-actions">
         <Segmented label="Season" value={season} onChange={setPicked} options={seasons.map((y) => ({ value: y, label: String(y) }))} />
@@ -63,39 +66,52 @@ export function Backtest() {
           {stages.map((k) => <option key={k} value={k}>{STAGES[k]}</option>)}
         </select>
       </div>
-      <h2 style={{ marginTop: "1rem" }}>{STAGES[stage]} ({n} races)</h2>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Measure</th>
-              {methods.map((m) => <th className="num" key={m}>{METHODS[m]}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {metrics.map((metric) => {
-              const [name, isPct] = METRICS[metric];
-              return (
-                <tr key={metric}>
-                  <td>{name}</td>
-                  {methods.map((m) => {
-                    const v = get(metric, m);
-                    return (
-                      <td className="num" key={m} style={m === "model" ? { fontWeight: 600 } : undefined}>
-                        {v == null ? "–" : isPct ? `${(100 * v).toFixed(0)}%` : v.toFixed(2)}
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <p className="caption">
-        The other columns are the simple rules: the championship leader as favourite, last race's
-        winner as favourite, and (after qualifying) the driver on pole.
-      </p>
+
+      <h2>{quali ? "How often does the favourite take pole?" : "How often does the favourite win?"}</h2>
+      <p className="caption">{season}, {STAGES[stage].toLowerCase()}, {n} races.</p>
+      <BarChart
+        label="How often the favourite won"
+        max={1}
+        rows={methods.filter((m) => get(headMetric, m) != null).map((m) => ({
+          key: m,
+          name: m === "model" ? <strong>{METHODS[m]}</strong> : METHODS[m],
+          value: get(headMetric, m) as number,
+          text: `${Math.round(100 * (get(headMetric, m) as number))}%`,
+          tip: `${METHODS[m]}: the favourite ${quali ? "took pole" : "won"} in ${Math.round(100 * (get(headMetric, m) as number))}% of races`,
+        }))}
+      />
+
+      <details className="fold">
+        <summary>All measures</summary>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Measure</th>
+                {methods.map((m) => <th className="num" key={m}>{METHODS[m]}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {metrics.map((metric) => {
+                const [name, isPct] = METRICS[metric];
+                return (
+                  <tr key={metric}>
+                    <td>{name}</td>
+                    {methods.map((m) => {
+                      const v = get(metric, m);
+                      return (
+                        <td className="num" key={m} style={m === "model" ? { fontWeight: 600 } : undefined}>
+                          {v == null ? "–" : isPct ? `${(100 * v).toFixed(0)}%` : v.toFixed(2)}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </details>
       <details className="fold">
         <summary>What the measures mean</summary>
         <ul>
@@ -109,13 +125,17 @@ export function Backtest() {
   );
 }
 
-/** The forecasts people actually saw, scored after each race, and the race reviews. */
+/** The forecasts people actually saw, scored after each race, with the AI review per race. */
 export function LiveRecordPage() {
   const live = useData<TrackRecord>("track_record");
   const insights = useData<Insights>("insights");
-  const races = useShowAll(live?.races ?? [], 3);
-  const reviews = useShowAll(insights?.reviews ?? [], 4);
+  const races = useShowAll(live?.races ?? [], 4);
   if (live === undefined) return <Loading what="live record" />;
+
+  const stagesScored = live?.races.reduce((n, r) => n + r.stages.length, 0) ?? 0;
+  const favWon = live?.races.reduce((n, r) => n + r.stages.filter((s) => s.winner_hit).length, 0) ?? 0;
+  const podiumPct = stagesScored ? Math.round((100 * (live?.races.reduce((n, r) => n + r.stages.reduce((m, s) => m + s.podium_hits, 0), 0) ?? 0)) / (3 * stagesScored)) : 0;
+  const review = (race: string) => insights?.reviews?.find((r) => r.race === race);
 
   return (
     <>
@@ -128,80 +148,46 @@ export function LiveRecordPage() {
         <p className="notice">The live record starts after the first race forecast on this site.</p>
       ) : (
         <>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Forecast made</th>
-                  <th className="num">Races</th>
-                  <th className="num">Favourite won</th>
-                  <th className="num">Podium finishers picked</th>
-                  <th className="num" title="How surprised the forecast was by the winner; lower is better">Winner surprise</th>
-                  <th className="num" title="The backtest's average for this stage (2026)">Backtest expects</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Object.entries(live.summary).map(([stage, s]) => (
-                  <tr key={stage}>
-                    <td>{SHORT[stage] ?? stage}</td>
-                    <td className="num">{s.races}</td>
-                    <td className="num">{s.favourite_won} of {s.races}</td>
-                    <td className="num">{s.podium_hits_pct}%</td>
-                    <td className="num"><strong>{s.log_loss_win.toFixed(2)}</strong></td>
-                    <td className="num">{s.backtest.log_loss_win?.toFixed(2) ?? "–"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="tiles">
+            <div className="tile"><div className="label">Races forecast live</div><div className="value">{live.races.length}</div></div>
+            <div className="tile"><div className="label">Favourite won</div><div className="value">{favWon} of {stagesScored}</div><div className="note">forecast stages</div></div>
+            <div className="tile"><div className="label">Podium finishers picked</div><div className="value">{podiumPct}%</div><div className="note">of the top 3, across stages</div></div>
           </div>
-          {races.shown.map((r, i) => (
-            <details key={r.race} className="fold" open={i === 0}>
-              <summary>{r.race}: won by {r.winner}</summary>
-              <p className="caption">Podium: {r.podium.join(", ")}</p>
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Forecast made</th>
-                      <th>Our favourite</th>
-                      <th className="num">Favourite finished</th>
-                      <th className="num">Winner's chance</th>
-                      <th className="num">Podium picked</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {r.stages.map((s) => (
-                      <tr key={s.stage}>
-                        <td>{SHORT[s.stage] ?? s.stage}</td>
-                        <td>{s.favourite} ({s.favourite_win_pct}%)</td>
-                        <td className="num">{s.winner_hit ? "✅ won" : `P${s.favourite_finished}`}</td>
-                        <td className="num">{s.winner_win_pct}% (our no. {s.winner_model_rank})</td>
-                        <td className="num">{s.podium_hits} of 3</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+          {races.shown.map((r) => {
+            const rv = review(r.race);
+            return (
+              <div key={r.race} className="card race-card">
+                <div className="race-card-head">
+                  <div>
+                    <strong>{r.race.toUpperCase()}</strong>
+                    <span className="caption"> · won by {r.winner}</span>
+                  </div>
+                  <span>
+                    {rv?.verdict && <span className="badge">{BADGE[rv.verdict] ?? rv.verdict}</span>}{" "}
+                    {rv?.body && (
+                      <InfoTip label="Race review" align="right">
+                        {rv.headline && <strong className="pop-head">{rv.headline}</strong>}
+                        {(rv.body ?? "").split(/\n\n+/).map((p, j) => <span className="pop-p" key={j}>{p}</span>)}
+                      </InfoTip>
+                    )}
+                  </span>
+                </div>
+                <ul className="stage-list">
+                  {r.stages.map((s) => (
+                    <li key={s.stage}>
+                      <span className="caption">{SHORT[s.stage] ?? s.stage}</span>
+                      <span><strong>{s.favourite}</strong> {s.favourite_win_pct}% → {s.winner_hit ? <b className="won">WON ✅</b> : `finished P${s.favourite_finished}`}</span>
+                      <span className="caption">podium {s.podium_hits}/3</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="caption">Podium: {r.podium.join(", ")}</p>
               </div>
-            </details>
-          ))}
+            );
+          })}
           {races.button}
         </>
       )}
-
-      {reviews.shown.length ? (
-        <>
-          <h2>Race reviews: what we got right and wrong</h2>
-          {reviews.shown.map((r, i) => (
-            <details key={i} className="fold">
-              <summary>{r.race}: {r.headline}</summary>
-              <p className="badge">{BADGE[r.verdict ?? ""] ?? r.verdict}</p>
-              {(r.body ?? "").split(/\n\n+/).map((p, j) => <p key={j}>{p}</p>)}
-              <p className="caption">{AI_NOTE}</p>
-            </details>
-          ))}
-          {reviews.button}
-        </>
-      ) : null}
     </>
   );
 }

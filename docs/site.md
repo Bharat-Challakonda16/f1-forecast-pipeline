@@ -41,6 +41,42 @@ simulation survives switching back.
 | Lab | `/lab` | Change this race (what-if) · Change the rules (`?view=rules`) |
 | Trust | `/trust` | Live record · Backtest · How it works |
 
+### Image slots (`src/ui.tsx`)
+
+Driver and team pictures are optional files placed in `web/public/img/` (committed with the
+site). Each slot tries `.png`, then `.webp`, then `.jpg`; a missing image shows a designed
+placeholder in the team colour (or nothing, for logos and cars), so the site never looks
+broken. PNG with a transparent background suits the dark theme best.
+
+| Slot | File | Used on | Suggested size |
+|---|---|---|---|
+| Chest-up portrait | `img/drivers/<driver_id>-head.png` | standings avatars, status board, Play, labs | ~500×700 |
+| Standing pose | `img/drivers/<driver_id>-full.png` (falls back to `-head`) | podiums, driver profile | ~400×950 |
+| Driver card | `img/drivers/<driver_id>-card.png` | Driver profiles grid | 3:4 |
+| Team logo | `img/teams/<constructor_id>-logo.png` | constructors, Who gains, upgrade picker | square |
+| Team car | `img/teams/<constructor_id>-car.png` | bottom of a driver profile | ~1300 wide |
+
+Driver ids: albon, antonelli, arvid_lindblad, sainz, leclerc, alonso, colapinto, bortoleto,
+russell, hadjar, stroll, norris, hamilton, lawson, max_verstappen, hulkenberg, bearman,
+piastri, gasly, rafael_camara, perez, bottas. Team ids: mercedes, ferrari, red_bull, mclaren,
+rb, alpine, haas, audi, williams, aston_martin, cadillac. Only publish images you have the
+right to use.
+
+### Data the redesigned pages read
+
+- `tracks.json`: circuit outlines (x/y from `gold.track_models`, the lap simulator's tracks)
+  for the Forecast header and the Simulate track map, and circuit locations (for the rules
+  lab's world map).
+- `season.json`: `rank_distribution` per driver/team (chance of each final position) for
+  the championship status board (decided / still open).
+- `drivers.json`: trait ratings out of 100 (grid average 75, `predict/drivers.py`), overall
+  rating, strengths/weaknesses, and careers (`predict/careers.py` from
+  `gold.driver_career_seasons`, every season since 1950): honours, totals, rates, record and
+  best-on-the-grid badges, the rising-star note, the season-by-season table.
+- `insights.json`: `podium_why`, a short AI text per podium driver per stage.
+- The in-browser replay adds every car's race time per lap, so the track map places cars by
+  their real gaps.
+
 "Ask the model" is a chat button on every page (`pages/Ask.tsx`; `?ask=1` opens it). The
 old addresses (`/what-if`, `/accuracy`, `/ask`, ...) redirect to their new place. Design
 rule: no view is taller than 3 screens (the first plus two scrolls) on a laptop or a phone,

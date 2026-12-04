@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { post, useAi } from "../api";
-import { DivergingBars, PairedBars } from "../charts";
-import { Segmented } from "../components";
-import { type NextRace, type Season, useData } from "../data";
+import { DivergingBars, PairedBars, WorldMap } from "../charts";
+import { Segmented, pct } from "../components";
+import { type DriverProfile, type NextRace, type Season, type Tracks, useData } from "../data";
 import { call, type CompareRow, useSim } from "../sim/client";
 import { TRACKS } from "../tracks";
+import { Podium, type PodiumEntry, TeamPic } from "../ui";
 import SimStatus from "./SimStatus";
 
 const KNOBS: Record<string, [string, string, number]> = {
@@ -40,6 +41,8 @@ export default function RulesLab() {
   const file = useData<LabFile>("rules_lab");
   const season = useData<Season>("season");
   const race = useData<NextRace>("next_race");
+  const tracks = useData<Tracks>("tracks");
+  const profiles = useData<DriverProfile[]>("drivers");
   const { info, error, status } = useSim();
   const [knobs, setKnobs] = useState<Record<string, number>>(ZERO);
   const [notes, setNotes] = useState<string[]>([]);
@@ -74,14 +77,17 @@ export default function RulesLab() {
     if (!chosen) return;
     setKnobs(Object.fromEntries(Object.keys(KNOBS).map((k) => [k, Math.round(chosen.knobs[k] ?? 0)])));
     setNotes([...(plan?.assumptions ?? []), ...chosen.clipped]);
+    setPreset("");
     setPlan(null);
   };
 
   const names = season?.names ?? {};
   const nm = (id: string) => TRACKS[id] ?? names[id] ?? id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const empty = Object.values(knobs).every((v) => v === 0);
+  const changed = Object.values(knobs).filter((v) => v !== 0).length;
   const key = JSON.stringify(knobs);
   const pick = track || info?.rules?.next_circuit || "";
+  const teamColor = (tid: string) => season?.constructors.find((c) => c.constructor_id === tid)?.team_color;
 
   useEffect(() => {
     setRaceRows(null);
@@ -110,6 +116,7 @@ export default function RulesLab() {
       return [k, Math.round(Math.min(hi, Math.max(lo, Number(p[k] ?? 0))))];
     })));
     setNotes(Array.isArray(p.notes) ? p.notes : []);
+    setPreset(name);
   };
 
   const runRace = async () => {
@@ -121,14 +128,20 @@ export default function RulesLab() {
   };
 
   const avg = effects?.length ? effects.reduce((s, e) => s + e.delta_s, 0) / effects.length : 0;
+  const prof = (id: string) => profiles?.find((p) => p.driver_id === id);
+  const top = (k: "p_win_before" | "p_win_after"): (PodiumEntry | null)[] =>
+    [...(raceRows ?? [])].sort((a, b) => b[k] - a[k]).slice(0, 3).map((r) => ({
+      id: r.driver_id, name: r.name, team: prof(r.driver_id)?.team_name ?? "", color: prof(r.driver_id)?.team_color,
+      number: prof(r.driver_id)?.car_number, big: pct(r[k]), bigLabel: "to win",
+    }));
+  const raceOk = race && info?.rules?.tracks.includes(info.rules.next_circuit);
 
   return (
     <>
-      <h1>Rules lab</h1>
+      <h1>Rules lab: what if F1 changed the rules?</h1>
       <p className="sub">
-        What if F1 changed the rules? Change every car (starting from{" "}
-        <strong>{file?.baseline ?? "2025 cars"}</strong>) and our physics lap simulator drives it
-        around every track, then the race simulator shows what it does to the next race.
+        Start from <strong>{file?.baseline ?? "2025 cars"}</strong>, change the rules, and our physics lap
+        simulator drives every track; the race simulator shows what it does to the next race.
       </p>
       {!info ? (
         <SimStatus status={status} error={error} />
@@ -136,63 +149,63 @@ export default function RulesLab() {
         <p className="notice">The rules lab opens after the next forecast run.</p>
       ) : (
         <>
-          <div className="row-actions">
-            <select aria-label="Rule package" value={preset} onChange={(e) => setPreset(e.target.value)}>
-              <option value="">Start from a rule package…</option>
-              {Object.keys(file?.presets ?? {}).map((p) => <option key={p} value={p}>{p}</option>)}
-            </select>
-            <button className="btn" disabled={!preset} onClick={() => load(preset)}>Load package</button>
-            <button className="btn" onClick={() => { setKnobs(ZERO); setNotes([]); setPreset(""); }}>Reset all</button>
-          </div>
-
           {ai && (
-            <div className="card">
-              <h3 style={{ marginTop: 0 }}>Or describe your own idea</h3>
-              <form className="row-actions" onSubmit={(e) => { e.preventDefault(); askIdea(); }}>
-                <input type="text" aria-label="Your idea" value={idea} maxLength={300} onChange={(e) => setIdea(e.target.value)}
-                  placeholder="e.g. What if refuelling came back? What if cars were narrower?" style={{ flex: 1, minWidth: 220 }} />
+            <form className="ask-hero" onSubmit={(e) => { e.preventDefault(); askIdea(); }}>
+              <label htmlFor="rl-q">Describe an idea</label>
+              <div className="ask-row">
+                <input id="rl-q" type="text" value={idea} maxLength={300} onChange={(e) => setIdea(e.target.value)}
+                  placeholder="e.g. What if refuelling came back? What if cars were narrower?" />
                 <button className="btn primary" disabled={asking || !idea.trim()}>
-                  {asking ? <><span className="spinner" aria-hidden />Reading…</> : "Translate into settings"}
+                  {asking ? <><span className="spinner" aria-hidden />Reading…</> : "Translate"}
                 </button>
-              </form>
+              </div>
               {ideaError && <p className="notice">{ideaError}</p>}
               {plan && !plan.understood && <p className="notice">{plan.not_possible ?? "That idea can't be expressed with the lab's settings."}</p>}
               {plan?.understood && (
-                <>
+                <div className="plan">
                   <p>{plan.summary}</p>
                   {plan.not_possible && <p className="caption">Not modelled: {plan.not_possible}</p>}
-                  {plan.needs_amount && (
-                    <div className="row-actions">
-                      <span className="caption">How big a change?</span>
-                      <div className="seg" role="group" aria-label="How big a change">
-                        {["small", "medium", "large"].map((z) => (
-                          <button key={z} aria-pressed={size === z} onClick={() => setSize(z)}>{z}</button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  <button className="btn" onClick={applyIdea}>Use these settings</button>
-                </>
+                  <div className="row-actions">
+                    {plan.needs_amount && (
+                      <Segmented label="How big a change" value={size} onChange={setSize}
+                        options={["small", "medium", "large"].map((z) => ({ value: z, label: z }))} />
+                    )}
+                    <button type="button" className="btn primary" onClick={applyIdea}>Use these settings</button>
+                  </div>
+                </div>
               )}
-              <p className="caption">An AI translates your idea into the settings and says what it assumed; you can adjust every setting.</p>
-            </div>
+            </form>
           )}
 
-          <h2>Settings</h2>
-          <p className="caption">Changes to every car, compared with today's.</p>
-          <div className="controls pair">
-            {Object.entries(KNOBS).map(([k, [label, unit, step]]) => {
-              const [lo, hi] = info.limits.rules[k];
-              return (
-                <div className="control" key={k}>
-                  <label htmlFor={k}>{label} ({unit}) <output>{knobs[k] > 0 ? "+" : ""}{knobs[k]}</output></label>
-                  <input id={k} type="range" min={lo} max={hi} step={step} value={knobs[k]} onChange={(e) => setKnobs({ ...knobs, [k]: +e.target.value })} />
-                </div>
-              );
-            })}
+          <div className="sb-label">Rule packages</div>
+          <div className="quick-cards">
+            {Object.keys(file?.presets ?? {}).map((p) => (
+              <button key={p} type="button" className={`qcard${preset === p ? " active" : ""}`} onClick={() => load(p)}>
+                <span>{p}</span>
+              </button>
+            ))}
           </div>
+
+          <details className="fold" open={!empty && !preset}>
+            <summary>Fine-tune{changed ? ` (${changed} changed)` : ""}</summary>
+            <p className="caption">Changes to every car, compared with today's.</p>
+            <div className="controls pair">
+              {Object.entries(KNOBS).map(([k, [label, unit, step]]) => {
+                const [lo, hi] = info.limits.rules[k];
+                return (
+                  <div className="control" key={k}>
+                    <label htmlFor={k}>{label} ({unit}) <output>{knobs[k] > 0 ? "+" : ""}{knobs[k]}</output></label>
+                    <input id={k} type="range" min={lo} max={hi} step={step} value={knobs[k]} onChange={(e) => { setKnobs({ ...knobs, [k]: +e.target.value }); setPreset(""); }} />
+                  </div>
+                );
+              })}
+            </div>
+            <div className="row-actions">
+              <button className="btn" onClick={() => { setKnobs(ZERO); setNotes([]); setPreset(""); }}>Reset all</button>
+            </div>
+          </details>
           {notes.length > 0 && (
-            <details className="card">
+            <details className="fold">
               <summary>What these settings assume</summary>
               <ul>{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>
             </details>
@@ -200,10 +213,18 @@ export default function RulesLab() {
           {problem && <p className="notice">{problem}</p>}
 
           {empty ? (
-            <p className="caption" style={{ marginTop: 20 }}>Move a slider or load a package to see what changes.</p>
+            <p className="caption" style={{ marginTop: 20 }}>Pick a rule package, describe an idea, or fine-tune to see what changes.</p>
           ) : (
             <>
               <h2>What changes</h2>
+              {effects ? (
+                <p className="summary-line">
+                  Average lap <b>{avg > 0 ? "+" : ""}{avg.toFixed(2)} s</b> · biggest gain <b>{nm(effects[0].circuit_id)}</b> ({effects[0].delta_s > 0 ? "+" : ""}{effects[0].delta_s.toFixed(2)} s)
+                  {" "}· biggest loss <b>{nm(effects[effects.length - 1].circuit_id)}</b> ({effects[effects.length - 1].delta_s > 0 ? "+" : ""}{effects[effects.length - 1].delta_s.toFixed(2)} s)
+                </p>
+              ) : (
+                <p className="loading"><span className="spinner" aria-hidden />Driving 26 tracks…</p>
+              )}
               <Segmented
                 label="Results"
                 value={view}
@@ -211,88 +232,91 @@ export default function RulesLab() {
                 options={[
                   { value: "laps", label: "Lap times" },
                   { value: "teams", label: "Who gains" },
-                  ...(race && info.rules.tracks.includes(info.rules.next_circuit) ? [{ value: "race" as const, label: "Next race" }] : []),
+                  ...(raceOk ? [{ value: "race" as const, label: "Next race" }] : []),
                 ]}
               />
-              {view === "laps" && (<>
-              <p className="caption">The average car's qualifying lap at every track, before and after.</p>
-              {effects ? (
+
+              {view === "laps" && effects && (
                 <>
-                  <p>
-                    {effects[effects.length - 1].delta_s <= 0
-                      ? `Faster everywhere: most at ${nm(effects[0].circuit_id)} (${effects[0].delta_s.toFixed(2)} s), least at ${nm(effects[effects.length - 1].circuit_id)}.`
-                      : effects[0].delta_s >= 0
-                        ? `Slower everywhere: least at ${nm(effects[0].circuit_id)}, most at ${nm(effects[effects.length - 1].circuit_id)} (+${effects[effects.length - 1].delta_s.toFixed(2)} s).`
-                        : `Faster at some tracks (most: ${nm(effects[0].circuit_id)}), slower at others (most: ${nm(effects[effects.length - 1].circuit_id)}).`}{" "}
-                    Average {avg > 0 ? "+" : ""}{avg.toFixed(2)} s.
-                  </p>
-                  <DivergingBars
-                    unit=" s"
-                    negLabel="Faster"
-                    posLabel="Slower"
-                    rows={effects.map((e) => ({
+                  <WorldMap
+                    label="Lap time change at every track"
+                    unit="s"
+                    points={effects.filter((e) => tracks?.locations?.[e.circuit_id]).map((e) => ({
                       key: e.circuit_id,
                       name: nm(e.circuit_id),
+                      lat: tracks!.locations[e.circuit_id].lat,
+                      lon: tracks!.locations[e.circuit_id].lon,
                       v: e.delta_s,
-                      tip: `${nm(e.circuit_id)}: ${e.lap_before_s.toFixed(2)} s → ${e.lap_after_s.toFixed(2)} s, top speed ${e.top_before_kph.toFixed(0)} → ${e.top_after_kph.toFixed(0)} kph`,
+                      tip: `${nm(e.circuit_id)}: ${e.lap_before_s.toFixed(2)} s → ${e.lap_after_s.toFixed(2)} s (${e.delta_s > 0 ? "+" : ""}${e.delta_s.toFixed(2)} s), top speed ${e.top_before_kph.toFixed(0)} → ${e.top_after_kph.toFixed(0)} kph`,
                     }))}
                   />
+                  <details className="fold">
+                    <summary>Every track, exact numbers</summary>
+                    <DivergingBars unit=" s" negLabel="Faster" posLabel="Slower"
+                      rows={effects.map((e) => ({
+                        key: e.circuit_id, name: nm(e.circuit_id), v: e.delta_s,
+                        tip: `${nm(e.circuit_id)}: ${e.lap_before_s.toFixed(2)} s → ${e.lap_after_s.toFixed(2)} s, top speed ${e.top_before_kph.toFixed(0)} → ${e.top_after_kph.toFixed(0)} kph`,
+                      }))} />
+                  </details>
                 </>
-              ) : (
-                <p className="loading"><span className="spinner" aria-hidden />Driving 26 tracks…</p>
               )}
-              </>)}
 
-              {view === "teams" && (<>
-              <p className="caption">Which teams gain or lose on the field at a track (an illustration).</p>
-              <select aria-label="Track" value={pick} onChange={(e) => setTrack(e.target.value)}>
-                {[...info.rules.tracks].sort((a, b) => nm(a).localeCompare(nm(b))).map((t) => <option key={t} value={t}>{nm(t)}</option>)}
-              </select>
-              {teams && (
-                <div style={{ marginTop: 12 }}>
-                  <DivergingBars
-                    unit=" s"
-                    negLabel="Gains on the field"
-                    posLabel="Loses to the field"
-                    rows={teams.map((t) => ({
-                      key: t.constructor_id,
-                      name: nm(t.constructor_id),
-                      v: t.gain_vs_field_s,
-                      tip: `${nm(t.constructor_id)}: lap time ${t.change_s > 0 ? "+" : ""}${t.change_s.toFixed(3)} s, ${t.gain_vs_field_s > 0 ? "+" : ""}${t.gain_vs_field_s.toFixed(3)} s vs the field`,
-                    }))}
-                  />
-                </div>
-              )}
-              <p className="caption">
-                From each car's measured strengths ({file?.fingerprint_season} qualifying: corner
-                speeds and straight-line speed). An illustration, not a prediction: in our tests
-                these strengths did not reliably say which team does better at which track, and
-                teams also react to new rules in ways no physics can know.
-              </p>
-              </>)}
-
-              {view === "race" && race && info.rules.tracks.includes(info.rules.next_circuit) && (
+              {view === "teams" && (
                 <>
-                  <p className="caption">What these rules would do to the {race.event.event_name}.</p>
+                  <p className="caption">Which teams gain or lose on the field at a track (an illustration).</p>
+                  <select aria-label="Track" value={pick} onChange={(e) => setTrack(e.target.value)}>
+                    {[...info.rules.tracks].sort((a, b) => nm(a).localeCompare(nm(b))).map((t) => <option key={t} value={t}>{nm(t)}</option>)}
+                  </select>
+                  {teams && (
+                    <div style={{ marginTop: 12 }}>
+                      <DivergingBars unit=" s" negLabel="▲ Gains on the field" posLabel="▼ Loses to the field"
+                        rows={teams.map((t) => ({
+                          key: t.constructor_id,
+                          name: (
+                            <span className="name-cell static">
+                              <TeamPic id={t.constructor_id} name={nm(t.constructor_id)} kind="logo" className="logo-sm" fallback={<span className="swatch" style={{ background: teamColor(t.constructor_id) }} />} />
+                              {nm(t.constructor_id)}
+                            </span>
+                          ),
+                          v: t.gain_vs_field_s,
+                          tip: `${nm(t.constructor_id)}: lap time ${t.change_s > 0 ? "+" : ""}${t.change_s.toFixed(3)} s, ${t.gain_vs_field_s > 0 ? "+" : ""}${t.gain_vs_field_s.toFixed(3)} s vs the field`,
+                        }))} />
+                    </div>
+                  )}
+                  <p className="caption">
+                    From each car's measured strengths ({file?.fingerprint_season} qualifying: corner speeds and
+                    straight-line speed). An illustration, not a prediction: teams also react to new rules in ways
+                    no physics can know.
+                  </p>
+                </>
+              )}
+
+              {view === "race" && raceOk && (
+                <>
+                  <p className="caption">What these rules would do to the {race!.event.event_name}.</p>
                   <button className="btn primary" onClick={runRace} disabled={busyRace}>
                     {busyRace ? <><span className="spinner" aria-hidden />Simulating…</> : "Run the race 2,000 times with these rules"}
                   </button>
                   {raceRows && (
-                    <div style={{ marginTop: 14 }}>
+                    <>
+                      <div className="before-after">
+                        <div><div className="sb-label">Now</div><Podium entries={top("p_win_before")} label="Podium now" /></div>
+                        <div className="ba-arrow" aria-hidden>→</div>
+                        <div><div className="sb-label">With these rules</div><Podium entries={top("p_win_after")} label="Podium with these rules" /></div>
+                      </div>
                       <PairedBars before="Now" after="With these rules" rows={raceRows.slice(0, 10).map((r) => ({ key: r.driver_id, name: r.name, a: r.p_win_before, b: r.p_win_after }))} />
                       <p className="caption">
-                        Team pace changes come from "Who gains" (that part is uncertain);
-                        overtaking and tyre wear change the race simulator directly. Lap-time changes
-                        the whole field shares don't change who wins.
+                        Team pace changes come from "Who gains" (that part is uncertain); overtaking and tyre wear change
+                        the race simulator directly. Lap-time changes the whole field shares don't change who wins.
                       </p>
-                    </div>
+                    </>
                   )}
                 </>
               )}
             </>
           )}
 
-          <details className="card" style={{ marginTop: 24 }}>
+          <details className="fold" style={{ marginTop: 24 }}>
             <summary>How the rules lab works, and its limits</summary>
             <ul>
               <li>The lap simulator is physics (grip, downforce, drag, power, weight). Every track is rebuilt from car positions and calibrated so the average 2025 car matches the real qualifying speed trace; the settings then act through physics.</li>

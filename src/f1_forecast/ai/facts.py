@@ -98,6 +98,67 @@ def race_brief_facts(race: dict, stage: str, sims: int) -> dict[str, Any]:
     return facts
 
 
+PODIUM_PLACE = {
+    1: "the favourite (highest win chance)",
+    2: "second favourite",
+    3: "third favourite",
+}
+
+
+def podium_why_facts(
+    race: dict, stage: str, place: int, drivers: list[dict]
+) -> dict[str, Any] | None:
+    """Why the driver ranked ``place`` (1-3 by win chance) at this stage is there: their
+    chances, the drivers just ahead and behind, and their strongest/weakest traits by grid
+    rank (from drivers.json). None if there's no such driver."""
+    rows = sorted(race["forecasts"][stage], key=lambda r: -(r.get("p_win") or 0))
+    if len(rows) < place:
+        return None
+
+    def numbers(r: dict) -> dict[str, Any]:
+        d = {
+            "driver": r["full_name"],
+            "team": r["team_name"],
+            "win_pct": pct(r.get("p_win")),
+            "podium_pct": pct(r.get("p_podium")),
+            "retire_pct": pct(r.get("p_dnf")),
+        }
+        if stage != "post_quali" and r.get("p_pole") is not None:
+            d["pole_pct"] = pct(r["p_pole"])
+        return d
+
+    me = rows[place - 1]
+    traits = (
+        next((d.get("traits") for d in drivers if d.get("driver_id") == me["driver_id"]), None)
+        or []
+    )
+    ranked = sorted(
+        (t for t in traits if t.get("grid_rank") is not None and t["trait"] in TRAIT_TEXT),
+        key=lambda t: t["grid_rank"],
+    )
+    facts: dict[str, Any] = {
+        "race": race["event"]["event_name"],
+        "forecast_made": STAGE_TEXT[stage],
+        "this_driver_is": PODIUM_PLACE[place],
+        "driver": numbers(me),
+        "grid_size": ranked[0]["grid_size"] if ranked else None,
+        "best_traits_by_grid_rank": [
+            {"trait": TRAIT_TEXT[t["trait"]], "grid_rank": t["grid_rank"]} for t in ranked[:2]
+        ],
+        "weakest_traits_by_grid_rank": [
+            {"trait": TRAIT_TEXT[t["trait"]], "grid_rank": t["grid_rank"]} for t in ranked[-2:]
+        ],
+    }
+    if place > 1:
+        facts["driver_ahead"] = numbers(rows[place - 2])
+    if len(rows) > place:
+        facts["driver_behind"] = numbers(rows[place])
+    wx = race.get("weather") or {}
+    if wx.get("p_wet_race") is not None:
+        facts["wet_race_pct"] = pct(wx["p_wet_race"])
+    return facts
+
+
 def review_text_facts(review: dict) -> dict[str, Any]:
     """The review facts are already in the right form (see predict/review.py)."""
     out = {k: v for k, v in review.items() if k not in ("season", "round")}
@@ -147,20 +208,28 @@ def title_facts(scen: dict, names: dict[str, str]) -> dict[str, Any]:
 def driver_card_facts(d: dict) -> dict[str, Any]:
     traits = []
     for t in d["traits"]:
+        if t.get("rating") is None:
+            continue
         traits.append(
             {
                 "trait": TRAIT_TEXT.get(t["trait"], t["trait"]),
+                "rating": t["rating"],
+                "tier": t["tier"],
                 "grid_rank": t["grid_rank"],
-                "grid_size": t["grid_size"],
-                "verdict": t["verdict"],
-                "data": t["data"],
             }
         )
-    return {
+    facts: dict[str, Any] = {
         "driver": d["full_name"],
         "team": d["team_name"],
+        "overall_rating": d.get("overall"),
+        "overall_tier": d.get("overall_tier"),
+        "grid_size": d["traits"][0]["grid_size"] if d.get("traits") else None,
         "traits": traits,
-        "note": "grid_rank 1 = best on the current grid. verdict compares with the grid "
-        "average and already accounts for uncertainty: 'clearly' = 90% sure, 'probably' = "
-        "80% sure, 'not clear' = the data can't tell. data says how much evidence there is.",
+        "strengths": [TRAIT_TEXT.get(t, t) for t in d.get("strengths", [])],
+        "weaknesses": [TRAIT_TEXT.get(t, t) for t in d.get("weaknesses", [])],
+        "note": "Ratings are out of 100 against the current grid (average 75); grid_rank 1 = "
+        "best on the current grid.",
     }
+    if d.get("rating_can_move"):
+        facts["few_races_of_data"] = True
+    return facts

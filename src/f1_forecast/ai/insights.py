@@ -38,6 +38,11 @@ class RaceBrief(BaseModel):
     key_points: list[str] = Field(description="Exactly 3 short bullet points")
 
 
+class PodiumWhy(BaseModel):
+    headline: str = Field(description="One line, at most 10 words")
+    body: str = Field(description="Two or three short sentences, 35-70 words in total")
+
+
 class Review(BaseModel):
     headline: str = Field(description="One line, at most 12 words")
     verdict: str = Field(description="One of: good call, mixed, missed")
@@ -62,6 +67,12 @@ mention what the weather means if it matters (low wet chance: say rain is unlike
 if "biggest_changes" is present explain who moved since the earlier stage. End with one \
 driver worth watching. key_points: three short facts a fan would remember."""
 
+WHY = """Explain to a fan, in a popup on the race podium, why this driver is where the \
+model has them ("this_driver_is"). Use only the facts: compare with "driver_ahead" and \
+"driver_behind" (e.g. a higher retirement risk, a better pole chance), and mention one \
+strength or weakness from the traits by grid rank. These are chances from simulations, \
+not certainties: never say the driver will finish in a position. Plain words, no lists."""
+
 REVIEW = """Write an after-race review: how did the model's forecasts compare with what \
 happened? Name the winner, say what the favourite at each stage did, whether the winner \
 was rated highly, and the biggest surprise. verdict: "good call" if the latest stage's \
@@ -73,12 +84,12 @@ it and then cover the places still open (2nd, 3rd) if any. Otherwise explain who
 still win and what it takes, using the conditional chances (if they win / if they miss \
 the podium at the next race). Places with "settled": true are effectively decided."""
 
-CARD = """Write a short scouting card for this driver from their traits. Strengths: traits \
-"clearly better" or "probably better" than average (clearly first, then best grid rank). \
-Weaknesses: "clearly worse" or "probably worse". Say "probably" for the probable ones. \
-Traits "not clear", or with "little data", go in the uncertainty sentence. Make the \
-summary characterise the driver (e.g. "a qualifying specialist who is weaker on tyres"), \
-not list traits. The only numbers you may use are grid ranks."""
+CARD = """Write a short scouting card for this driver from their ratings. Strengths: the \
+"strengths" traits, weaknesses: the "weaknesses" traits, each as a short phrase (you may add \
+the rating or grid rank). Make the summary characterise the driver (e.g. "a qualifying \
+specialist who is weaker on tyres"), not list traits. uncertainty: if few_races_of_data is \
+true, say the ratings can still move a lot; otherwise say which rating is closest to the \
+grid average. The only numbers you may use are ratings and grid ranks."""
 
 
 def digest(obj: Any) -> str:
@@ -139,6 +150,10 @@ def flatten(previous: dict | None) -> dict[str, dict]:
         return out
     for stage, t in (previous.get("race_brief", {}).get("stages") or {}).items():
         out[f"brief:{previous['race_brief'].get('event')}:{stage}"] = t
+    pw = previous.get("podium_why") or {}
+    for stage, by_driver in (pw.get("stages") or {}).items():
+        for d, t in by_driver.items():
+            out[f"why:{pw.get('event')}:{stage}:{d}"] = t
     for r in previous.get("reviews") or []:
         out[f"review:{r.get('race')}"] = r
     for kind, t in (previous.get("title") or {}).items():
@@ -167,6 +182,20 @@ def build(out_dir: Path, previous: dict | None, client: Any, spend: Spend) -> di
             if t:
                 stages[s["stage"]] = t
         result["race_brief"] = {"event": event, "stages": stages}
+
+        # 1b. the podium popups: why each of the top 3 (by win chance) is there, per stage
+        why: dict[str, dict] = {}
+        for s in race["stages"]:
+            rows = sorted(race["forecasts"][s["stage"]], key=lambda r: -(r.get("p_win") or 0))
+            for place in (1, 2, 3):
+                facts = fx.podium_why_facts(race, s["stage"], place, drivers)
+                if facts is None:
+                    continue
+                d = rows[place - 1]["driver_id"]
+                t = w.get(f"why:{event}:{s['stage']}:{d}", facts, WHY, PodiumWhy)
+                if t:
+                    why.setdefault(s["stage"], {})[d] = t
+        result["podium_why"] = {"event": event, "stages": why}
 
     # 2. after-race reviews: the newest is written, older ones carried over
     kept = [r for r in (previous or {}).get("reviews", []) if r.get("race")]

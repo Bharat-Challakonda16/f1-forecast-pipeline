@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { post } from "../api";
+import { type DriverProfile, useData } from "../data";
+import { DriverPic, Podium, type PodiumEntry, lastName } from "../ui";
 
-type Podium = [string, string, string];
+type Podium3 = [string, string, string];
 interface GameState {
   race: { key: string; name: string; locks_at: string; locked: boolean };
-  me: { name: string; pick: Podium | null; rank: number | null; races: { race: string; name: string; pick: Podium; result: Podium; points: number; model: number | null }[] } | null;
-  model_pick: Podium | null;
+  me: { name: string; pick: Podium3 | null; rank: number | null; races: { race: string; name: string; pick: Podium3; result: Podium3; points: number; model: number | null }[] } | null;
+  model_pick: Podium3 | null;
   players: number;
   pickers: number;
   leaderboard: { rank: number; name: string; points: number; races: number; beat_model: number; you: boolean }[];
   model: { points: number; races: number };
-  last_result: { race: string; name: string; podium: Podium; model_points: number | null } | null;
+  last_result: { race: string; name: string; podium: Podium3; model_points: number | null } | null;
   drivers: { id: string; name: string; team: string }[];
   chances: Record<string, number>;
 }
@@ -30,16 +32,32 @@ function playerToken(): string {
   }
 }
 
-const PLACES = ["P1", "P2", "P3"];
+function useCountdown(iso?: string) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(t);
+  }, []);
+  if (!iso) return "";
+  const ms = new Date(iso).getTime() - now;
+  if (ms <= 0) return "";
+  const d = Math.floor(ms / 86_400_000), h = Math.floor((ms % 86_400_000) / 3_600_000), m = Math.floor((ms % 3_600_000) / 60_000);
+  return `${d ? `${d}d ` : ""}${h}h ${m}m`;
+}
+
+const MEDAL = ["🥇", "🥈", "🥉"];
 
 export default function Play() {
   const token = useMemo(playerToken, []);
+  const profiles = useData<DriverProfile[]>("drivers");
   const [s, setS] = useState<GameState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
   const [pick, setPick] = useState<string[]>(["", "", ""]);
+  const [slot, setSlot] = useState(0);
   const [saved, setSaved] = useState(false);
+  const countdown = useCountdown(s?.race.locks_at);
 
   const call = async (path: string, extra: object = {}) => {
     setBusy(true);
@@ -60,102 +78,139 @@ export default function Play() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const prof = (id: string) => profiles?.find((p) => p.driver_id === id);
   const nm = (id: string) => s?.drivers.find((d) => d.id === id)?.name ?? id;
-  const pct = (id: string) => (s?.chances[id] != null ? `${Math.round(100 * s.chances[id])}%` : "");
-  const lock = s ? new Date(s.race.locks_at) : null;
+  const team = (id: string) => s?.drivers.find((d) => d.id === id)?.team ?? "";
+  const chance = (id: string) => (s?.chances[id] != null ? `${Math.round(100 * s.chances[id])}%` : "");
+  const entry = (id: string, big: string, label: string): PodiumEntry => ({
+    id, name: nm(id), team: team(id), color: prof(id)?.team_color, number: prof(id)?.car_number, big, bigLabel: label,
+  });
   const ready = pick.every(Boolean) && new Set(pick).size === 3;
+  const place = (id: string, at = slot) => {
+    const p = pick.map((x) => (x === id ? "" : x));
+    p[at] = id;
+    setPick(p);
+    setSaved(false);
+    const empty = p.findIndex((x) => !x);
+    setSlot(empty >= 0 ? empty : at);
+  };
+  const byTeam = s ? [...s.drivers].sort((a, b) => (s.chances[b.id] ?? 0) - (s.chances[a.id] ?? 0)) : [];
 
   return (
     <>
-      <h1>Beat the model</h1>
-      <p className="sub">
-        Pick the podium for the next race before it starts. Right driver in the right place:
-        3 points; a podium finisher in the wrong place: 1 point (9 at most). Our model plays
-        too, with its three highest win chances. Can you beat it over a season?
-      </p>
+      <div className="play-head">
+        <div>
+          <h1>Beat the model</h1>
+          <p className="sub">
+            Pick the podium before the race. Right driver in the right place: 3 points; a podium
+            finisher in the wrong place: 1 (9 at most). The model plays too, with its three highest win chances.
+          </p>
+        </div>
+        {s && !s.race.locked && countdown && <div className="countdown">⏱ Picks lock in <b>{countdown}</b></div>}
+      </div>
       {error && <p className="notice">{error}</p>}
       {!s ? (
         !error && <p className="loading"><span className="spinner" aria-hidden />Loading the game…</p>
       ) : (
         <>
-          <div className="card">
-            <h2 style={{ marginTop: 0 }}>{s.race.name}</h2>
-            <p className="caption">
-              {s.race.locked ? "Picks are locked: the race has started." : `Picks lock at the race start: ${lock?.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} (your time).`}{" "}
-              {s.pickers} pick{s.pickers === 1 ? "" : "s"} so far, {s.players} player{s.players === 1 ? "" : "s"}.
-            </p>
-
-            {s.model_pick && (
-              <p>
-                <strong>The model picks:</strong> {s.model_pick.map((d, i) => `${PLACES[i]} ${nm(d)} (${pct(d)} to win)`).join(" · ")}
-              </p>
-            )}
-
-            {!s.me ? (
-              <form className="row-actions" onSubmit={(e) => { e.preventDefault(); call("/api/game/join", { name }); }}>
-                <input type="text" aria-label="Nickname" placeholder="Choose a nickname (3-20 characters)" value={name} maxLength={20}
-                  onChange={(e) => setName(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
-                <button className="btn primary" disabled={busy || name.trim().length < 3}>Join</button>
-              </form>
-            ) : s.race.locked ? (
-              <p>
-                <strong>Your pick:</strong> {s.me.pick ? s.me.pick.map((d, i) => `${PLACES[i]} ${nm(d)}`).join(" · ") : "you didn't pick for this race."}
-              </p>
-            ) : (
-              <>
-                <p>Playing as <strong>{s.me.name}</strong>{s.me.rank ? `, ranked ${s.me.rank} this season` : ""}.</p>
-                <div className="controls">
-                  {PLACES.map((place, i) => (
-                    <div className="control" key={place}>
-                      <label htmlFor={`pick${i}`}>{place}</label>
-                      <select id={`pick${i}`} value={pick[i]} onChange={(e) => { const p = [...pick]; p[i] = e.target.value; setPick(p); setSaved(false); }}>
-                        <option value="">Choose a driver…</option>
-                        {[...s.drivers].sort((a, b) => a.name.localeCompare(b.name)).map((d) => (
-                          <option key={d.id} value={d.id} disabled={pick.includes(d.id) && pick[i] !== d.id}>
-                            {d.name} ({d.team}){pct(d.id) ? `, ${pct(d.id)}` : ""}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  ))}
-                </div>
-                <div className="row-actions">
-                  <button className="btn primary" disabled={busy || !ready} onClick={async () => setSaved(await call("/api/game/pick", { pick }))}>
-                    {s.me.pick ? "Update my podium" : "Save my podium"}
+          <p className="caption">{s.race.name} · {s.pickers} pick{s.pickers === 1 ? "" : "s"} so far, {s.players} player{s.players === 1 ? "" : "s"}</p>
+          <div className="duo podiums">
+            <div>
+              <h3>{s.me ? `${s.me.name}'s podium` : "Your podium"}</h3>
+              <div className="pick-podium" role="group" aria-label="Your podium">
+                {[1, 0, 2].map((i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className={`pick-step p${i + 1}${slot === i && !s.race.locked ? " active" : ""}`}
+                    onClick={() => setSlot(i)}
+                    disabled={s.race.locked || !s.me}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => { const id = e.dataTransfer.getData("text/plain"); if (id) place(id, i); }}
+                    style={{ "--team": pick[i] ? prof(pick[i])?.team_color ?? "var(--brand)" : "var(--border)" } as CSSProperties}
+                  >
+                    {pick[i] ? (
+                      <DriverPic id={pick[i]} name={nm(pick[i])} color={prof(pick[i])?.team_color} kind="head" className="pick-pic" number={prof(pick[i])?.car_number} />
+                    ) : (
+                      <span className="pick-empty">?</span>
+                    )}
+                    <span className="pick-base">
+                      <b>{i + 1}</b>
+                      <span>{pick[i] ? lastName(nm(pick[i])) : slot === i ? "pick below" : ""}</span>
+                    </span>
                   </button>
-                  {saved && <span className="caption">Saved. You can change it until the race starts.</span>}
-                </div>
-              </>
-            )}
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3>The model's podium</h3>
+              {s.model_pick ? (
+                <Podium entries={s.model_pick.map((id) => entry(id, chance(id), "to win"))} label="The model's podium" />
+              ) : (
+                <p className="caption">The model's pick appears once the forecast is published.</p>
+              )}
+            </div>
           </div>
 
-          {s.last_result && (
-            <div className="card">
-              <h3 style={{ marginTop: 0 }}>Last result: {s.last_result.name}</h3>
-              <p>Podium: {s.last_result.podium.map((d, i) => `${PLACES[i]} ${nm(d)}`).join(" · ")}</p>
-              {s.last_result.model_points != null && <p className="caption">The model scored {s.last_result.model_points} of 9.</p>}
-            </div>
+          {!s.me ? (
+            <form className="row-actions" onSubmit={(e) => { e.preventDefault(); call("/api/game/join", { name }); }}>
+              <input type="text" aria-label="Nickname" placeholder="Choose a nickname to play (3-20 characters)" value={name} maxLength={20}
+                onChange={(e) => setName(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
+              <button className="btn primary" disabled={busy || name.trim().length < 3}>Join</button>
+            </form>
+          ) : s.race.locked ? (
+            <p className="notice">Picks are locked: the race has started.</p>
+          ) : (
+            <>
+              <p className="caption">Tap a step, then a driver (or drag a driver onto a step).</p>
+              <div className="chip-grid">
+                {byTeam.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    className={`dchip${pick.includes(d.id) ? " picked" : ""}`}
+                    draggable
+                    onDragStart={(e) => e.dataTransfer.setData("text/plain", d.id)}
+                    onClick={() => place(d.id)}
+                    style={{ "--team": prof(d.id)?.team_color ?? "var(--brand)" } as CSSProperties}
+                  >
+                    <DriverPic id={d.id} name={d.name} color={prof(d.id)?.team_color} kind="head" className="avatar" number={prof(d.id)?.car_number} />
+                    <span className="dchip-name">{lastName(d.name)}</span>
+                    <span className="dchip-pct">{chance(d.id)}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="row-actions">
+                <button className="btn primary" disabled={busy || !ready} onClick={async () => setSaved(await call("/api/game/pick", { pick }))}>
+                  {s.me.pick ? "Update my podium" : "Save my podium"}
+                </button>
+                {saved && <span className="caption">Saved. You can change it until the lights go out.</span>}
+              </div>
+            </>
           )}
 
-          {s.me && s.me.races.length > 0 && (
+          {s.last_result && (
             <>
-              <h2>Your season</h2>
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>Race</th><th>Your podium</th><th className="num">You</th><th className="num">Model</th></tr>
-                  </thead>
-                  <tbody>
-                    {s.me.races.map((r) => (
-                      <tr key={r.race}>
-                        <td>{r.name}</td>
-                        <td>{r.pick.map((d) => nm(d).split(" ").slice(-1)[0]).join(", ")}</td>
-                        <td className="num"><strong>{r.points}</strong></td>
-                        <td className="num">{r.model ?? "–"}{r.model != null && (r.points > r.model ? " ✅" : r.points === r.model ? " =" : "")}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <h2>Last race: {s.last_result.name}</h2>
+              <div className="duo">
+                <Podium entries={s.last_result.podium.map((id, k) => entry(id, `P${k + 1}`, "finished"))} label="The real podium" />
+                <div className="result-score">
+                  {s.me?.races.find((r) => r.race === s.last_result!.race) ? (() => {
+                    const r = s.me!.races.find((x) => x.race === s.last_result!.race)!;
+                    return (
+                      <>
+                        <div className="score-line"><span>You</span><b>{r.points}</b></div>
+                        <div className="score-line"><span>The model</span><b>{r.model ?? "–"}</b></div>
+                        {r.model != null && <p className="score-verdict">{r.points > r.model ? "✅ You beat the model!" : r.points === r.model ? "= A draw with the model" : "The model won this one"}</p>}
+                      </>
+                    );
+                  })() : (
+                    <>
+                      {s.last_result.model_points != null && <div className="score-line"><span>The model scored</span><b>{s.last_result.model_points} / 9</b></div>}
+                      <p className="caption">Make a pick for the next race to join the leaderboard.</p>
+                    </>
+                  )}
+                </div>
               </div>
             </>
           )}
@@ -172,7 +227,7 @@ export default function Play() {
                 <tbody>
                   {s.leaderboard.map((r) => (
                     <tr key={r.rank} style={r.you ? { background: "var(--accent-wash)" } : undefined}>
-                      <td><span className={`pos${r.rank === 1 ? " lead" : ""}`}>{r.rank}</span></td>
+                      <td>{MEDAL[r.rank - 1] ?? r.rank}</td>
                       <td>{r.name}{r.you ? " (you)" : ""}</td>
                       <td className="num"><strong>{r.points}</strong></td>
                       <td className="num">{r.races}</td>
@@ -180,7 +235,7 @@ export default function Play() {
                     </tr>
                   ))}
                   <tr>
-                    <td className="num">–</td>
+                    <td>–</td>
                     <td><em>The model</em></td>
                     <td className="num"><strong>{s.model.points}</strong></td>
                     <td className="num">{s.model.races}</td>
