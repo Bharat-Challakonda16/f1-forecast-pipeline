@@ -12,7 +12,7 @@
 -- the after-practice stage learns how much to trust them.
 
 CREATE OR REPLACE TABLE ${catalog}.gold.driver_practice_pace
-COMMENT 'Per driver per practice session (2018+): best_pct = 100*ln(best lap / session median of best laps), long_pct = long-run pace vs other long runs on the same compound; lower = faster'
+COMMENT 'Per driver per practice session (2018+): best_pct = best lap as a soft-tyre equivalent (medium -0.5%, hard -1.0%) vs the session median, in percent (best_pct_raw: without the compound correction), long_pct = long-run pace vs other long runs on the same compound; lower = faster'
 AS
 WITH laps AS (
   SELECT l.season, l.round, l.session_id, l.session_code, l.driver_id, l.stint, l.lap,
@@ -31,14 +31,34 @@ valid AS (
   FROM laps
 ),
 v AS (SELECT * FROM valid WHERE lap_time_ms <= 1.07 * best_ms),
-best AS (
-  SELECT season, round, session_id, session_code, driver_id, min(lap_time_ms) AS best_ms,
-         count(*) AS n_laps
+-- Tyre compound: a best lap on mediums or hards is worth more than the same time on softs.
+-- Typical gaps are used (medium 0.5%, hard 1.0% slower than soft): measuring them inside a
+-- practice session doesn't work, because teams run the compounds on different fuel loads.
+by_compound AS (
+  SELECT session_id, driver_id, coalesce(compound, 'UNKNOWN') AS compound,
+         min(lap_time_ms) AS best_c
   FROM v GROUP BY ALL
 ),
+best_adj AS (
+  SELECT session_id, driver_id, compound, best_c,
+         100 * ln(best_c) - CASE compound WHEN 'MEDIUM' THEN 0.5 WHEN 'HARD' THEN 1.0 ELSE 0 END
+           AS adj_log
+  FROM by_compound
+),
+best AS (
+  SELECT v.season, v.round, v.session_id, v.session_code, v.driver_id,
+         min(v.lap_time_ms) AS best_ms, count(*) AS n_laps
+  FROM v GROUP BY ALL
+),
+best_one AS (  -- each driver's best soft-equivalent lap
+  SELECT session_id, driver_id, min_by(compound, adj_log) AS best_compound, min(adj_log) AS adj_log
+  FROM best_adj GROUP BY ALL
+),
 best_rel AS (
-  SELECT *, 100 * ln(best_ms / percentile(best_ms, 0.5) OVER (PARTITION BY session_id)) AS best_pct
-  FROM best
+  SELECT b.*, o.best_compound,
+         o.adj_log - percentile(o.adj_log, 0.5) OVER (PARTITION BY b.session_id) AS best_pct,
+         100 * ln(b.best_ms / percentile(b.best_ms, 0.5) OVER (PARTITION BY b.session_id)) AS best_pct_raw
+  FROM best b JOIN best_one o ON o.session_id = b.session_id AND o.driver_id = b.driver_id
 ),
 -- consecutive valid laps within a stint form a run
 runs AS (
@@ -72,7 +92,8 @@ team AS (
     PARTITION BY b.session_id, b.driver_id ORDER BY e.season DESC, e.round DESC) = 1
 )
 SELECT b.season, b.round, b.session_code, b.driver_id, t.constructor_id,
-       b.best_pct, b.n_laps, l.long_pct, coalesce(l.long_laps, 0) AS long_laps,
+       b.best_pct, b.best_pct_raw, b.best_compound, b.n_laps, l.long_pct,
+       coalesce(l.long_laps, 0) AS long_laps,
        abs(b.best_pct) > 5 AS is_outlier
 FROM best_rel b
 JOIN team t ON t.session_id = b.session_id AND t.driver_id = b.driver_id
