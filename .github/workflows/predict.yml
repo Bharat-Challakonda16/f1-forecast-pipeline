@@ -58,6 +58,8 @@ jobs:
         run: pip install ".[models,ai,ensemble]"
 
       - name: Forecast
+        env:  # for the AI shadow forecaster (stored only, never published)
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           args="--out site_data --sims ${{ inputs.sims || '10000' }}"
           if [ -n "${{ inputs.today }}" ]; then args="$args --today ${{ inputs.today }}"; fi

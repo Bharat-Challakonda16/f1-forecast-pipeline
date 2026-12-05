@@ -424,9 +424,12 @@ def tracks_data(ctx: Ctx) -> dict:
 ENSEMBLE_VERSION = "sim_v12"
 
 
-def ensemble_forecast(ev, info: dict, bundle, pred: pd.DataFrame) -> pd.DataFrame:
+def ensemble_forecast(
+    ev, info: dict, bundle, pred: pd.DataFrame, facts_out: dict | None = None
+) -> pd.DataFrame:
     """The simulator's chances blended with the gradient-boosting and Elo models
-    (``ensemble/live.py``); this weekend's grid and qualifying gaps come from the bundle."""
+    (``ensemble/live.py``); this weekend's grid and qualifying gaps come from the bundle.
+    ``facts_out`` is filled with each stage's plain facts (for the AI forecaster)."""
     from f1_forecast.ensemble import live as ens
     from f1_forecast.ensemble.evaluate import load as load_tables
 
@@ -442,7 +445,41 @@ def ensemble_forecast(ev, info: dict, bundle, pred: pd.DataFrame) -> pd.DataFram
         gap = (qp - qp.min()).dropna().to_dict()
     log.info("ensemble: blending the simulator with gradient boosting and Elo")
     return ens.apply(
-        pred, load_tables(None), info, ev.drivers[["driver_id", "constructor_id"]], grid, gap
+        pred,
+        load_tables(None),
+        info,
+        ev.drivers[["driver_id", "constructor_id"]],
+        grid,
+        gap,
+        facts_out=facts_out,
+    )
+
+
+def ai_shadow(ctx: Ctx, info: dict, ev, facts: dict, names_map: dict) -> pd.DataFrame:
+    """The AI forecaster's chances (``ai/forecaster.py``) for stages whose facts are new;
+    empty without ``ANTHROPIC_API_KEY``."""
+    import os
+
+    if not facts or not os.environ.get("ANTHROPIC_API_KEY"):
+        return pd.DataFrame()
+    import anthropic
+
+    from f1_forecast.ai import forecaster
+
+    key = f"{info['season']}_{info['round']:02d}"
+    try:
+        known = set(
+            ctx.q(f"""
+                SELECT DISTINCT facts_hash FROM {CATALOG}.gold.predictions
+                WHERE snapshot_id LIKE 'shadow:%:{key}:%:{forecaster.AI_VERSION}'""")[
+                "facts_hash"
+            ].dropna()
+        )
+    except Exception:  # first run: the column doesn't exist yet
+        known = set()
+    client = anthropic.Anthropic(max_retries=3, timeout=600.0)
+    return forecaster.forecast(
+        client, info, facts, ev.drivers[["driver_id", "constructor_id"]], names_map, known
     )
 
 
@@ -490,8 +527,9 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
     news = weekend_news(ctx, info["season"], info["round"])
     ev, wf, pred, bundle = forecast_next(ctx, info, today, sims, known_penalties(news))
     sim_pred, version = pred.copy(), MODEL_VERSION
+    facts: dict = {}
     try:  # the ensemble (sim_v12); on any problem the simulator's chances are published
-        pred, version = ensemble_forecast(ev, info, bundle, pred), ENSEMBLE_VERSION
+        pred, version = ensemble_forecast(ev, info, bundle, pred, facts), ENSEMBLE_VERSION
     except Exception as exc:
         log.warning("ensemble failed, publishing the simulator's chances: %s", exc)
     stages = [s for s in STAGE_LABELS if s in set(pred["stage"])]
@@ -658,12 +696,22 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
             "p_wet_quali",
             "p_wet_race",
             "track_temp_c",
+            "facts_hash",
         ]
         return p[[c for c in dict.fromkeys(keep) if c in p.columns]]
 
     rows = [record(pred, "live", version)]
     if version != MODEL_VERSION:
         rows.append(record(sim_pred, "shadow", MODEL_VERSION))
+    try:  # the AI's own opinion, scored later; never stops the forecast
+        ai = ai_shadow(ctx, info, ev, facts, season["names"])
+        if not ai.empty:
+            from f1_forecast.ai.forecaster import AI_VERSION
+
+            rows.append(record(ai, "shadow", AI_VERSION))
+            meta["ai_shadow_stages"] = sorted(set(ai["stage"]))
+    except Exception as exc:
+        log.warning("AI forecaster failed: %s", exc)
     store(
         ctx,
         pd.concat(rows, ignore_index=True),

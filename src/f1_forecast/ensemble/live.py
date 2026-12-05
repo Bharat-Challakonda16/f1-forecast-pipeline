@@ -29,6 +29,20 @@ log = logging.getLogger(__name__)
 PARAMS_FILE = Path(__file__).with_name("params.json")
 FIRST_TRAIN_SEASON = 2014
 PRED_COLS = ["p_win", "p_podium", "p_points", "expected_position"]
+# plain facts per driver (no model outputs), handed to the AI forecaster (ai/forecaster.py)
+FACT_COLS = [
+    "champ_points",
+    "champ_rank",
+    "team_champ_rank",
+    "form_finish",
+    "form_points",
+    "team_points",
+    "circuit_finish",
+    "fp_best",
+    "fp_long",
+    "grid",
+    "quali_gap",
+]
 
 
 def load_params() -> dict:
@@ -80,6 +94,29 @@ def upcoming_rows(
     )
 
 
+def recent_finishes(r: pd.DataFrame, driver_ids, n: int = 5) -> pd.Series:
+    """Each driver's last ``n`` race results, oldest first: finishing position as text, or
+    "DNF" if not classified, or "-" if they didn't take part."""
+    races = r[r["session_code"] == "R"] if "session_code" in r else r
+    keys = sorted(races["k"].unique())[-n:]
+    last = races[races["k"].isin(keys)].set_index(["k", "driver_id"])
+    out = {}
+    for d in driver_ids:
+        row = []
+        for k in keys:
+            if (k, d) not in last.index:
+                row.append("-")
+                continue
+            x = last.loc[(k, d)]
+            if isinstance(x, pd.DataFrame):
+                x = x.iloc[0]
+            pos = x["position"]
+            ok = bool(x["is_classified"]) and pd.notna(pos)
+            row.append(str(int(pos)) if ok else "DNF")
+        out[d] = " ".join(row)
+    return pd.Series(out, dtype=object)
+
+
 def member_chances(
     tables: dict[str, pd.DataFrame],
     info: dict,
@@ -115,6 +152,7 @@ def member_chances(
     ratings, elo_probs = run_elo(r, eras=eras)
     keys = sorted(r.loc[(r["season"] >= FIRST_TRAIN_SEASON) & (r["k"] < k_new), "k"].unique())
     qpos = q.dropna(subset=["quali_position"]).set_index(["k", "driver_id"])["quali_position"]
+    last5 = recent_finishes(r_past[r_past["k"] < k_new], drivers["driver_id"])
     out = {}
     for stage in stages:
         train = pd.concat(
@@ -124,6 +162,11 @@ def member_chances(
         g = fit_predict(train, test, stage).set_index("driver_id")
         e = elo_probs[k_new].set_index("driver_id")
         res = pd.DataFrame(index=drivers["driver_id"])
+        t = test.set_index("driver_id")
+        for c in FACT_COLS:
+            if c in t:
+                res[f"fact__{c}"] = t[c].reindex(res.index)
+        res["fact__last5"] = last5.reindex(res.index)
         for c in PRED_COLS:
             res[f"{c}__gbm"] = g[c].reindex(res.index)
             res[f"{c}__elo"] = e[c].reindex(res.index)
@@ -178,11 +221,17 @@ def apply(
     drivers: pd.DataFrame,
     grid: dict | None = None,
     quali_gap: dict | None = None,
+    facts_out: dict | None = None,
 ) -> pd.DataFrame:
-    """The simulator's forecast (all stages) with every chance replaced by the ensemble's."""
+    """The simulator's forecast (all stages) with every chance replaced by the ensemble's.
+    ``facts_out`` (optional) is filled with each stage's plain per-driver facts."""
     params = load_params()["stages"]
     stages = [s for s in params if s in set(pred["stage"])]
     members = member_chances(tables, info, drivers, stages, grid, quali_gap)
+    if facts_out is not None:
+        for stage, m in members.items():
+            f = m[[c for c in m.columns if c.startswith("fact__")]]
+            facts_out[stage] = f.rename(columns=lambda c: c.removeprefix("fact__"))
     parts = []
     for stage, g in pred.groupby("stage", sort=False):
         parts.append(
