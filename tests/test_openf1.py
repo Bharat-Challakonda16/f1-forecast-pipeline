@@ -119,3 +119,17 @@ def test_interrupted_session_resumes_without_refetching_landed_files(tmp_path):
     # only endpoints that were empty (no file) are asked again
     assert "car_data" not in refetched and "laps" not in refetched and "drivers" not in refetched
     assert "pit" in refetched
+
+
+def test_a_failed_load_is_retried_next_run(tmp_path):
+    """Landed but never loaded (the load failed) must still count as waiting to load,
+    even when the next run lands nothing new."""
+    from f1_forecast.ingest.openf1 import SOURCE, mark_loaded, not_loaded
+
+    store = LocalStore(tmp_path)
+    for key in ("11429", "11430"):
+        store.write(f"{SOURCE}/_done/{key}.json", b"{}")
+    assert not_loaded(store) == ["11429", "11430"]
+    store.write(f"{SOURCE}/_loaded/11429.json", b"{}")  # FP1 loaded, FP2's load failed
+    assert not_loaded(store) == ["11430"]
+    assert mark_loaded(store) == 1 and not_loaded(store) == []

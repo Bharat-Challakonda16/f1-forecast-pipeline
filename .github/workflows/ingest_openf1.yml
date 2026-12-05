@@ -58,6 +58,11 @@ jobs:
           python -m f1_forecast.ingest.openf1 --store volume --location "$LANDING"
           --max-minutes "${{ inputs.max_minutes || '330' }}"
 
+      # "landed" counts sessions waiting to be loaded (also ones a failed earlier load left)
       - name: Load bronze tables
         if: steps.land.outputs.landed != '0'
         run: python -m f1_forecast.ops.run_job f1_forecast_openf1_bronze --timeout-min 120
+
+      - name: Mark sessions loaded
+        if: success() && steps.land.outputs.landed != '0'
+        run: python -m f1_forecast.ingest.openf1 --store volume --location "$LANDING" --mark-loaded

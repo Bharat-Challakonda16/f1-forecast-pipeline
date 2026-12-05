@@ -242,10 +242,32 @@ def run(
     return {
         "sessions_already_landed": len(done),
         "sessions_landed_now": len(landed),
+        "sessions_to_load": len(not_loaded(store)),
         "sessions_not_published_yet": pending,
         "sessions_remaining": len(todo) - len(landed) - len(pending),
         **api.client.stats,
     }
+
+
+def not_loaded(store: Store) -> list[str]:
+    """Sessions landed (``_done``) but not yet confirmed loaded into bronze (``_loaded``).
+
+    A landed session gets its ``_loaded`` marker only after a bronze load succeeds
+    (``--mark-loaded``), so a failed load is retried by the next run instead of being
+    skipped because nothing new landed (that once left a practice session out of a
+    weekend forecast)."""
+    done = {n.removesuffix(".json") for n in store.list_names(f"{SOURCE}/_done")}
+    loaded = {n.removesuffix(".json") for n in store.list_names(f"{SOURCE}/_loaded")}
+    return sorted(done - loaded)
+
+
+def mark_loaded(store: Store, now: datetime | None = None) -> int:
+    """After a successful bronze load: mark every landed session as loaded."""
+    keys = not_loaded(store)
+    stamp = (now or datetime.now(UTC)).isoformat()
+    for k in keys:
+        store.write(f"{SOURCE}/_loaded/{k}.json", json.dumps({"loaded_at": stamp}).encode())
+    return len(keys)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -256,9 +278,21 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--max-minutes", type=float, default=330, help="Stop cleanly after this long")
     p.add_argument("--max-sessions", type=int, help="Only this many sessions (local samples)")
     p.add_argument("--include-testing", action="store_true", help="Also land pre-season testing")
+    p.add_argument(
+        "--mark-loaded",
+        action="store_true",
+        help="Only mark landed sessions as loaded (run after a successful bronze load)",
+    )
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
+    if args.mark_loaded:
+        print(
+            json.dumps(
+                {"sessions_marked_loaded": mark_loaded(make_store(args.store, args.location))}
+            )
+        )
+        return
     try:
         summary = run(
             make_store(args.store, args.location),
@@ -273,13 +307,19 @@ def main(argv: list[str] | None = None) -> None:
         if exc.status not in LIVE_LOCKOUT_STATUS:
             raise
         log.warning("OpenF1 refused requests (%s), likely a live session: retry next run", exc)
-        summary = {"sessions_landed_now": 0, "stopped": f"refused: HTTP {exc.status}"}
+        store = make_store(args.store, args.location)
+        summary = {
+            "sessions_landed_now": 0,
+            "sessions_to_load": len(not_loaded(store)),
+            "stopped": f"refused: HTTP {exc.status}",
+        }
     print(json.dumps(summary, indent=2))
 
-    # Lets the GitHub workflow skip the Databricks load when nothing new landed.
+    # Lets the GitHub workflow skip the Databricks load when everything landed is loaded
+    # (counts sessions waiting for a load, not just the ones landed by this run).
     if out := os.environ.get("GITHUB_OUTPUT"):
         with open(out, "a", encoding="utf-8") as f:
-            f.write(f"landed={summary['sessions_landed_now']}\n")
+            f.write(f"landed={summary['sessions_to_load']}\n")
 
 
 if __name__ == "__main__":
