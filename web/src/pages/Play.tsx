@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { post } from "../api";
 import { type DriverProfile, useData } from "../data";
 import { DriverPic, Podium, type PodiumEntry, lastName } from "../ui";
+import { LoadingCar } from "../motion";
 
 type Podium3 = [string, string, string];
 interface GameState {
@@ -110,7 +111,7 @@ export default function Play() {
       </div>
       {error && <p className="notice">{error}</p>}
       {!s ? (
-        !error && <p className="loading"><span className="spinner" aria-hidden />Loading the game…</p>
+        !error && <LoadingCar text="Loading the game…" />
       ) : (
         <>
           <p className="caption">{s.race.name} · {s.pickers} pick{s.pickers === 1 ? "" : "s"} so far, {s.players} player{s.players === 1 ? "" : "s"}</p>

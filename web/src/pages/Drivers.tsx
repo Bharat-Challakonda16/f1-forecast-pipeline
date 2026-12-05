@@ -4,6 +4,7 @@ import { Loading, Missing, pct } from "../components";
 import { type Badge, type DriverProfile, type Insights, type NextRace, type Season, useData } from "../data";
 import { useShowAll } from "../hub";
 import { DriverPic, Flag, InfoTip, Pos, Slot, TeamPic, lastName } from "../ui";
+import { CountUp, Gauge, Reveal, tilt } from "../motion";
 
 const TRAITS: Record<string, string> = {
   quali_pace: "Qualifying pace",
@@ -51,7 +52,12 @@ export default function Drivers() {
     window.scrollTo({ top: 0 });
   };
   const current = ordered.find((d) => d.driver_id === id);
-  return current ? <Profile d={current} all={ordered} go={go} /> : <Grid all={ordered} go={go} />;
+  // the grid and each profile slide in when opened
+  return (
+    <div className="page-in" key={current?.driver_id ?? "grid"}>
+      {current ? <Profile d={current} all={ordered} go={go} /> : <Grid all={ordered} go={go} />}
+    </div>
+  );
 }
 
 // ------------------------------------------------------------------ the grid of cards
@@ -63,7 +69,7 @@ function Grid({ all, go }: { all: DriverProfile[]; go: (id: string) => void }) {
       <p className="sub">All {all.length} drivers on the grid. Pick one for their ratings, honours and career.</p>
       <div className="card-grid">
         {all.map((d) => (
-          <button type="button" key={d.driver_id} className="dcard" onClick={() => go(d.driver_id)} style={{ "--team": d.team_color ?? "var(--brand)" } as CSSProperties}>
+          <button type="button" key={d.driver_id} className="dcard" onClick={() => go(d.driver_id)} style={{ "--team": d.team_color ?? "var(--brand)" } as CSSProperties} {...tilt()}>
             <Slot
               paths={[`drivers/${d.driver_id}-card`]}
               alt={`${d.full_name} card`}
@@ -144,7 +150,7 @@ function Profile({ d, all, go }: { d: DriverProfile; all: DriverProfile[]; go: (
           </p>
           {d.overall != null && (
             <p className="hero-ovr">
-              OVERALL <b>{d.overall}</b> <span className="tier">★ {d.overall_tier}</span>
+              OVERALL <Gauge value={d.overall} label="Overall rating" /> <span className="tier">★ {d.overall_tier}</span>
               {d.rating_can_move && <span className="badge-tag move">Rookie: rating can move</span>}
             </p>
           )}
@@ -216,11 +222,11 @@ function Profile({ d, all, go }: { d: DriverProfile; all: DriverProfile[]; go: (
 
       {rated.length > 0 && <>
       <h2>Ratings against the current grid</h2>
-      <div className="ratings">
-        {[...rated].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).map((x) => (
-          <div key={x.trait} className="rating-row">
+      <Reveal className="ratings" key={d.driver_id}>
+        {[...rated].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).map((x, k) => (
+          <div key={x.trait} className="rating-row" style={{ "--i": k } as CSSProperties}>
             <span className="r-name">{TRAITS[x.trait] ?? x.trait}</span>
-            <span className="r-num">{x.rating}</span>
+            <span className="r-num">{x.rating != null ? <CountUp text={String(x.rating)} /> : null}</span>
             <span className="r-tier">{x.tier}</span>
             <span className="r-bar" aria-hidden><i style={{ width: `${(100 * ((x.rating ?? 40) - 40)) / 59}%` }} /></span>
             <span className="r-rank">
@@ -233,7 +239,7 @@ function Profile({ d, all, go }: { d: DriverProfile; all: DriverProfile[]; go: (
             </span>
           </div>
         ))}
-      </div>
+      </Reveal>
       <p className="caption">
         Out of 100 against the drivers on today's grid: 75 is the grid average, the best are in
         the 90s. Ratings are the model's estimates of the driver alone, separate from the car.

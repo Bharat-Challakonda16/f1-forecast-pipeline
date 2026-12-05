@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react"
 import { post, useAi } from "../api";
 import { PositionsChart } from "../charts";
 import { type NextRace, type Tracks, useData } from "../data";
+import { ChequeredFlag, useFlip } from "../motion";
 import { call, useSim } from "../sim/client";
 import { outlinePath, pitPath, pointAt } from "../ui";
 import SimStatus from "./SimStatus";
@@ -152,6 +153,27 @@ export default function Watch() {
   const finished = rep != null && clock >= endTime && endTime > 0;
   const names = rep?.drivers.map((d) => d.name) ?? [];
 
+  // timing tower: rows slide past each other, and a ▲/▼ shows briefly after a place change
+  const orderKey = rep ? `${rep.i}:${order.map((d) => (prog[d] == null ? `x${d}` : d)).join(",")}` : "";
+  const towerRef = useFlip<HTMLOListElement>(orderKey, 350);
+  const lastPlace = useRef<{ race: number; at: Map<string, number> } | null>(null);
+  const [moves, setMoves] = useState<Record<string, { up: boolean; n: number }>>({});
+  useEffect(() => {
+    if (!rep) return;
+    const now = new Map(order.map((d, k) => [rep.drivers[d].id, k]));
+    const prev = lastPlace.current?.race === rep.i ? lastPlace.current.at : null;
+    lastPlace.current = { race: rep.i, at: now };
+    if (!prev) { setMoves({}); return; }
+    setMoves((mv) => {
+      const next = { ...mv };
+      now.forEach((k, id) => {
+        const was = prev.get(id);
+        if (was != null && was !== k) next[id] = { up: k < was, n: (mv[id]?.n ?? 0) + 1 };
+      });
+      return next;
+    });
+  }, [orderKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const setLap = (lap: number) => {
     if (!rep?.cum?.length) return;
     setPlaying(false);
@@ -203,20 +225,31 @@ export default function Watch() {
             <>
               <RaceNote kind={kind} rep={rep} rows={rows} />
               <div className="watch-grid">
-                <div className="chart-box track-map">
+                <div className={`chart-box track-map${neutral ? " sc-on" : ""}`}>
                   <div className="map-head">
                     <strong>{race?.event.circuit_name ?? ""}</strong>
                     {rep.wet && <span className="flag-pill wet">WET RACE</span>}
                     {neutral && <span className="flag-pill sc">⚠ {neutral}</span>}
-                    {finished && <span className="flag-pill fin">🏁 FINISHED</span>}
+                    {finished && <span className="flag-pill fin">FINISHED</span>}
                     {pit && <span className="pit-key">Pit lane</span>}
                   </div>
+                  {finished && <ChequeredFlag />}
                   {geo ? (
                     <svg viewBox={`${geo.box.x} ${geo.box.y} ${geo.box.w} ${geo.box.h}`} role="img" aria-label={`Track map, lap ${lapIdx}`}>
-                      <path d={geo.d} className="track-line-under" />
-                      {pit && <path d={pit.d} className="pit-line"><title>Pit lane</title></path>}
-                      <path d={geo.d} className="track-line thin" />
-                      <circle cx={geo.pts[0][0]} cy={geo.pts[0][1]} r={14} className="track-sf" />
+                      <path d={geo.d} className="track-line-under draw" pathLength={1} />
+                      {pit && <path d={pit.d} className="pit-line pit-in"><title>Pit lane</title></path>}
+                      <path d={geo.d} className="track-line thin draw" pathLength={1} />
+                      <circle cx={geo.pts[0][0]} cy={geo.pts[0][1]} r={14} className="track-sf pop" />
+                      {/* the safety car, just ahead of the leader while it's out */}
+                      {neutral === "SAFETY CAR" && !finished && order.length > 0 && prog[order[0]] != null && (() => {
+                        const [sx, sy] = pointAt(geo, (prog[order[0]] as number) + 0.03);
+                        return (
+                          <g className="sc-car" transform={`translate(${sx.toFixed(1)},${sy.toFixed(1)})`}>
+                            <rect x={-26} y={-16} width={52} height={32} rx={8} />
+                            <text y={8}>SC</text>
+                          </g>
+                        );
+                      })()}
                       {(() => {
                         // positions first, then labels: a code is skipped when a car just
                         // ahead on the road is already labelled there (packs stay readable)
@@ -251,16 +284,21 @@ export default function Watch() {
                 </div>
                 <div className="tower" aria-live="off">
                   <div className="tower-head">LAP {lapIdx} / {rep.laps}</div>
-                  <ol>
+                  <ol ref={towerRef}>
                     {order.map((d, k) => {
                       const dr = rep.drivers[d];
                       const p = prog[d];
                       const gap = p == null ? "OUT" : k === 0 ? "Leader" : leaderProg - p >= 1 ? `+${Math.floor(leaderProg - p)} lap` : `+${((leaderProg - p) * lapTime).toFixed(1)}s`;
+                      const mv = moves[dr.id];
+                      const cls = [p == null ? "out" : "", finished && k === 0 ? "winner" : ""].join(" ").trim();
                       return (
-                        <li key={dr.id} className={p == null ? "out" : ""} style={{ "--c": color(dr.team) } as CSSProperties}>
+                        <li key={dr.id} data-flip={dr.id} className={cls} style={{ "--c": color(dr.team) } as CSSProperties}>
                           <span className="t-pos">{p == null ? "–" : k + 1}</span>
                           <span className="t-num">{dr.number ?? ""}</span>
-                          <span className="t-code">{code(dr.id, dr.name)}</span>
+                          <span className="t-code">
+                            {code(dr.id, dr.name)}
+                            {mv && p != null && !finished && <span key={mv.n} className={`t-move ${mv.up ? "up" : "down"}`}>{mv.up ? "▲" : "▼"}</span>}
+                          </span>
                           <span className="t-gap">{pitting.has(d) && p != null ? <b className="pit">PIT</b> : gap}</span>
                         </li>
                       );

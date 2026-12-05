@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Footer } from "./components";
 import { type Meta, useData } from "./data";
+import { LightsOut } from "./motion";
 import ChatDock from "./pages/Ask";
 import { LabTab, RaceTab, SeasonTab, TrustTab } from "./pages/hubs";
 import Play from "./pages/Play";
@@ -88,19 +89,23 @@ export default function App() {
         <ThemeButton />
       </header>
       <main>
-        <Routes>
-          {TABS.map((t) => (
-            <Route key={t.to} path={t.to} element={t.el} />
-          ))}
-          {Object.entries(OLD).map(([from, to]) => (
-            <Route key={from} path={from} element={<Navigate to={to} replace />} />
-          ))}
-          <Route path="*" element={<p>Page not found. <Link to="/">Go to the next race</Link>.</p>} />
-        </Routes>
+        {/* keyed by page: each new page fades and slides in */}
+        <div className="page-in" key={loc.pathname}>
+          <Routes>
+            {TABS.map((t) => (
+              <Route key={t.to} path={t.to} element={t.el} />
+            ))}
+            {Object.entries(OLD).map(([from, to]) => (
+              <Route key={from} path={from} element={<Navigate to={to} replace />} />
+            ))}
+            <Route path="*" element={<p>Page not found. <Link to="/">Go to the next race</Link>.</p>} />
+          </Routes>
+        </div>
         <Footer meta={meta} />
       </main>
       <nav className="bottombar" aria-label="Main">{links("btab")}</nav>
       <ChatDock />
+      <LightsOut />
     </div>
   );
 }

@@ -504,8 +504,7 @@ th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; colo
 
 /* driver card grid */
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
-.dcard { display: flex; flex-direction: column; padding: 0; border: none; background: none; cursor: pointer; color: var(--ink); font: inherit; text-align: left; transition: transform 0.15s; }
-.dcard:hover { transform: translateY(-3px); }
+.dcard { display: flex; flex-direction: column; padding: 0; border: none; background: none; cursor: pointer; color: var(--ink); font: inherit; text-align: left; }
 /* the card images are wide cards in the middle of a 600x800 picture: show only the card */
 .dcard-img { width: 100%; aspect-ratio: 600 / 392; object-fit: cover; object-position: center; border-radius: 10px; }
 .dcard-fallback {
@@ -699,3 +698,131 @@ th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; colo
 .tyre-arrow { color: var(--muted); font-size: 0.75rem; }
 .tyre { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--tc, #888); background: #111; color: #fff; font: 800 0.62rem/1 var(--font); }
 .tyre-s { --tc: #e8002d; } .tyre-m { --tc: #ffd12e; } .tyre-h { --tc: #f0f0f0; } .tyre-i { --tc: #43b02a; } .tyre-w { --tc: #0067ad; }
+
+/* ============================================================ animations
+   All short; everything here is switched off for "reduce motion" (bottom of this block). */
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.6); } }
+
+/* 14. page changes (and a tab's inner views, which restart this when shown) */
+.page-in, section[role="tabpanel"] { animation: fade-up 0.35s ease-out backwards; }
+
+/* 1. podium rises: steps grow from the floor P3, P2, P1, then the drivers drop in */
+@keyframes step-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-46px); } 60% { opacity: 1; transform: translateY(5px); } to { transform: none; } }
+.podium-step { animation: step-up 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.p3 .podium-step { animation-delay: 0.05s; }
+.p2 .podium-step { animation-delay: 0.2s; }
+.p1 .podium-step { animation-delay: 0.35s; }
+.podium-figure { animation: drop-in 0.6s ease-out backwards; }
+.p3 .podium-figure { animation-delay: 0.55s; }
+.p2 .podium-figure { animation-delay: 0.7s; }
+.p1 .podium-figure { animation-delay: 0.85s; }
+
+/* 2 + 5. bars fill from the left one after another; on a stage switch they glide to the new length */
+.bars .bar { transform-origin: left; animation: grow-x 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms); transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pct .fill { transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* 3. lights out */
+.lights {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px;
+  background: rgba(8, 8, 11, 0.94); cursor: pointer; transition: opacity 0.4s ease-out;
+}
+.lights.out { opacity: 0; pointer-events: none; transition-delay: 0.15s; }
+.lights-row { display: flex; gap: clamp(8px, 2.4vw, 18px); }
+.light-unit { display: grid; gap: 8px; padding: 10px 8px; background: #111; border: 2px solid #26262c; border-radius: 10px; }
+.light-unit i { width: clamp(26px, 7vw, 46px); aspect-ratio: 1; border-radius: 50%; background: #2a0a0c; transition: background 0.08s, box-shadow 0.08s; }
+.light-unit i.on { background: radial-gradient(circle at 35% 35%, #ff6a6a, #e00010 60%); box-shadow: 0 0 22px 4px rgba(255, 20, 30, 0.75); }
+.lights-text { color: #fff; font: italic 900 clamp(1.2rem, 4vw, 2rem) var(--font); letter-spacing: 0.06em; text-transform: uppercase; margin: 0; min-height: 1.4em; }
+
+/* 4. the track map draws itself, then the pit lane and start line appear */
+@keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+.track-line.draw, .track-line-under.draw { animation: draw 1.8s ease-in-out backwards; }
+.pit-line.pit-in { animation: fade-in 0.6s 1.7s ease-out backwards; }
+.track-sf.pop { transform-box: fill-box; transform-origin: center; animation: pop-in 0.4s 0.1s ease-out backwards; }
+
+/* 6. chequered flag and the winner's row */
+.track-map { position: relative; }
+.cheq { position: absolute; top: 44px; right: 16px; display: flex; height: 40px; padding-left: 3px; border-left: 3px solid var(--ink-2); z-index: 2; }
+.cheq i {
+  display: block; width: 7px; height: 30px;
+  background: conic-gradient(#111 25%, #fff 0 50%, #111 0 75%, #fff 0) 0 0 / 14px 14px;
+  background-position: calc(var(--i) * -7px) 0;
+  animation: wave 0.9s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.11s);
+}
+@keyframes wave { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
+@keyframes win-flash { 50% { background: color-mix(in srgb, var(--c) 55%, transparent); } }
+.tower li.winner { animation: win-flash 0.7s ease-in-out 5; font-weight: 800; }
+
+/* 7. timing tower place changes */
+.t-move { margin-left: 5px; font-size: 0.65rem; animation: fade-in 0.2s ease-out, move-out 1.6s ease-in forwards; }
+.t-move.up { color: var(--good); }
+.t-move.down { color: var(--div-strong-bad); }
+@keyframes move-out { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.tower li { will-change: transform; }
+
+/* 8. safety car: the map pulses yellow, the safety car leads the pack */
+@keyframes sc-glow { from { box-shadow: 0 0 0 2px #f2c200; } to { box-shadow: 0 0 0 2px rgba(242, 194, 0, 0.25), 0 0 18px rgba(242, 194, 0, 0.35); } }
+.track-map.sc-on { animation: sc-glow 0.9s ease-in-out infinite alternate; }
+.flag-pill.sc { animation: sc-pill 0.9s ease-in-out infinite alternate; }
+@keyframes sc-pill { from { box-shadow: 0 0 0 0 rgba(242, 194, 0, 0.7); } to { box-shadow: 0 0 0 6px rgba(242, 194, 0, 0); opacity: 0.8; } }
+.sc-car rect { fill: #f2c200; stroke: #111; stroke-width: 4; }
+.sc-car text { fill: #111; font: 900 20px var(--font); text-anchor: middle; }
+
+/* 9. title-fight bars grow when scrolled to */
+.reveal .stack { clip-path: inset(0 100% 0 0); transition: clip-path 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.reveal.in .stack { clip-path: inset(0 0 0 0); }
+.reveal .sb-fight:nth-of-type(3) .stack { transition-delay: 0.15s; }
+.reveal .sb-fight:nth-of-type(4) .stack { transition-delay: 0.3s; }
+.reveal .sb-fight:nth-of-type(n+5) .stack { transition-delay: 0.45s; }
+.reveal .sb-contenders { opacity: 0; transition: opacity 0.5s 0.3s; }
+.reveal.in .sb-contenders { opacity: 1; }
+
+/* 10. driver cards lift and tilt towards the mouse; a small grow on touch */
+.dcard { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0)); transition: transform 0.18s ease-out; }
+.dcard .dcard-img, .dcard .dcard-fallback { transition: box-shadow 0.2s; }
+@media (hover: hover) {
+  .dcard:hover { --ty: -6px; }
+  .dcard:hover .dcard-img, .dcard:hover .dcard-fallback { box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35); }
+}
+@media (hover: none) { .dcard:active { transform: scale(1.03); } }
+
+/* 11. ratings fill like gauges; the overall rating is a ring that fills */
+.reveal .r-bar i { transform-origin: left; transform: scaleX(0); transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--i, 0) * 70ms); }
+.reveal.in .r-bar i { transform: none; }
+.gauge { position: relative; display: inline-grid; place-items: center; width: 54px; height: 54px; }
+.gauge svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge-track { fill: none; stroke: var(--surface-2); stroke-width: 4; }
+.gauge-fill { fill: none; stroke: var(--team, var(--brand)); stroke-width: 4; stroke-linecap: round; stroke-dasharray: var(--f) 100; animation: gauge 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; transition: stroke-dasharray 0.6s; }
+@keyframes gauge { from { stroke-dasharray: 0 100; } }
+.hero-ovr .gauge b { font-size: 1.35rem; line-height: 1; }
+
+/* 12. labs: winners and losers pop in */
+.movers .mover { animation: fade-up 0.4s ease-out backwards; }
+.movers .mover:nth-of-type(2) { animation-delay: 0.08s; }
+.movers .mover:nth-of-type(3) { animation-delay: 0.16s; }
+.movers .mover:nth-of-type(4) { animation-delay: 0.24s; }
+.movers .mover:nth-of-type(5) { animation-delay: 0.32s; }
+
+/* 13. rules world map: dots ripple in one by one */
+.world .dot { transform-box: fill-box; transform-origin: center; animation: pop-in 0.45s ease-out backwards; animation-delay: calc(var(--i, 0) * 55ms); }
+.world .dot-ripple { transform-box: fill-box; transform-origin: center; stroke-width: 2; opacity: 0; pointer-events: none; animation: ripple 1s ease-out backwards; animation-delay: calc(var(--i, 0) * 55ms); }
+@keyframes ripple { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
+
+/* 15. loading: a car lapping a mini track */
+.loading-car { display: flex; align-items: center; gap: 12px; }
+.loading-car svg { width: 72px; height: 36px; flex: none; }
+.mini-track { fill: none; stroke: var(--surface-2); stroke-width: 7; }
+.mini-sf { stroke: var(--ink-2); stroke-width: 2; }
+.mini-car { fill: var(--brand); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important; transition-delay: 0s !important;
+  }
+}
+/* hold the page's animations while the lights-out intro shows */
+html.lights-on main *, html.lights-on main { animation-play-state: paused !important; }

@@ -3,6 +3,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { pct } from "./components";
 import type { AiText, PitLane, Tracks } from "./data";
+import { CountUp } from "./motion";
 
 // ------------------------------------------------------------------ image slots
 // Images are optional files the site owner places in web/public/img (see docs/site.md):
@@ -148,7 +149,8 @@ export function Podium({ entries, onPick, label = "Podium" }: { entries: (Podium
           <div key={i} className={`podium-col p${i + 1}`} role="listitem">
             {e ? (
               <>
-                <button type="button" className="podium-figure" onClick={() => onPick?.(e.id)} disabled={!onPick} aria-label={`${e.name}: open profile`}>
+                {/* keyed by driver: a new driver on this step drops in again */}
+                <button type="button" key={e.id} data-driver={e.id} className="podium-figure" onClick={() => onPick?.(e.id)} disabled={!onPick} aria-label={`${e.name}: open profile`}>
                   <DriverPic id={e.id} name={e.name} color={e.color} kind="full" number={e.number} />
                 </button>
                 <div className="podium-step" style={{ "--team": e.color ?? "var(--brand)" } as CSSProperties}>
@@ -164,7 +166,7 @@ export function Podium({ entries, onPick, label = "Podium" }: { entries: (Podium
                     {e.number != null && <span className="step-num">#{e.number}</span>} {lastName(e.name)}
                   </button>
                   <div className="step-team">{e.team}</div>
-                  <div className="step-big">{e.big}</div>
+                  <div className="step-big"><CountUp text={e.big} /></div>
                   <div className="step-label">{e.bigLabel}</div>
                   {e.small && <div className="step-small">{e.small}</div>}
                 </div>
@@ -261,10 +263,11 @@ export function TrackOutline({ outline, className = "", label }: { outline?: Tra
   const [sx, sy] = g.pts[0];
   return (
     <svg className={`track-outline ${className}`} viewBox={`0 0 1000 1000`} role="img" aria-label={label}>
-      <path d={g.d} className="track-line-under" />
-      {pit && <path d={pit.d} className="pit-line"><title>Pit lane</title></path>}
-      <path d={g.d} className="track-line" />
-      <circle cx={sx} cy={sy} r={16} className="track-sf" />
+      {/* the circuit draws itself from the start line round, then the pit lane fades in */}
+      <path d={g.d} className="track-line-under draw" pathLength={1} />
+      {pit && <path d={pit.d} className="pit-line pit-in"><title>Pit lane</title></path>}
+      <path d={g.d} className="track-line draw" pathLength={1} />
+      <circle cx={sx} cy={sy} r={16} className="track-sf pop" />
     </svg>
   );
 }

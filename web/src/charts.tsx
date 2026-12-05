@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { pct } from "./components";
 
 /** Two bars per row: before (muted) and after (accent). */
@@ -90,7 +90,7 @@ export function DivergingBars({
             >
               <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 6 }}>
                 {r.v < 0 && <span className="val">{r.v.toFixed(2)}{unit}</span>}
-                {r.v < 0 && <div className="bar" style={{ width: `${(70 * -r.v) / m}%`, background: "var(--div-strong-good)", borderRadius: "4px 0 0 4px" }} />}
+                {r.v < 0 && <div className="bar" style={{ transformOrigin: "right", width: `${(70 * -r.v) / m}%`, background: "var(--div-strong-good)", borderRadius: "4px 0 0 4px" }} />}
               </div>
               <div style={{ background: "var(--axis)", height: 22 }} />
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -243,14 +243,20 @@ export function WorldMap({ points, unit, label }: { points: { key: string; name:
           // a new sub-path where a coastline wraps around the map edge (no lines across)
           <path key={i} className="land" d={r.map(([lo, la], k) => `${k && Math.abs(lo - r[k - 1][0]) < 180 ? "L" : "M"}${px(lo).toFixed(1)},${py(Math.max(la, LAT_BOT - 5)).toFixed(1)}`).join("")} />
         ))}
-        {points.map((p) => (
-          <circle key={p.key} cx={px(p.lon)} cy={py(p.lat)} r={6 + 8 * Math.abs(p.v) / m} fill={colour(p.v)} stroke="var(--surface)" strokeWidth={2}
-            opacity={hover && hover !== p.key ? 0.4 : 0.95} tabIndex={0} aria-label={p.tip}
-            onMouseEnter={() => setHover(p.key)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(p.key)} onBlur={() => setHover(null)}
-            onClick={() => setHover(hover === p.key ? null : p.key)}>
-            <title>{p.tip}</title>
-          </circle>
-        ))}
+        {/* dots ripple in one by one, fastest change first; again for each new rule set */}
+        <g key={points.map((p) => p.v.toFixed(3)).join()}>
+          {[...points].sort((a, b) => a.v - b.v).map((p, i) => (
+            <g key={p.key} style={{ "--i": i } as CSSProperties}>
+              <circle className="dot-ripple" cx={px(p.lon)} cy={py(p.lat)} r={6 + 8 * Math.abs(p.v) / m} fill="none" stroke={colour(p.v)} />
+              <circle className="dot" cx={px(p.lon)} cy={py(p.lat)} r={6 + 8 * Math.abs(p.v) / m} fill={colour(p.v)} stroke="var(--surface)" strokeWidth={2}
+                opacity={hover && hover !== p.key ? 0.4 : 0.95} tabIndex={0} aria-label={p.tip}
+                onMouseEnter={() => setHover(p.key)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(p.key)} onBlur={() => setHover(null)}
+                onClick={() => setHover(hover === p.key ? null : p.key)}>
+                <title>{p.tip}</title>
+              </circle>
+            </g>
+          ))}
+        </g>
       </svg>
       <p className="caption world-tip">{hp ? hp.tip : `Hover or tap a track. Bigger dot = bigger change (${unit} per lap).`}</p>
       <div className="legend">

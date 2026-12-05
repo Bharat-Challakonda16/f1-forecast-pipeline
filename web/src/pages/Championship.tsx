@@ -4,6 +4,7 @@ import { Loading, Missing, Pct, Team, pct } from "../components";
 import { type DriverProfile, type Insights, type Season, useData } from "../data";
 import { useShowAll } from "../hub";
 import { AiPop, DriverPic, InfoTip, Pos, TeamPic, lastName } from "../ui";
+import { Reveal } from "../motion";
 
 const DECIDED = 0.9995; // a position this sure in the simulations is settled
 const SHOW_POSITIONS = 5; // the status board covers the top places
@@ -97,7 +98,7 @@ export default function Championship({ kind }: { kind: "drivers" | "constructors
       )}
 
       {hasDist && (
-        <div className="status-board">
+        <Reveal className="status-board">
           {decided.length > 0 && (
             <div className="sb-block">
               <div className="sb-label">Decided</div>
@@ -125,8 +126,8 @@ export default function Championship({ kind }: { kind: "drivers" | "constructors
                   <div key={pos} className="sb-fight">
                     <div className="sb-fight-head"><Pos n={pos} lead={pos === 1} /> {pos === 1 ? "The title" : `Who finishes P${pos}`}</div>
                     <div className="stack" role="img" aria-label={parts.map((x) => `${x.row.name} ${pct(x.p)}`).join(", ")}>
-                      {parts.map((x) => (
-                        <span key={x.row.id} style={{ flexGrow: x.p, background: x.row.color }} title={`${x.row.name}: ${pct(x.p)}`} />
+                      {parts.map((x, k) => (
+                        <span key={x.row.id} style={{ flexGrow: x.p, background: x.row.color, "--i": k } as CSSProperties} title={`${x.row.name}: ${pct(x.p)}`} />
                       ))}
                       {others > 0.004 && <span style={{ flexGrow: others, background: "var(--div-mid)" }} title={`Others: ${pct(others)}`} />}
                     </div>
@@ -148,7 +149,7 @@ export default function Championship({ kind }: { kind: "drivers" | "constructors
               })}
             </div>
           )}
-        </div>
+        </Reveal>
       )}
 
       <div className="table-wrap">

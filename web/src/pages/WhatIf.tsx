@@ -3,6 +3,7 @@ import { type CSSProperties, useState } from "react";
 import { post, useAi } from "../api";
 import { PairedBars } from "../charts";
 import { pct } from "../components";
+import { LoadingCar, useCrossFlip } from "../motion";
 import { type DriverProfile, type NextRace, useData } from "../data";
 import { call, type CompareRow, useSim } from "../sim/client";
 import { DriverPic, InfoTip, Podium, type PodiumEntry, TeamPic, lastName } from "../ui";
@@ -45,6 +46,7 @@ export default function WhatIf() {
   const [draft, setDraft] = useState<DriverChange>({ driver: "", kind: "penalty", amount: 5 });
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ rows?: CompareRow[]; problems?: string[] } | null>(null);
+  const baRef = useCrossFlip<HTMLDivElement>(busy ? null : result);
   const ai = useAi();
   const [question, setQuestion] = useState("");
   const [summary, setSummary] = useState<string | null>(null);
@@ -304,7 +306,7 @@ export default function WhatIf() {
             </div>
           </details>
 
-          {busy && <p className="loading"><span className="spinner" aria-hidden />Running 2,000 races twice…</p>}
+          {busy && <LoadingCar text="Running 2,000 races twice…" />}
           {notPossible && <p className="notice">{notPossible} Try weather, pace, grid penalties, a driver not starting, safety cars or track temperature.</p>}
           {result?.problems && <p className="notice">That can't be simulated: {result.problems.join("; ")}.</p>}
           {rows.length > 0 && !busy && (
@@ -318,7 +320,7 @@ export default function WhatIf() {
                   </InfoTip>
                 )}
               </h2>
-              <div className="before-after">
+              <div className="before-after" ref={baRef}>
                 <div><div className="sb-label">Before</div><Podium entries={top("p_win_before")} label="Podium before the change" /></div>
                 <div className="ba-arrow" aria-hidden>→</div>
                 <div><div className="sb-label">After</div><Podium entries={top("p_win_after")} label="Podium after the change" /></div>

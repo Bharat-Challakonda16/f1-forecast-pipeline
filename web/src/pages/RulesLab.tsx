@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { post, useAi } from "../api";
 import { DivergingBars, PairedBars, WorldMap } from "../charts";
 import { Segmented, pct } from "../components";
+import { LoadingCar, useCrossFlip } from "../motion";
 import { type DriverProfile, type NextRace, type Season, type Tracks, useData } from "../data";
 import { call, type CompareRow, useSim } from "../sim/client";
 import { TRACKS } from "../tracks";
@@ -52,6 +53,7 @@ export default function RulesLab() {
   const [teams, setTeams] = useState<TeamFx[] | null>(null);
   const [raceRows, setRaceRows] = useState<CompareRow[] | null>(null);
   const [busyRace, setBusyRace] = useState(false);
+  const baRef = useCrossFlip<HTMLDivElement>(raceRows);
   const [problem, setProblem] = useState<string | null>(null);
   const ai = useAi();
   const [idea, setIdea] = useState("");
@@ -223,7 +225,7 @@ export default function RulesLab() {
                   {" "}· biggest loss <b>{nm(effects[effects.length - 1].circuit_id)}</b> ({effects[effects.length - 1].delta_s > 0 ? "+" : ""}{effects[effects.length - 1].delta_s.toFixed(2)} s)
                 </p>
               ) : (
-                <p className="loading"><span className="spinner" aria-hidden />Driving 26 tracks…</p>
+                <LoadingCar text="Driving 26 tracks…" />
               )}
               <Segmented
                 label="Results"
@@ -299,7 +301,7 @@ export default function RulesLab() {
                   </button>
                   {raceRows && (
                     <>
-                      <div className="before-after">
+                      <div className="before-after" ref={baRef}>
                         <div><div className="sb-label">Now</div><Podium entries={top("p_win_before")} label="Podium now" /></div>
                         <div className="ba-arrow" aria-hidden>→</div>
                         <div><div className="sb-label">With these rules</div><Podium entries={top("p_win_after")} label="Podium with these rules" /></div>

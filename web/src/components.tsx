@@ -1,5 +1,6 @@
-import { type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import type { AiText, Meta } from "./data";
+import { CountUp, LoadingCar, useFlip } from "./motion";
 
 export const DISCLAIMER =
   "Unofficial fan project, not affiliated with Formula 1, the FIA or any team. " +
@@ -47,12 +48,16 @@ export function BarChart({
 }) {
   const [hover, setHover] = useState<string | null>(null);
   const top = max ?? Math.max(...rows.map((r) => r.value), 1e-9);
+  // rows slide to their new places when the order changes (e.g. switching forecast stage)
+  const ref = useFlip<HTMLDivElement>(rows.map((r) => r.key).join("|"), 600);
   return (
-    <div className="bars" role="list" aria-label={label}>
-      {rows.map((r) => (
+    <div className="bars" role="list" aria-label={label} ref={ref}>
+      {rows.map((r, i) => (
         <div key={r.key} style={{ display: "contents" }} role="listitem">
-          <div className="name">{r.name}</div>
+          <div className="name" data-flip={`${r.key}:n`}>{r.name}</div>
           <div
+            data-flip={`${r.key}:r`}
+            style={{ "--i": i } as CSSProperties}
             className="row"
             tabIndex={0}
             aria-label={r.tip}
@@ -62,7 +67,7 @@ export function BarChart({
             onBlur={() => setHover(null)}
           >
             <div className="bar" style={{ width: `${(85 * r.value) / top}%` }} />
-            <span className="val">{r.text}</span>
+            <span className="val"><CountUp text={r.text} /></span>
             {hover === r.key && <div className="tip">{r.tip}</div>}
           </div>
         </div>
@@ -139,8 +144,8 @@ export function Footer({ meta }: { meta?: Meta | null }) {
   );
 }
 
-export function Loading({ what = "forecast" }: { what?: string }) {
-  return <p className="loading">Loading the {what}…</p>;
+export function Loading({ what = "forecast", text }: { what?: string; text?: ReactNode }) {
+  return <LoadingCar text={text ?? `Loading the ${what}…`} />;
 }
 
 export function Missing({ text }: { text: string }) {
