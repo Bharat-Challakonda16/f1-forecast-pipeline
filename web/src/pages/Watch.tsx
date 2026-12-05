@@ -23,7 +23,8 @@ interface Replay {
   winner?: string;
 }
 
-const LAP_SECONDS = 1.1; // real seconds per race lap while playing
+const LAP_SECONDS = 2.2; // real seconds per race lap at 1x (the old speed is now 2x)
+const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 /** Each car's progress in laps (e.g. 12.4) at race clock ``t`` seconds; null once retired. */
 function progressAt(rep: Replay, t: number): (number | null)[] {
@@ -60,6 +61,7 @@ export default function Watch() {
   const [clock, setClock] = useState(0);
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
   const ai = useAi();
   const [aiLines, setAiLines] = useState<{ headline: string; lines: { lap: number; text: string }[] } | null>(null);
   const [writing, setWriting] = useState(false);
@@ -111,7 +113,7 @@ export default function Watch() {
       const dt = (now - prev) / 1000;
       prev = now;
       setClock((c) => {
-        const next = c + (dt / LAP_SECONDS) * lapTime;
+        const next = c + ((dt * speed) / LAP_SECONDS) * lapTime;
         if (next >= endTime) { setPlaying(false); return endTime; }
         return next;
       });
@@ -119,7 +121,7 @@ export default function Watch() {
     };
     raf.current = requestAnimationFrame(tick);
     return () => { if (raf.current) cancelAnimationFrame(raf.current); };
-  }, [playing, rep, endTime, lapTime]);
+  }, [playing, rep, endTime, lapTime, speed]);
 
   const prog = rep ? progressAt(rep, clock) : [];
   // the lap the leader is on (lap 3.4 done = running lap 4); 0 = on the grid
@@ -162,6 +164,14 @@ export default function Watch() {
               <button className="btn" onClick={() => { if (finished) setClock(0); setPlaying(!playing); }}>
                 {playing ? "⏸ Pause" : finished ? "↺ Replay" : "▶ Play"}
               </button>
+            )}
+            {rep && (
+              <label className="speed-pick">
+                Speed{" "}
+                <select aria-label="Replay speed" value={speed} onChange={(e) => setSpeed(+e.target.value)}>
+                  {SPEEDS.map((s) => <option key={s} value={s}>{s}×</option>)}
+                </select>
+              </label>
             )}
             {rep && (
               <div className="control lap-slider">

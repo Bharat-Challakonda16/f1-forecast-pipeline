@@ -344,6 +344,10 @@ th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; colo
 .pic-full.placeholder .ph-text { align-self: start; margin-top: 30%; color: #fff; font-size: 1.1rem; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
 .pic-full { object-fit: contain; object-position: bottom; }
 .avatar { width: 34px; height: 34px; border-radius: 50%; object-position: top; flex: none; font-size: 0.72rem; }
+.avatar-frame { position: relative; display: block; overflow: hidden; background: color-mix(in srgb, var(--team) 28%, var(--surface-2)); }
+.avatar-frame::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--team) 70%, transparent); pointer-events: none; }
+.avatar-img { position: absolute; top: 0; left: -21%; width: 170%; max-width: none; height: auto; }
+.avatar-ph { position: absolute; inset: 0; border-radius: 50%; }
 .avatar.placeholder { font-size: 0.72rem; }
 .logo-sm { width: 30px; height: 30px; object-fit: contain; flex: none; }
 .flag { display: inline-block; width: 20px; height: 14px; object-fit: cover; border-radius: 2px; vertical-align: -2px; box-shadow: 0 0 0 1px var(--border); }
@@ -501,16 +505,17 @@ th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; colo
 }
 
 /* driver card grid */
-.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
 .dcard { display: flex; flex-direction: column; padding: 0; border: none; background: none; cursor: pointer; color: var(--ink); font: inherit; text-align: left; transition: transform 0.15s; }
 .dcard:hover { transform: translateY(-3px); }
-.dcard-img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; }
+/* the card images are wide cards in the middle of a 600x800 picture: show only the card */
+.dcard-img { width: 100%; aspect-ratio: 600 / 392; object-fit: cover; object-position: center; border-radius: 10px; }
 .dcard-fallback {
-  position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; color: #fff;
+  position: relative; display: block; width: 100%; aspect-ratio: 600 / 392; border-radius: 10px; overflow: hidden; color: #fff;
   background: linear-gradient(160deg, color-mix(in srgb, var(--team) 90%, #000) 0%, color-mix(in srgb, var(--team) 45%, #000) 100%);
 }
 .dcard-num { position: absolute; top: 6px; left: 10px; font: italic 900 2.2rem/1 var(--font); opacity: 0.9; }
-.dcard-head { position: absolute; right: 0; bottom: 0; width: 70%; height: 72%; object-position: top; border-radius: 0; }
+.dcard-head { position: absolute; right: 0; bottom: 0; width: 46%; height: 88%; object-position: top; border-radius: 0; }
 .dcard-head.placeholder { background: rgba(0, 0, 0, 0.15); font-size: 1.8rem; }
 .dcard-name { position: absolute; left: 10px; bottom: 34px; font: 900 1.05rem/1.05 var(--font); text-transform: uppercase; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
 .dcard-name small { display: block; font-weight: 600; font-size: 0.72rem; text-transform: none; }
@@ -669,7 +674,7 @@ th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; colo
 .hon-row dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; }
 .hon-row dd .badge-tag { margin: 2px 0 0; white-space: normal; }
 @media (max-width: 600px) {
-  .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .dcard-num { font-size: 1.4rem; }
   .dcard-name { font-size: 0.78rem; bottom: 26px; left: 7px; }
   .dcard-name small { font-size: 0.6rem; }
@@ -679,3 +684,5 @@ th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; colo
   .before-after .podium-figure { display: none; }
   .before-after .podium { margin: 2px 0; }
 }
+
+.speed-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--ink-2); }
