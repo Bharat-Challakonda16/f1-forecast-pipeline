@@ -256,11 +256,13 @@ export function pointAt(g: ReturnType<typeof outlinePath>, f: number): [number, 
 
 export function TrackOutline({ outline, className = "", label }: { outline?: Tracks["outlines"][string]; className?: string; label: string }) {
   const g = useMemo(() => (outline ? outlinePath(outline) : null), [outline]);
+  const pit = useMemo(() => (g && outline?.pit ? pitPath(g, outline.pit, 36) : null), [g, outline]);
   if (!g) return null;
   const [sx, sy] = g.pts[0];
   return (
     <svg className={`track-outline ${className}`} viewBox={`0 0 1000 1000`} role="img" aria-label={label}>
       <path d={g.d} className="track-line-under" />
+      {pit && <path d={pit.d} className="pit-line"><title>Pit lane</title></path>}
       <path d={g.d} className="track-line" />
       <circle cx={sx} cy={sy} r={16} className="track-sf" />
     </svg>

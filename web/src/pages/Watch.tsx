@@ -209,11 +209,12 @@ export default function Watch() {
                     {rep.wet && <span className="flag-pill wet">WET RACE</span>}
                     {neutral && <span className="flag-pill sc">⚠ {neutral}</span>}
                     {finished && <span className="flag-pill fin">🏁 FINISHED</span>}
+                    {pit && <span className="pit-key">Pit lane</span>}
                   </div>
                   {geo ? (
                     <svg viewBox={`${geo.box.x} ${geo.box.y} ${geo.box.w} ${geo.box.h}`} role="img" aria-label={`Track map, lap ${lapIdx}`}>
                       <path d={geo.d} className="track-line-under" />
-                      {pit && <path d={pit.d} className="pit-line" aria-label="Pit lane" />}
+                      {pit && <path d={pit.d} className="pit-line"><title>Pit lane</title></path>}
                       <path d={geo.d} className="track-line thin" />
                       <circle cx={geo.pts[0][0]} cy={geo.pts[0][1]} r={14} className="track-sf" />
                       {(() => {

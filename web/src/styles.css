@@ -2,6 +2,7 @@
    Web). Unofficial fan project: not F1's red, font, logo or layout. Chart colours keep the
    validated colour-blind-safe palette; red is for the brand, not for data. */
 :root {
+  --pit: #f5c400; /* pit lane on the track maps */
   color-scheme: dark;
   --page: #0e0e12;
   --surface: #17171c;
@@ -39,6 +40,7 @@
   --font: "Titillium Web", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 :root[data-theme="light"] {
+  --pit: #c99a00;
   color-scheme: light;
   --page: #f3f3f5;
   --surface: #ffffff;
@@ -682,4 +684,7 @@ th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; colo
 }
 
 .speed-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--ink-2); }
-.pit-line { fill: none; stroke: var(--ink-3, var(--ink-2)); stroke-width: 5; stroke-dasharray: 10 7; stroke-linecap: round; opacity: 0.75; }
+.pit-line { fill: none; stroke: var(--pit); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.pit-key { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--ink-2); }
+.pit-key::before { content: ""; width: 18px; height: 3px; border-radius: 2px; background: var(--pit); }
+.track-outline .pit-line { stroke-width: 8; }
