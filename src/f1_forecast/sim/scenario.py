@@ -62,6 +62,9 @@ class Bundle:
     names: dict[str, str] = field(default_factory=dict)  # driver / team id -> name
     # grid penalties already known for this race (places; 99 = back / pit lane)
     grid_penalties: dict[str, int] = field(default_factory=dict)
+    # the published chances for this stage (driver id -> p_win / p_podium / p_points): the
+    # labs and replays start from these, so they agree with the Race page
+    published: dict[str, dict[str, float]] = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         ev = self.ev
@@ -83,6 +86,7 @@ class Bundle:
                 "calibration": None if self.calibration is None else vars(self.calibration),
                 "names": self.names,
                 "grid_penalties": self.grid_penalties,
+                "published": self.published,
             }
         )
 
@@ -110,6 +114,10 @@ class Bundle:
             calibration=PassCalibration(**cal) if cal else None,
             names=d.get("names") or {},
             grid_penalties={k: int(v) for k, v in (d.get("grid_penalties") or {}).items()},
+            published={
+                str(k): {c: float(x) for c, x in v.items()}
+                for k, v in (d.get("published") or {}).items()
+            },
         )
 
 

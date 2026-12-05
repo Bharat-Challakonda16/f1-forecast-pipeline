@@ -519,3 +519,25 @@ The published chances blend three models (`src/f1_forecast/ensemble/`):
 - **Safety.** The simulator still runs every time. Its chances are stored as a shadow
   (`shadow:` snapshots in `gold.predictions`), and if the ensemble fails the simulator's
   chances are published instead. The labs and race replays still use the simulator alone.
+
+### One story across the site
+
+The labs and the race replays run the simulator in the visitor's browser, but they start
+from the published chances (`sim_inputs.json` carries them; `sim/web.py`):
+
+- **What-if and rules lab:** "before" is the published chance; "after" is the published
+  chance multiplied by the simulator's own change (with / without, same random draws),
+  rescaled so win chances add up to 100%, podium to 300% and points to 1000%.
+- **Replays:** the simulated races are resampled so their winners follow the published win
+  chances (a driver who never won a simulated race can't appear).
+
+### Models in the background
+
+Two forecasts are made before every race but not published: the simulator alone (sim_v11)
+and an AI forecaster (ai_v1, `ai/forecaster.py`: Claude reads the same plain facts as the
+models, never their chances). Both are scored on the live record head-to-head with the
+published forecast. The AI can't be backtested (it may remember past results), so it gets
+a say in the forecast only if it keeps beating the published one on races it hasn't seen.
+
+The backtest of the ensemble itself (`ensemble/backtest.py`) predicts each of 2022-2026 with
+the confidence dial and weights tuned on the other four seasons.

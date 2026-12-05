@@ -63,3 +63,40 @@ def test_rules_lab(info):
     assert abs(sum(r["p_win_after"] for r in race["rows"]) - 1) < 0.02
     assert json.loads(web.rules_effects(json.dumps({"mass_kg": -900})))["problems"]
     assert json.loads(web.rules_teams("{}", "nowhere"))["problems"]
+
+
+def test_labs_start_from_the_published_chances():
+    """The what-if's "before" is exactly the published forecast; the change moves it."""
+    import pandas as pd
+
+    df = pd.DataFrame(
+        {
+            "driver_id": ["a", "b", "c", "d"],
+            "p_win_before": [0.5, 0.3, 0.15, 0.05],
+            "p_win_after": [0.0, 0.5, 0.35, 0.15],  # "a" doesn't start
+            "p_podium_before": [0.9, 0.8, 0.7, 0.6],
+            "p_podium_after": [0.0, 1.0, 1.0, 1.0],
+        }
+    )
+    pub = {
+        "a": {"p_win": 0.2, "p_podium": 0.7},
+        "b": {"p_win": 0.6, "p_podium": 0.9},
+        "c": {"p_win": 0.1, "p_podium": 0.8},
+        "d": {"p_win": 0.1, "p_podium": 0.6},
+    }
+    out = web.align(df, pub).set_index("driver_id")
+    for d, v in pub.items():
+        assert out.loc[d, "p_win_before"] == pytest.approx(v["p_win"])
+        assert out.loc[d, "p_podium_before"] == pytest.approx(v["p_podium"])
+    assert out.loc["a", "p_win_after"] < 1e-6 and out["p_win_after"].sum() == pytest.approx(1)
+    assert out["p_podium_after"].sum() == pytest.approx(3) and out["p_podium_after"].max() <= 1
+    assert out.loc["b", "p_win_after"] > out.loc["c", "p_win_after"]
+    assert web.align(df, {}).equals(df)  # nothing published: the simulator's own
+
+
+def test_replay_winners_follow_the_published_chances():
+    reps = [{"driver_ids": ["a", "b"], "final": [1, 2] if i < 80 else [2, 1]} for i in range(100)]
+    picked = web.pick_replays(reps, {"a": {"p_win": 0.3}, "b": {"p_win": 0.7}})
+    share_b = sum(web.winner(r) == "b" for r in picked) / len(picked)
+    assert len(picked) == 100 and 0.6 < share_b < 0.8  # 20% in the simulations -> ~70%
+    assert web.pick_replays(reps, {}) is reps

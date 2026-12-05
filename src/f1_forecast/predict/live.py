@@ -641,6 +641,11 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
         d.update(careers.get(d["driver_id"], {}))
         d["car_number"] = numbers.get(d["driver_id"])
     bundle.names = season["names"]
+    pub = pred[pred["stage"] == bundle.stage].set_index("driver_id")
+    bundle.published = {
+        d: {c: float(r[c]) for c in ("p_win", "p_podium", "p_points") if pd.notna(r[c])}
+        for d, r in pub.iterrows()
+    }
     reviews = latest_review(ctx, today, dn)
     record = track_record(ctx, today, MODEL_VERSION, season["names"])
 

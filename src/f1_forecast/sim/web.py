@@ -103,6 +103,48 @@ def scenario_from(d: dict) -> Scenario:
     )
 
 
+TOTALS = {"p_win": 1, "p_podium": 3, "p_points": 10}
+EPS = 0.002  # keeps "0 out of 2,000 simulations" from wiping out a published chance
+
+
+def _cap_scale(p: np.ndarray, total: float) -> np.ndarray:
+    """Scale to ``total`` with no driver above 1 (the excess goes to the others)."""
+    p = np.clip(np.asarray(p, float), 1e-9, None)
+    out = p * total / p.sum()
+    for _ in range(20):
+        over = out > 1
+        if not over.any():
+            break
+        excess = (out[over] - 1).sum()
+        out[over] = 1
+        rest = ~over & (out < 1)
+        out[rest] += excess * out[rest] / out[rest].sum()
+    return out
+
+
+def align(df, published: dict[str, dict[str, float]]):
+    """Start from the published chances instead of the simulator's own: "before" becomes
+    the published chance and "after" the published chance moved by the simulator's change
+    (after / before, from the same random draws). Without published chances, unchanged."""
+    if not published:
+        return df
+    df = df.copy()
+    ids = df["driver_id"].astype(str)
+    for col, total in TOTALS.items():
+        b, a = f"{col}_before", f"{col}_after"
+        if b not in df or a not in df:
+            continue
+        pub = ids.map(lambda d, c=col: published.get(d, {}).get(c))
+        if pub.isna().all():
+            continue
+        pub = pub.fillna(df[b]).to_numpy(float)
+        ratio = (df[a].to_numpy(float) + EPS) / (df[b].to_numpy(float) + EPS)
+        ratio = np.where(df[a].to_numpy(float) <= 0, 0.0, ratio)  # e.g. not starting
+        df[b] = _cap_scale(pub, total)
+        df[a] = _cap_scale(pub * ratio, total)
+    return df
+
+
 def _rows(df) -> list[dict]:
     cols = [
         "driver_id",
@@ -126,18 +168,42 @@ def whatif(settings: str, sims: int = 2000) -> str:
         problems.append("no changes")
     if problems:
         return _out({"problems": problems})
-    df = compare(b, sc, min(int(sims), MAX_SIMS))
+    df = align(compare(b, sc, min(int(sims), MAX_SIMS)), b.published)
     return _out({"rows": _rows(df), "sims": min(int(sims), MAX_SIMS)})
 
 
 # --------------------------------------------------------------------------- replays
 
 
+def winner(rep: dict) -> str:
+    final = rep["final"]
+    return rep["driver_ids"][min(range(len(final)), key=lambda i: final[i])]
+
+
+def pick_replays(reps: list[dict], published: dict, seed: int = 7) -> list[dict]:
+    """Reorder (resample) the simulated races so their winners follow the published win
+    chances: each race is weighted by published chance / how often its winner won among
+    the simulated races. Drivers who never won a simulated race can't appear (their
+    published chance is small). Without published chances, unchanged."""
+    pub = {d: v.get("p_win") for d, v in (published or {}).items()}
+    if not reps or not any(pub.values()):
+        return reps
+    wins = [winner(r) for r in reps]
+    freq = {d: wins.count(d) / len(wins) for d in set(wins)}
+    w = np.array([(pub.get(d) or 0.0) / freq[d] for d in wins])
+    if w.sum() <= 0:
+        return reps
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(len(reps), size=len(reps), replace=True, p=w / w.sum())
+    return [reps[i] for i in idx]
+
+
 def replay(i: int) -> str:
     """One of REPLAYS simulated races, lap by lap, with template commentary."""
     b = _bundle()
     if "replays" not in _state:
-        _state["replays"] = run(b, REPLAYS, replays=REPLAYS).races[b.stage].replays
+        reps = run(b, REPLAYS, replays=REPLAYS).races[b.stage].replays
+        _state["replays"] = pick_replays(reps, b.published)
     reps = _state["replays"]
     rep = reps[int(i) % len(reps)]
     ids = rep["driver_ids"]
@@ -240,5 +306,5 @@ def rules_race(settings: str, sims: int = 2000) -> str:
     teams = set(b.ev.teams["constructor_id"])
     gains = {t: float(v) for t, v in zip(te["constructor_id"], te["gain_vs_field_s"], strict=True)}
     sc = lab.race_scenario(rc, {t: v for t, v in gains.items() if t in teams})
-    df = compare(b, sc, min(int(sims), MAX_SIMS))
+    df = align(compare(b, sc, min(int(sims), MAX_SIMS)), b.published)
     return _out({"rows": _rows(df)})
