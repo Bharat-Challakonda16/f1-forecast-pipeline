@@ -23,8 +23,8 @@ interface Replay {
   winner?: string;
 }
 
-const LAP_SECONDS = 2.2; // real seconds per race lap at 1x (the old speed is now 2x)
-const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+const LAP_SECONDS = 8.8; // real seconds per race lap at 1x
+const SPEEDS = [1, 2, 3, 4, 5, 6, 7, 8]; // 8x = 1.1 s a lap, the original speed
 
 /** Each car's progress in laps (e.g. 12.4) at race clock ``t`` seconds; null once retired. */
 function progressAt(rep: Replay, t: number): (number | null)[] {

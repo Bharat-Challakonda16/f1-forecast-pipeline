@@ -84,6 +84,26 @@ export default function NextRace() {
               </InfoTip>
             </div>
           )}
+          {(race.best_strategies?.length ?? 0) > 0 && (
+            <div className="wx-strip tyre-strip">
+              <span className="tyre-title">Best tyre plans</span>
+              {race.best_strategies!.map((s, i) => (
+                <span key={s.strategy} className="tyre-plan" title={`${s.stops}-stop · wins ${pct(s.win_share)} of simulated races · used in ${pct(s.use_share)}`}>
+                  <b className="tyre-rank">{i + 1}</b>
+                  {s.strategy.split("-").map((c, k) => (
+                    <span key={k} className="tyre-seq">{k > 0 && <span className="tyre-arrow">→</span>}<Tyre c={c} /></span>
+                  ))}
+                  <small>{s.stops}-stop</small>
+                </span>
+              ))}
+              <InfoTip label="About the tyre plans" align="left">
+                From our 10,000 simulated races: the plans where drivers finished highest compared with
+                their own usual result (so a fast car doesn't make a plan look good).{" "}
+                {race.best_strategies!.map((s) => `${planName(s.strategy)}: ${s.places_gained >= 0 ? "+" : ""}${s.places_gained.toFixed(2)} places on average, ${pct(s.win_share)} of the wins`).join("; ")}.
+                {Math.abs(race.best_strategies![0].places_gained) < 0.3 ? " The differences are small here: the plan matters less than the car." : ""}
+              </InfoTip>
+            </div>
+          )}
         </div>
         {outline && (
           <div className="track-box">
@@ -284,4 +304,15 @@ function WeekendChange({ race }: { race: Race }) {
       </div>
     </details>
   );
+}
+
+const TYRES: Record<string, [string, string]> = {
+  S: ["Soft", "tyre-s"], M: ["Medium", "tyre-m"], H: ["Hard", "tyre-h"], I: ["Intermediate", "tyre-i"], W: ["Wet", "tyre-w"],
+};
+const planName = (s: string) => s.split("-").map((c) => TYRES[c]?.[0] ?? c).join(" → ");
+
+/** A tyre compound as a small coloured ring with its letter, like the TV graphics. */
+function Tyre({ c }: { c: string }) {
+  const [name, cls] = TYRES[c] ?? [c, ""];
+  return <span className={`tyre ${cls}`} role="img" aria-label={name} title={name}>{c}</span>;
 }

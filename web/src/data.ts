@@ -70,6 +70,8 @@ export interface NextRace {
   laps?: number;
   forecasts: Record<string, ForecastRow[]>;
   strategies?: Record<string, { strategy: string; share: number }[]>;
+  /** the tyre plans that work best in the simulated races (best first) */
+  best_strategies?: { strategy: string; stops: number; places_gained: number; win_share: number; use_share: number }[];
   weather?: {
     p_wet_quali?: number;
     p_wet_race?: number;

@@ -299,6 +299,39 @@ def forecast_next(
     return ev, wf, pred, bundle
 
 
+def best_strategies(race, top: int = 3, min_share: float = 0.03) -> list[dict]:
+    """The tyre strategies that work best in the simulated races: for each plan, the places
+    a driver gains with it compared with their own average finish (finishers only, so the
+    car's pace doesn't count), and the share of simulated wins it took. Plans used in fewer
+    than ``min_share`` of the drive-throughs are left out."""
+    pos = np.asarray(race.position, float)
+    ok = ~np.asarray(race.dnf, bool)
+    lab = np.asarray(race.strategy).astype(str)
+    if pos.size == 0 or not ok.any():
+        return []
+    own = np.where(ok, pos, np.nan)
+    gain = np.nanmean(own, axis=0, keepdims=True) - own  # + = better than the driver's usual
+    won = ok & (pos == 1)
+    rows = []
+    for s in np.unique(lab[ok]):
+        if "wet" in str(s).lower():  # rain races: the plan follows the weather
+            continue
+        m = ok & (lab == s)
+        if m.sum() < min_share * ok.sum():
+            continue
+        rows.append(
+            {
+                "strategy": str(s),
+                "stops": max(0, str(s).count("-")),
+                "places_gained": round(float(np.nanmean(gain[m])), 2),
+                "win_share": round(float(won[m].sum() / max(won.sum(), 1)), 3),
+                "use_share": round(float(m.sum() / ok.sum()), 3),
+            }
+        )
+    rows.sort(key=lambda r: (-r["places_gained"], -r["win_share"]))
+    return rows[:top]
+
+
 def strategies(race) -> dict[str, list[dict]]:
     s = race.strategy_summary().sort_values("share", ascending=False)
     out: dict[str, list[dict]] = {}
@@ -580,6 +613,7 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
             for s in stages
         },
         "strategies": strategies(wf.races[latest]),
+        "best_strategies": best_strategies(wf.races[latest]),
         "weather": weather_summary(ev),
         "news": news,
     }

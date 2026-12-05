@@ -688,3 +688,14 @@ th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; colo
 .pit-key { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--ink-2); }
 .pit-key::before { content: ""; width: 18px; height: 3px; border-radius: 2px; background: var(--pit); }
 .track-outline .pit-line { stroke-width: 8; }
+
+/* best tyre plans (Forecast header) */
+.tyre-strip { margin-top: 6px; align-items: center; }
+.tyre-title { font-size: 0.8rem; color: var(--ink-2); }
+.tyre-plan { display: inline-flex; align-items: center; gap: 4px; }
+.tyre-plan small { color: var(--muted); font-size: 0.72rem; margin-left: 2px; }
+.tyre-rank { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--surface-2); font-size: 0.65rem; margin-right: 2px; }
+.tyre-seq { display: inline-flex; align-items: center; gap: 3px; }
+.tyre-arrow { color: var(--muted); font-size: 0.75rem; }
+.tyre { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--tc, #888); background: #111; color: #fff; font: 800 0.62rem/1 var(--font); }
+.tyre-s { --tc: #e8002d; } .tyre-m { --tc: #ffd12e; } .tyre-h { --tc: #f0f0f0; } .tyre-i { --tc: #43b02a; } .tyre-w { --tc: #0067ad; }
