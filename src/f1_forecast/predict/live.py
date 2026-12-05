@@ -418,17 +418,23 @@ def tracks_data(ctx: Ctx) -> dict:
     except Exception as exc:
         log.warning("tracks data: %s", exc)
         return {}
-    try:  # pit lanes: positions around race pit stops, same circuit and season as the outline
-        pits = ctx.q(f"""
-            SELECT p.circuit_id, p.season, p.car_number, p.lap, p.dt, p.x, p.y
-            FROM {CATALOG}.gold.race_pit_positions p
-            JOIN (SELECT circuit_id, max(season) AS season FROM {CATALOG}.gold.track_models
-                  GROUP BY 1) t ON t.circuit_id = p.circuit_id AND t.season = p.season""")
+    # pit lanes: positions around race pit stops, same circuit and season as the outline;
+    # one circuit per query (all at once is too big for one response)
+    parts = []
+    latest = models.assign(season=pd.to_numeric(models["season"])).groupby("circuit_id")["season"]
+    for cid, season in latest.max().items():
+        try:
+            parts.append(ctx.q(f"""
+                SELECT circuit_id, season, car_number, lap, round(dt, 2) AS dt,
+                       int(x) AS x, int(y) AS y
+                FROM {CATALOG}.gold.race_pit_positions
+                WHERE circuit_id = '{cid}' AND season = {int(season)}"""))
+        except Exception as exc:  # no pit lane for this circuit is fine
+            log.warning("pit lane %s: %s", cid, exc)
+    pits = pd.concat(parts, ignore_index=True) if parts else None
+    if pits is not None and not pits.empty:
         for c in ("season", "car_number", "lap", "dt", "x", "y"):
             pits[c] = pd.to_numeric(pits[c])
-    except Exception as exc:  # no pit lanes is fine
-        log.warning("pit lanes: %s", exc)
-        pits = None
     return tracks_payload(models, circuits, pits=pits)
 
 
