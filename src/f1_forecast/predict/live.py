@@ -647,7 +647,7 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
         for d, r in pub.iterrows()
     }
     reviews = latest_review(ctx, today, dn)
-    record = track_record(ctx, today, MODEL_VERSION, season["names"])
+    record = track_record(ctx, today, MODEL_VERSION, season["names"], backtest_version=version)
 
     meta = {
         "generated_at": created.isoformat(timespec="seconds") + "Z",

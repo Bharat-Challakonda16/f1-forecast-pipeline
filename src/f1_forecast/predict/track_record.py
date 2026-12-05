@@ -129,7 +129,16 @@ def compare_models(races: list[dict]) -> dict[str, list[dict]]:
     return out
 
 
-def track_record(ctx: Ctx, today: date, model_version: str, names: dict[str, str]) -> dict:
+def track_record(
+    ctx: Ctx,
+    today: date,
+    model_version: str,
+    names: dict[str, str],
+    backtest_version: str | None = None,
+) -> dict:
+    """``backtest_version``: whose backtest the live record is compared with (the published
+    model's; default ``model_version``)."""
+    bt_version = backtest_version or model_version
     races_q = ctx.q(f"""
         SELECT DISTINCT p.season, p.round, e.event_name, e.race_date
         FROM {CATALOG}.gold.predictions p
@@ -183,9 +192,9 @@ def track_record(ctx: Ctx, today: date, model_version: str, names: dict[str, str
             )
     bt = ctx.q(f"""
         SELECT stage, metric, double(value) AS value FROM {CATALOG}.gold.backtest_results
-        WHERE model_version = '{model_version}' AND method = 'model'
+        WHERE model_version = '{bt_version}' AND method = 'model'
           AND season = (SELECT max(season) FROM {CATALOG}.gold.backtest_results
-                        WHERE model_version = '{model_version}')
+                        WHERE model_version = '{bt_version}')
           AND metric IN ({", ".join(f"'{m}'" for m in COMPARE)})""")
     backtest: dict[str, dict[str, float]] = {}
     for b in bt.itertuples():
