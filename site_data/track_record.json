@@ -1,0 +1,97 @@
+{
+ "races": [
+  {
+   "season": 2026,
+   "round": 22,
+   "race": "2026 Qatar Grand Prix",
+   "race_date": "2026-11-29",
+   "winner": "Andrea Kimi Antonelli",
+   "podium": [
+    "Andrea Kimi Antonelli",
+    "George Russell",
+    "Oscar Piastri"
+   ],
+   "podium_ids": [
+    "antonelli",
+    "russell",
+    "piastri"
+   ],
+   "stages": [
+    {
+     "stage": "pre_weekend",
+     "model_version": "sim_v8",
+     "favourite": "Max Verstappen",
+     "favourite_win_pct": 26,
+     "favourite_finished": 4,
+     "winner_win_pct": 19,
+     "winner_model_rank": 3,
+     "winner_hit": false,
+     "podium_hits": 1,
+     "log_loss_win": 1.645,
+     "brier_win": 0.783
+    },
+    {
+     "stage": "post_practice",
+     "model_version": "sim_v8",
+     "favourite": "Andrea Kimi Antonelli",
+     "favourite_win_pct": 31,
+     "favourite_finished": 1,
+     "winner_win_pct": 31,
+     "winner_model_rank": 1,
+     "winner_hit": true,
+     "podium_hits": 2,
+     "log_loss_win": 1.183,
+     "brier_win": 0.579
+    },
+    {
+     "stage": "post_quali",
+     "model_version": "sim_v8",
+     "favourite": "George Russell",
+     "favourite_win_pct": 50,
+     "favourite_finished": 2,
+     "winner_win_pct": 23,
+     "winner_model_rank": 2,
+     "winner_hit": false,
+     "podium_hits": 2,
+     "log_loss_win": 1.466,
+     "brier_win": 0.86
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "pre_weekend": {
+   "races": 1,
+   "favourite_won": 0,
+   "podium_hits_pct": 33,
+   "log_loss_win": 1.645,
+   "backtest": {
+    "log_loss_win": 1.637,
+    "podium_hits": 0.576,
+    "winner_hit": 0.182
+   }
+  },
+  "post_practice": {
+   "races": 1,
+   "favourite_won": 1,
+   "podium_hits_pct": 67,
+   "log_loss_win": 1.183,
+   "backtest": {
+    "log_loss_win": 1.618,
+    "podium_hits": 0.545,
+    "winner_hit": 0.273
+   }
+  },
+  "post_quali": {
+   "races": 1,
+   "favourite_won": 0,
+   "podium_hits_pct": 67,
+   "log_loss_win": 1.466,
+   "backtest": {
+    "log_loss_win": 1.125,
+    "podium_hits": 0.606,
+    "winner_hit": 0.682
+   }
+  }
+ }
+}

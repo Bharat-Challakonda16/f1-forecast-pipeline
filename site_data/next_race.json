@@ -1,0 +1,1228 @@
+{
+ "event": {
+  "season": 2026,
+  "round": 23,
+  "event_name": "Abu Dhabi Grand Prix",
+  "circuit_id": "yas_marina",
+  "race_date": "2026-12-06",
+  "race_start_utc": "2026-12-06T13:00:00.000Z",
+  "is_sprint": false,
+  "circuit_name": "Yas Marina Circuit",
+  "country": "UAE"
+ },
+ "speed_profile": "medium",
+ "laps": 58,
+ "stages": [
+  {
+   "stage": "pre_weekend",
+   "label": "Before the weekend"
+  },
+  {
+   "stage": "post_practice",
+   "label": "After practice"
+  }
+ ],
+ "latest_stage": "post_practice",
+ "forecasts": {
+  "pre_weekend": [
+   {
+    "driver_id": "max_verstappen",
+    "code": "VER",
+    "full_name": "Max Verstappen",
+    "constructor_id": "red_bull",
+    "team_name": "Red Bull",
+    "team_color": "#4781D7",
+    "p_pole": 0.1588,
+    "p_top3_grid": 0.3782,
+    "expected_grid": 4.0829,
+    "p_win": 0.3924,
+    "p_podium": 0.5616,
+    "p_points": 0.8998,
+    "p_dnf": 0.0847,
+    "expected_position": 3.6173,
+    "expected_points": 15.306
+   },
+   {
+    "driver_id": "antonelli",
+    "code": "ANT",
+    "full_name": "Andrea Kimi Antonelli",
+    "constructor_id": "mercedes",
+    "team_name": "Mercedes",
+    "team_color": "#00D7B6",
+    "p_pole": 0.3244,
+    "p_top3_grid": 0.5569,
+    "expected_grid": 4.2137,
+    "p_win": 0.3152,
+    "p_podium": 0.5806,
+    "p_points": 0.9107,
+    "p_dnf": 0.0962,
+    "expected_position": 3.4155,
+    "expected_points": 14.3876
+   },
+   {
+    "driver_id": "leclerc",
+    "code": "LEC",
+    "full_name": "Charles Leclerc",
+    "constructor_id": "ferrari",
+    "team_name": "Ferrari",
+    "team_color": "#ED1131",
+    "p_pole": 0.0312,
+    "p_top3_grid": 0.1837,
+    "expected_grid": 7.0759,
+    "p_win": 0.1391,
+    "p_podium": 0.4751,
+    "p_points": 0.8906,
+    "p_dnf": 0.0913,
+    "expected_position": 4.2923,
+    "expected_points": 14.8146
+   },
+   {
+    "driver_id": "norris",
+    "code": "NOR",
+    "full_name": "Lando Norris",
+    "constructor_id": "mclaren",
+    "team_name": "McLaren",
+    "team_color": "#F47600",
+    "p_pole": 0.1263,
+    "p_top3_grid": 0.3475,
+    "expected_grid": 6.454,
+    "p_win": 0.0704,
+    "p_podium": 0.3027,
+    "p_points": 0.8855,
+    "p_dnf": 0.1016,
+    "expected_position": 5.106,
+    "expected_points": 9.4914
+   },
+   {
+    "driver_id": "russell",
+    "code": "RUS",
+    "full_name": "George Russell",
+    "constructor_id": "mercedes",
+    "team_name": "Mercedes",
+    "team_color": "#00D7B6",
+    "p_pole": 0.238,
+    "p_top3_grid": 0.5345,
+    "expected_grid": 4.9218,
+    "p_win": 0.0499,
+    "p_podium": 0.3767,
+    "p_points": 0.879,
+    "p_dnf": 0.0945,
+    "expected_position": 5.028,
+    "expected_points": 10.951
+   },
+   {
+    "driver_id": "piastri",
+    "code": "PIA",
+    "full_name": "Oscar Piastri",
+    "constructor_id": "mclaren",
+    "team_name": "McLaren",
+    "team_color": "#F47600",
+    "p_pole": 0.0464,
+    "p_top3_grid": 0.2548,
+    "expected_grid": 6.9473,
+    "p_win": 0.0134,
+    "p_podium": 0.1952,
+    "p_points": 0.8706,
+    "p_dnf": 0.0993,
+    "expected_position": 5.8951,
+    "expected_points": 7.6282
+   },
+   {
+    "driver_id": "hamilton",
+    "code": "HAM",
+    "full_name": "Lewis Hamilton",
+    "constructor_id": "ferrari",
+    "team_name": "Ferrari",
+    "team_color": "#ED1131",
+    "p_pole": 0.014,
+    "p_top3_grid": 0.1325,
+    "expected_grid": 8.0673,
+    "p_win": 0.0101,
+    "p_podium": 0.2296,
+    "p_points": 0.8876,
+    "p_dnf": 0.0813,
+    "expected_position": 5.7252,
+    "expected_points": 9.8512
+   },
+   {
+    "driver_id": "hadjar",
+    "code": "HAD",
+    "full_name": "Isack Hadjar",
+    "constructor_id": "red_bull",
+    "team_name": "Red Bull",
+    "team_color": "#4781D7",
+    "p_pole": 0.042,
+    "p_top3_grid": 0.2511,
+    "expected_grid": 5.6199,
+    "p_win": 0.0093,
+    "p_podium": 0.2418,
+    "p_points": 0.8775,
+    "p_dnf": 0.088,
+    "expected_position": 5.5718,
+    "expected_points": 9.8038
+   },
+   {
+    "driver_id": "hulkenberg",
+    "code": "HUL",
+    "full_name": "Nico H\u00fclkenberg",
+    "constructor_id": "audi",
+    "team_name": "Audi",
+    "team_color": "#FF2D00",
+    "p_pole": 0.0013,
+    "p_top3_grid": 0.0255,
+    "expected_grid": 12.4527,
+    "p_win": 0.0001,
+    "p_podium": 0.0066,
+    "p_points": 0.4288,
+    "p_dnf": 0.1114,
+    "expected_position": 11.1241,
+    "expected_points": 1.7985
+   },
+   {
+    "driver_id": "lawson",
+    "code": "LAW",
+    "full_name": "Liam Lawson",
+    "constructor_id": "rb",
+    "team_name": "RB F1 Team",
+    "team_color": "#6C98FF",
+    "p_pole": 0.0054,
+    "p_top3_grid": 0.0853,
+    "expected_grid": 8.6953,
+    "p_win": 0.0001,
+    "p_podium": 0.0108,
+    "p_points": 0.5969,
+    "p_dnf": 0.0824,
+    "expected_position": 10.1629,
+    "expected_points": 1.9964
+   },
+   {
+    "driver_id": "gasly",
+    "code": "GAS",
+    "full_name": "Pierre Gasly",
+    "constructor_id": "alpine",
+    "team_name": "Alpine F1 Team",
+    "team_color": "#00A1E8",
+    "p_pole": 0.0028,
+    "p_top3_grid": 0.0348,
+    "expected_grid": 9.7245,
+    "p_win": 0.0,
+    "p_podium": 0.0057,
+    "p_points": 0.3519,
+    "p_dnf": 0.0888,
+    "expected_position": 12.0484,
+    "expected_points": 0.985
+   },
+   {
+    "driver_id": "sainz",
+    "code": "SAI",
+    "full_name": "Carlos Sainz",
+    "constructor_id": "williams",
+    "team_name": "Williams",
+    "team_color": "#1868DB",
+    "p_pole": 0.0,
+    "p_top3_grid": 0.0054,
+    "expected_grid": 15.2398,
+    "p_win": 0.0,
+    "p_podium": 0.0006,
+    "p_points": 0.122,
+    "p_dnf": 0.1574,
+    "expected_position": 13.8858,
+    "expected_points": 0.3093
+   },
+   {
+    "driver_id": "bortoleto",
+    "code": "BOR",
+    "full_name": "Gabriel Bortoleto",
+    "constructor_id": "audi",
+    "team_name": "Audi",
+    "team_color": "#FF2D00",
+    "p_pole": 0.0002,
+    "p_top3_grid": 0.0216,
+    "expected_grid": 12.7234,
+    "p_win": 0.0,
+    "p_podium": 0.0025,
+    "p_points": 0.2837,
+    "p_dnf": 0.1177,
+    "expected_position": 11.9654,
+    "expected_points": 0.8235
+   },
+   {
+    "driver_id": "perez",
+    "code": "PER",
+    "full_name": "Sergio P\u00e9rez",
+    "constructor_id": "cadillac",
+    "team_name": "Cadillac F1 Team",
+    "team_color": "#AAAAAD",
+    "p_pole": 0.0,
+    "p_top3_grid": 0.009,
+    "expected_grid": 20.467,
+    "p_win": 0.0,
+    "p_podium": 0.0002,
+    "p_points": 0.0044,
+    "p_dnf": 0.1976,
+    "expected_position": 17.7444,
+    "expected_points": 0.0008
+   },
+   {
+    "driver_id": "albon",
+    "code": "ALB",
+    "full_name": "Alexander Albon",
+    "constructor_id": "williams",
+    "team_name": "Williams",
+    "team_color": "#1868DB",
+    "p_pole": 0.0005,
+    "p_top3_grid": 0.0101,
+    "expected_grid": 16.5854,
+    "p_win": 0.0,
+    "p_podium": 0.0004,
+    "p_points": 0.0792,
+    "p_dnf": 0.1556,
+    "expected_position": 14.6858,
+    "expected_points": 0.1834
+   },
+   {
+    "driver_id": "bearman",
+    "code": "BEA",
+    "full_name": "Oliver Bearman",
+    "constructor_id": "haas",
+    "team_name": "Haas F1 Team",
+    "team_color": "#9C9FA2",
+    "p_pole": 0.0017,
+    "p_top3_grid": 0.0248,
+    "expected_grid": 14.4842,
+    "p_win": 0.0,
+    "p_podium": 0.0008,
+    "p_points": 0.1957,
+    "p_dnf": 0.1255,
+    "expected_position": 13.086,
+    "expected_points": 0.6042
+   },
+   {
+    "driver_id": "stroll",
+    "code": "STR",
+    "full_name": "Lance Stroll",
+    "constructor_id": "aston_martin",
+    "team_name": "Aston Martin",
+    "team_color": "#229971",
+    "p_pole": 0.0,
+    "p_top3_grid": 0.009,
+    "expected_grid": 19.114,
+    "p_win": 0.0,
+    "p_podium": 0.0002,
+    "p_points": 0.0053,
+    "p_dnf": 0.2832,
+    "expected_position": 17.9325,
+    "expected_points": 0.0015
+   },
+   {
+    "driver_id": "bottas",
+    "code": "BOT",
+    "full_name": "Valtteri Bottas",
+    "constructor_id": "cadillac",
+    "team_name": "Cadillac F1 Team",
+    "team_color": "#AAAAAD",
+    "p_pole": 0.0,
+    "p_top3_grid": 0.009,
+    "expected_grid": 20.9874,
+    "p_win": 0.0,
+    "p_podium": 0.0002,
+    "p_points": 0.0038,
+    "p_dnf": 0.1918,
+    "expected_position": 18.8536,
+    "expected_points": 0.0
+   },
+   {
+    "driver_id": "arvid_lindblad",
+    "code": "LIN",
+    "full_name": "Arvid Lindblad",
+    "constructor_id": "rb",
+    "team_name": "RB F1 Team",
+    "team_color": "#6C98FF",
+    "p_pole": 0.005,
+    "p_top3_grid": 0.0947,
+    "expected_grid": 8.0368,
+    "p_win": 0.0,
+    "p_podium": 0.0067,
+    "p_points": 0.4883,
+    "p_dnf": 0.0841,
+    "expected_position": 11.437,
+    "expected_points": 1.4244
+   },
+   {
+    "driver_id": "colapinto",
+    "code": "COL",
+    "full_name": "Franco Colapinto",
+    "constructor_id": "alpine",
+    "team_name": "Alpine F1 Team",
+    "team_color": "#00A1E8",
+    "p_pole": 0.0001,
+    "p_top3_grid": 0.0181,
+    "expected_grid": 12.4472,
+    "p_win": 0.0,
+    "p_podium": 0.0014,
+    "p_points": 0.2214,
+    "p_dnf": 0.0912,
+    "expected_position": 13.1508,
+    "expected_points": 0.427
+   },
+   {
+    "driver_id": "alonso",
+    "code": "ALO",
+    "full_name": "Fernando Alonso",
+    "constructor_id": "aston_martin",
+    "team_name": "Aston Martin",
+    "team_color": "#229971",
+    "p_pole": 0.0,
+    "p_top3_grid": 0.0119,
+    "expected_grid": 17.9154,
+    "p_win": 0.0,
+    "p_podium": 0.0002,
+    "p_points": 0.0257,
+    "p_dnf": 0.2631,
+    "expected_position": 16.619,
+    "expected_points": 0.0172
+   },
+   {
+    "driver_id": "rafael_camara",
+    "code": null,
+    "full_name": "Rafael Camara",
+    "constructor_id": "haas",
+    "team_name": "Haas F1 Team",
+    "team_color": "#9C9FA2",
+    "p_pole": 0.0019,
+    "p_top3_grid": 0.0223,
+    "expected_grid": 16.7441,
+    "p_win": 0.0,
+    "p_podium": 0.0004,
+    "p_points": 0.0917,
+    "p_dnf": 0.1304,
+    "expected_position": 14.5121,
+    "expected_points": 0.195
+   }
+  ],
+  "post_practice": [
+   {
+    "driver_id": "max_verstappen",
+    "code": "VER",
+    "full_name": "Max Verstappen",
+    "constructor_id": "red_bull",
+    "team_name": "Red Bull",
+    "team_color": "#4781D7",
+    "p_pole": 0.2263,
+    "p_top3_grid": 0.4105,
+    "expected_grid": 4.1772,
+    "p_win": 0.3952,
+    "p_podium": 0.5741,
+    "p_points": 0.8981,
+    "p_dnf": 0.0897,
+    "expected_position": 3.559,
+    "expected_points": 16.377
+   },
+   {
+    "driver_id": "norris",
+    "code": "NOR",
+    "full_name": "Lando Norris",
+    "constructor_id": "mclaren",
+    "team_name": "McLaren",
+    "team_color": "#F47600",
+    "p_pole": 0.2431,
+    "p_top3_grid": 0.3956,
+    "expected_grid": 5.1902,
+    "p_win": 0.1979,
+    "p_podium": 0.4595,
+    "p_points": 0.8697,
+    "p_dnf": 0.0963,
+    "expected_position": 4.9143,
+    "expected_points": 10.5848
+   },
+   {
+    "driver_id": "antonelli",
+    "code": "ANT",
+    "full_name": "Andrea Kimi Antonelli",
+    "constructor_id": "mercedes",
+    "team_name": "Mercedes",
+    "team_color": "#00D7B6",
+    "p_pole": 0.2295,
+    "p_top3_grid": 0.507,
+    "expected_grid": 5.2422,
+    "p_win": 0.1824,
+    "p_podium": 0.5061,
+    "p_points": 0.877,
+    "p_dnf": 0.1009,
+    "expected_position": 4.2694,
+    "expected_points": 13.7119
+   },
+   {
+    "driver_id": "russell",
+    "code": "RUS",
+    "full_name": "George Russell",
+    "constructor_id": "mercedes",
+    "team_name": "Mercedes",
+    "team_color": "#00D7B6",
+    "p_pole": 0.146,
+    "p_top3_grid": 0.4693,
+    "expected_grid": 5.7105,
+    "p_win": 0.0846,
+    "p_podium": 0.4443,
+    "p_points": 0.8748,
+    "p_dnf": 0.0951,
+    "expected_position": 5.5163,
+    "expected_points": 10.8019
+   },
+   {
+    "driver_id": "piastri",
+    "code": "PIA",
+    "full_name": "Oscar Piastri",
+    "constructor_id": "mclaren",
+    "team_name": "McLaren",
+    "team_color": "#F47600",
+    "p_pole": 0.0683,
+    "p_top3_grid": 0.2961,
+    "expected_grid": 5.8367,
+    "p_win": 0.052,
+    "p_podium": 0.2184,
+    "p_points": 0.8549,
+    "p_dnf": 0.0987,
+    "expected_position": 5.7244,
+    "expected_points": 7.9942
+   },
+   {
+    "driver_id": "leclerc",
+    "code": "LEC",
+    "full_name": "Charles Leclerc",
+    "constructor_id": "ferrari",
+    "team_name": "Ferrari",
+    "team_color": "#ED1131",
+    "p_pole": 0.0287,
+    "p_top3_grid": 0.2105,
+    "expected_grid": 6.6509,
+    "p_win": 0.0513,
+    "p_podium": 0.4016,
+    "p_points": 0.8723,
+    "p_dnf": 0.0864,
+    "expected_position": 4.7301,
+    "expected_points": 14.601
+   },
+   {
+    "driver_id": "hadjar",
+    "code": "HAD",
+    "full_name": "Isack Hadjar",
+    "constructor_id": "red_bull",
+    "team_name": "Red Bull",
+    "team_color": "#4781D7",
+    "p_pole": 0.0302,
+    "p_top3_grid": 0.233,
+    "expected_grid": 6.289,
+    "p_win": 0.0196,
+    "p_podium": 0.1855,
+    "p_points": 0.8651,
+    "p_dnf": 0.0904,
+    "expected_position": 5.8353,
+    "expected_points": 9.2106
+   },
+   {
+    "driver_id": "hamilton",
+    "code": "HAM",
+    "full_name": "Lewis Hamilton",
+    "constructor_id": "ferrari",
+    "team_name": "Ferrari",
+    "team_color": "#ED1131",
+    "p_pole": 0.0134,
+    "p_top3_grid": 0.1532,
+    "expected_grid": 7.7099,
+    "p_win": 0.0123,
+    "p_podium": 0.1464,
+    "p_points": 0.8548,
+    "p_dnf": 0.0844,
+    "expected_position": 6.7201,
+    "expected_points": 8.9137
+   },
+   {
+    "driver_id": "hulkenberg",
+    "code": "HUL",
+    "full_name": "Nico H\u00fclkenberg",
+    "constructor_id": "audi",
+    "team_name": "Audi",
+    "team_color": "#FF2D00",
+    "p_pole": 0.0011,
+    "p_top3_grid": 0.0302,
+    "expected_grid": 11.9622,
+    "p_win": 0.0011,
+    "p_podium": 0.03,
+    "p_points": 0.5462,
+    "p_dnf": 0.1119,
+    "expected_position": 10.7209,
+    "expected_points": 2.2287
+   },
+   {
+    "driver_id": "gasly",
+    "code": "GAS",
+    "full_name": "Pierre Gasly",
+    "constructor_id": "alpine",
+    "team_name": "Alpine F1 Team",
+    "team_color": "#00A1E8",
+    "p_pole": 0.0045,
+    "p_top3_grid": 0.0488,
+    "expected_grid": 9.5993,
+    "p_win": 0.0008,
+    "p_podium": 0.0075,
+    "p_points": 0.4175,
+    "p_dnf": 0.0924,
+    "expected_position": 11.501,
+    "expected_points": 1.1924
+   },
+   {
+    "driver_id": "lawson",
+    "code": "LAW",
+    "full_name": "Liam Lawson",
+    "constructor_id": "rb",
+    "team_name": "RB F1 Team",
+    "team_color": "#6C98FF",
+    "p_pole": 0.0027,
+    "p_top3_grid": 0.0619,
+    "expected_grid": 10.8271,
+    "p_win": 0.0006,
+    "p_podium": 0.0099,
+    "p_points": 0.484,
+    "p_dnf": 0.0879,
+    "expected_position": 10.7353,
+    "expected_points": 1.7284
+   },
+   {
+    "driver_id": "sainz",
+    "code": "SAI",
+    "full_name": "Carlos Sainz",
+    "constructor_id": "williams",
+    "team_name": "Williams",
+    "team_color": "#1868DB",
+    "p_pole": 0.0001,
+    "p_top3_grid": 0.006,
+    "expected_grid": 14.5666,
+    "p_win": 0.0004,
+    "p_podium": 0.0016,
+    "p_points": 0.2333,
+    "p_dnf": 0.1674,
+    "expected_position": 13.3113,
+    "expected_points": 0.4706
+   },
+   {
+    "driver_id": "bortoleto",
+    "code": "BOR",
+    "full_name": "Gabriel Bortoleto",
+    "constructor_id": "audi",
+    "team_name": "Audi",
+    "team_color": "#FF2D00",
+    "p_pole": 0.0005,
+    "p_top3_grid": 0.0258,
+    "expected_grid": 12.2348,
+    "p_win": 0.0003,
+    "p_podium": 0.0027,
+    "p_points": 0.3299,
+    "p_dnf": 0.1177,
+    "expected_position": 12.2522,
+    "expected_points": 0.9842
+   },
+   {
+    "driver_id": "colapinto",
+    "code": "COL",
+    "full_name": "Franco Colapinto",
+    "constructor_id": "alpine",
+    "team_name": "Alpine F1 Team",
+    "team_color": "#00A1E8",
+    "p_pole": 0.0002,
+    "p_top3_grid": 0.0206,
+    "expected_grid": 12.4652,
+    "p_win": 0.0002,
+    "p_podium": 0.0023,
+    "p_points": 0.2571,
+    "p_dnf": 0.0942,
+    "expected_position": 12.7227,
+    "expected_points": 0.5245
+   },
+   {
+    "driver_id": "stroll",
+    "code": "STR",
+    "full_name": "Lance Stroll",
+    "constructor_id": "aston_martin",
+    "team_name": "Aston Martin",
+    "team_color": "#229971",
+    "p_pole": 0.0,
+    "p_top3_grid": 0.0068,
+    "expected_grid": 19.2334,
+    "p_win": 0.0002,
+    "p_podium": 0.0004,
+    "p_points": 0.0057,
+    "p_dnf": 0.28,
+    "expected_position": 18.1909,
+    "expected_points": 0.0005
+   },
+   {
+    "driver_id": "bearman",
+    "code": "BEA",
+    "full_name": "Oliver Bearman",
+    "constructor_id": "haas",
+    "team_name": "Haas F1 Team",
+    "team_color": "#9C9FA2",
+    "p_pole": 0.0021,
+    "p_top3_grid": 0.0267,
+    "expected_grid": 13.0666,
+    "p_win": 0.0002,
+    "p_podium": 0.0007,
+    "p_points": 0.2109,
+    "p_dnf": 0.1257,
+    "expected_position": 12.9091,
+    "expected_points": 0.45
+   },
+   {
+    "driver_id": "perez",
+    "code": "PER",
+    "full_name": "Sergio P\u00e9rez",
+    "constructor_id": "cadillac",
+    "team_name": "Cadillac F1 Team",
+    "team_color": "#AAAAAD",
+    "p_pole": 0.0,
+    "p_top3_grid": 0.0067,
+    "expected_grid": 20.2791,
+    "p_win": 0.0002,
+    "p_podium": 0.0003,
+    "p_points": 0.0057,
+    "p_dnf": 0.1988,
+    "expected_position": 18.0249,
+    "expected_points": 0.0007
+   },
+   {
+    "driver_id": "albon",
+    "code": "ALB",
+    "full_name": "Alexander Albon",
+    "constructor_id": "williams",
+    "team_name": "Williams",
+    "team_color": "#1868DB",
+    "p_pole": 0.0004,
+    "p_top3_grid": 0.0095,
+    "expected_grid": 16.3644,
+    "p_win": 0.0002,
+    "p_podium": 0.0005,
+    "p_points": 0.0617,
+    "p_dnf": 0.159,
+    "expected_position": 15.2601,
+    "expected_points": 0.1698
+   },
+   {
+    "driver_id": "bottas",
+    "code": "BOT",
+    "full_name": "Valtteri Bottas",
+    "constructor_id": "cadillac",
+    "team_name": "Cadillac F1 Team",
+    "team_color": "#AAAAAD",
+    "p_pole": 0.0,
+    "p_top3_grid": 0.0068,
+    "expected_grid": 21.3308,
+    "p_win": 0.0002,
+    "p_podium": 0.0003,
+    "p_points": 0.0068,
+    "p_dnf": 0.1963,
+    "expected_position": 18.7615,
+    "expected_points": 0.0
+   },
+   {
+    "driver_id": "arvid_lindblad",
+    "code": "LIN",
+    "full_name": "Arvid Lindblad",
+    "constructor_id": "rb",
+    "team_name": "RB F1 Team",
+    "team_color": "#6C98FF",
+    "p_pole": 0.0018,
+    "p_top3_grid": 0.063,
+    "expected_grid": 10.4641,
+    "p_win": 0.0001,
+    "p_podium": 0.0073,
+    "p_points": 0.4031,
+    "p_dnf": 0.0841,
+    "expected_position": 12.2079,
+    "expected_points": 0.9614
+   },
+   {
+    "driver_id": "alonso",
+    "code": "ALO",
+    "full_name": "Fernando Alonso",
+    "constructor_id": "aston_martin",
+    "team_name": "Aston Martin",
+    "team_color": "#229971",
+    "p_pole": 0.0,
+    "p_top3_grid": 0.0101,
+    "expected_grid": 17.6245,
+    "p_win": 0.0001,
+    "p_podium": 0.0004,
+    "p_points": 0.0266,
+    "p_dnf": 0.2545,
+    "expected_position": 16.8124,
+    "expected_points": 0.0154
+   },
+   {
+    "driver_id": "rafael_camara",
+    "code": null,
+    "full_name": "Rafael Camara",
+    "constructor_id": "haas",
+    "team_name": "Haas F1 Team",
+    "team_color": "#9C9FA2",
+    "p_pole": 0.001,
+    "p_top3_grid": 0.0175,
+    "expected_grid": 16.1753,
+    "p_win": 0.0001,
+    "p_podium": 0.0003,
+    "p_points": 0.0447,
+    "p_dnf": 0.1286,
+    "expected_position": 15.5214,
+    "expected_points": 0.0783
+   }
+  ]
+ },
+ "strategies": {
+  "gasly": [
+   {
+    "strategy": "H-S",
+    "share": 0.12
+   },
+   {
+    "strategy": "M-S",
+    "share": 0.114
+   },
+   {
+    "strategy": "S-H",
+    "share": 0.113
+   }
+  ],
+  "leclerc": [
+   {
+    "strategy": "H-S",
+    "share": 0.119
+   },
+   {
+    "strategy": "S-H",
+    "share": 0.114
+   },
+   {
+    "strategy": "S-M",
+    "share": 0.109
+   }
+  ],
+  "bearman": [
+   {
+    "strategy": "H-S",
+    "share": 0.119
+   },
+   {
+    "strategy": "S-M",
+    "share": 0.116
+   },
+   {
+    "strategy": "M-S",
+    "share": 0.115
+   }
+  ],
+  "piastri": [
+   {
+    "strategy": "S-M",
+    "share": 0.118
+   },
+   {
+    "strategy": "S-H",
+    "share": 0.117
+   },
+   {
+    "strategy": "M-S",
+    "share": 0.11
+   }
+  ],
+  "antonelli": [
+   {
+    "strategy": "S-M",
+    "share": 0.118
+   },
+   {
+    "strategy": "H-S",
+    "share": 0.118
+   },
+   {
+    "strategy": "M-S",
+    "share": 0.113
+   }
+  ],
+  "albon": [
+   {
+    "strategy": "S-H",
+    "share": 0.117
+   },
+   {
+    "strategy": "H-S",
+    "share": 0.116
+   },
+   {
+    "strategy": "M-S",
+    "share": 0.112
+   }
+  ],
+  "sainz": [
+   {
+    "strategy": "H-S",
+    "share": 0.117
+   },
+   {
+    "strategy": "M-S",
+    "share": 0.113
+   },
+   {
+    "strategy": "S-M",
+    "share": 0.111
+   }
+  ],
+  "arvid_lindblad": [
+   {
+    "strategy": "M-S",
+    "share": 0.117
+   },
+   {
+    "strategy": "S-H",
+    "share": 0.113
+   },
+   {
+    "strategy": "S-M",
+    "share": 0.113
+   }
+  ],
+  "lawson": [
+   {
+    "strategy": "S-M",
+    "share": 0.117
+   },
+   {
+    "strategy": "H-S",
+    "share": 0.116
+   },
+   {
+    "strategy": "S-H",
+    "share": 0.113
+   }
+  ],
+  "stroll": [
+   {
+    "strategy": "H-S",
+    "share": 0.117
+   },
+   {
+    "strategy": "S-M",
+    "share": 0.116
+   },
+   {
+    "strategy": "S-H",
+    "share": 0.112
+   }
+  ],
+  "max_verstappen": [
+   {
+    "strategy": "S-H",
+    "share": 0.117
+   },
+   {
+    "strategy": "S-M",
+    "share": 0.114
+   },
+   {
+    "strategy": "M-S",
+    "share": 0.111
+   }
+  ],
+  "hadjar": [
+   {
+    "strategy": "S-H",
+    "share": 0.117
+   },
+   {
+    "strategy": "H-S",
+    "share": 0.115
+   },
+   {
+    "strategy": "S-M",
+    "share": 0.113
+   }
+  ],
+  "hulkenberg": [
+   {
+    "strategy": "H-S",
+    "share": 0.116
+   },
+   {
+    "strategy": "S-H",
+    "share": 0.115
+   },
+   {
+    "strategy": "M-S",
+    "share": 0.113
+   }
+  ],
+  "bortoleto": [
+   {
+    "strategy": "M-S",
+    "share": 0.115
+   },
+   {
+    "strategy": "S-M",
+    "share": 0.113
+   },
+   {
+    "strategy": "H-S",
+    "share": 0.111
+   }
+  ],
+  "hamilton": [
+   {
+    "strategy": "S-M",
+    "share": 0.115
+   },
+   {
+    "strategy": "M-S",
+    "share": 0.113
+   },
+   {
+    "strategy": "S-H",
+    "share": 0.113
+   }
+  ],
+  "norris": [
+   {
+    "strategy": "M-S",
+    "share": 0.115
+   },
+   {
+    "strategy": "H-S",
+    "share": 0.113
+   },
+   {
+    "strategy": "S-M",
+    "share": 0.111
+   }
+  ],
+  "russell": [
+   {
+    "strategy": "H-S",
+    "share": 0.115
+   },
+   {
+    "strategy": "M-S",
+    "share": 0.115
+   },
+   {
+    "strategy": "S-H",
+    "share": 0.11
+   }
+  ],
+  "colapinto": [
+   {
+    "strategy": "H-S",
+    "share": 0.115
+   },
+   {
+    "strategy": "M-S",
+    "share": 0.114
+   },
+   {
+    "strategy": "S-H",
+    "share": 0.113
+   }
+  ],
+  "perez": [
+   {
+    "strategy": "H-S",
+    "share": 0.115
+   },
+   {
+    "strategy": "S-M",
+    "share": 0.113
+   },
+   {
+    "strategy": "S-H",
+    "share": 0.113
+   }
+  ],
+  "rafael_camara": [
+   {
+    "strategy": "S-M",
+    "share": 0.114
+   },
+   {
+    "strategy": "H-S",
+    "share": 0.114
+   },
+   {
+    "strategy": "M-S",
+    "share": 0.114
+   }
+  ],
+  "alonso": [
+   {
+    "strategy": "H-S",
+    "share": 0.114
+   },
+   {
+    "strategy": "M-S",
+    "share": 0.11
+   },
+   {
+    "strategy": "S-H",
+    "share": 0.109
+   }
+  ],
+  "bottas": [
+   {
+    "strategy": "H-S",
+    "share": 0.113
+   },
+   {
+    "strategy": "S-H",
+    "share": 0.112
+   },
+   {
+    "strategy": "S-M",
+    "share": 0.111
+   }
+  ]
+ },
+ "weather": {
+  "p_wet_quali": 0.028,
+  "p_wet_race": 0.0311,
+  "track_temp_c": 31.3939,
+  "track_temp_source": "forecast",
+  "sessions": [
+   {
+    "session": "Qualifying",
+    "p_wet": 0.028,
+    "p_climate": 0.0287,
+    "forecast_mm": 0.0,
+    "lead_days": 0,
+    "source": "live"
+   },
+   {
+    "session": "Race",
+    "p_wet": 0.0311,
+    "p_climate": 0.0316,
+    "forecast_mm": 0.0,
+    "lead_days": 1,
+    "source": "live"
+   }
+  ]
+ },
+ "news": {
+  "grid_penalties": [],
+  "upgrades": [],
+  "headlines": [
+   {
+    "kind": "injury_illness",
+    "driver_id": "stroll",
+    "constructor_id": null,
+    "title": "Lance Stroll set to contest F1 Abu Dhabi GP despite recent injury",
+    "url": "https://www.motorsport.com/f1/news/lance-stroll-set-to-contest-f1-abu-dhabi-gp-despite-recent-injury/10880050/?utm_source=RSS&utm_medium=referral&utm_campaign=RSS-F1&utm_term=News&utm_content=www",
+    "site": "motorsport",
+    "seen_utc": "2026-12-03T11:09:54.000Z"
+   },
+   {
+    "kind": "car_upgrade",
+    "driver_id": null,
+    "constructor_id": "mercedes",
+    "title": "Mercedes to run split specification F1 cars in Abu Dhabi GP to evaluate Sepang upgrade",
+    "url": "https://www.autosport.com/f1/news/mercedes-to-run-split-specification-f1-cars-in-abu-dhabi-gp-to-evaluate-sepang-upgrade/10880036/?utm_source=RSS&utm_medium=referral&utm_campaign=RSS-F1&utm_term=News&utm_content=uk",
+    "site": "autosport",
+    "seen_utc": "2026-12-03T10:06:58.000Z"
+   },
+   {
+    "kind": "car_upgrade",
+    "driver_id": null,
+    "constructor_id": "mercedes",
+    "title": "Mercedes to run split-spec W17s in Abu Dhabi to evaluate Sepang upgrade",
+    "url": "https://www.motorsport.com/f1/news/mercedes-to-run-split-spec-w17s-in-abu-dhabi-to-evaluate-sepang-upgrade/10880031/?utm_source=RSS&utm_medium=referral&utm_campaign=RSS-F1&utm_term=News&utm_content=www",
+    "site": "motorsport",
+    "seen_utc": "2026-12-03T10:02:39.000Z"
+   },
+   {
+    "kind": "reliability_problem",
+    "driver_id": null,
+    "constructor_id": null,
+    "title": "Honda's most confusing F1 reliability problem is back",
+    "url": "https://www.the-race.com/formula-1/hondas-most-confusing-f1-reliability-problem-is-back/",
+    "site": "the_race",
+    "seen_utc": "2026-12-01T14:37:24.000Z"
+   },
+   {
+    "kind": "reliability_problem",
+    "driver_id": "hadjar",
+    "constructor_id": "red_bull",
+    "title": "Red Bull admits \u201cwe owe him one\u201d after Isack Hadjar\u2019s Qatar front wing failure",
+    "url": "https://www.motorsport.com/f1/news/red-bull-admits-we-owe-him-one-after-isack-hadjars-qatar-front-wing-failure/10879382/?utm_source=RSS&utm_medium=referral&utm_campaign=RSS-F1&utm_term=News&utm_content=www",
+    "site": "motorsport",
+    "seen_utc": "2026-12-01T12:00:03.000Z"
+   },
+   {
+    "kind": "reliability_problem",
+    "driver_id": "hamilton",
+    "constructor_id": "ferrari",
+    "title": "What actually went wrong with Hamilton\u2019s steering wheel in Qatar",
+    "url": "https://www.autosport.com/f1/news/hamiltons-steering-wheel-issue-in-qatar/10879616/?utm_source=RSS&utm_medium=referral&utm_campaign=RSS-F1&utm_term=News&utm_content=uk",
+    "site": "autosport",
+    "seen_utc": "2026-12-01T11:50:32.000Z"
+   },
+   {
+    "kind": "reliability_problem",
+    "driver_id": "hamilton",
+    "constructor_id": "ferrari",
+    "title": "What actually went wrong with Lewis Hamilton\u2019s steering wheel in F1 Qatar GP",
+    "url": "https://www.motorsport.com/f1/news/what-went-wrong-with-lewis-hamiltons-steering-wheel-in-f1-qatar-gp/10879601/?utm_source=RSS&utm_medium=referral&utm_campaign=RSS-F1&utm_term=News&utm_content=www",
+    "site": "motorsport",
+    "seen_utc": "2026-12-01T11:50:09.000Z"
+   },
+   {
+    "kind": "injury_illness",
+    "driver_id": "stroll",
+    "constructor_id": "aston_martin",
+    "title": "Lance Stroll a doubt for F1's Abu Dhabi GP after back pain in Qatar",
+    "url": "https://www.motorsport.com/f1/news/lance-stroll-in-doubt-for-f1s-abu-dhabi-gp-after-back-pain-in-qatar/10879372/?utm_source=RSS&utm_medium=referral&utm_campaign=RSS-F1&utm_term=News&utm_content=www",
+    "site": "motorsport",
+    "seen_utc": "2026-11-30T10:36:37.000Z"
+   },
+   {
+    "kind": "injury_illness",
+    "driver_id": "stroll",
+    "constructor_id": null,
+    "title": "Stroll a doubt for F1's Abu Dhabi GP after back pain in Qatar",
+    "url": "https://www.autosport.com/f1/news/lance-stroll-a-doubt-for-f1s-abu-dhabi-gp-after-back-pain-in-qatar/10879379/?utm_source=RSS&utm_medium=referral&utm_campaign=RSS-F1&utm_term=News&utm_content=uk",
+    "site": "autosport",
+    "seen_utc": "2026-11-30T10:36:11.000Z"
+   },
+   {
+    "kind": "reliability_problem",
+    "driver_id": "hamilton",
+    "constructor_id": "ferrari",
+    "title": "Hamilton reveals \"crazy\" steering wheel issue that cost him up to eight seconds in Qatar GP",
+    "url": "https://www.autosport.com/f1/news/what-was-the-crazy-steering-wheel-issue-that-cost-lewis-hamilton-up-to-eight-seconds-in-qatar-gp/10879274/?utm_source=RSS&utm_medium=referral&utm_campaign=RSS-F1&utm_term=News&utm_content=uk",
+    "site": "autosport",
+    "seen_utc": "2026-11-29T22:12:58.000Z"
+   },
+   {
+    "kind": "reliability_problem",
+    "driver_id": "hamilton",
+    "constructor_id": "ferrari",
+    "title": "What was the \"crazy\" steering wheel issue that cost Lewis Hamilton up to eight seconds in Qatar GP?",
+    "url": "https://www.motorsport.com/f1/news/lewis-hamilton-reveals-crazy-steering-wheel-issue-that-cost-him-up-to-eight-seconds-in-qatar-gp/10879272/?utm_source=RSS&utm_medium=referral&utm_campaign=RSS-F1&utm_term=News&utm_content=www",
+    "site": "motorsport",
+    "seen_utc": "2026-11-29T22:10:28.000Z"
+   },
+   {
+    "kind": "injury_illness",
+    "driver_id": "stroll",
+    "constructor_id": null,
+    "title": "Doubts around Stroll's fitness for F1 season finale",
+    "url": "https://www.the-race.com/formula-1/doubts-around-strolls-fitness-for-f1-season-finale/",
+    "site": "the_race",
+    "seen_utc": "2026-11-29T21:44:31.000Z"
+   }
+  ]
+ }
+}

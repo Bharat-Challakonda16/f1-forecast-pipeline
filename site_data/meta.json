@@ -1,0 +1,9 @@
+{
+ "generated_at": "2026-12-05T11:21:03Z",
+ "today": "2026-12-05",
+ "model_version": "sim_v12",
+ "sims": 10000,
+ "data_cutoff": "2026-12-05",
+ "event": "2026 round 23: Abu Dhabi Grand Prix",
+ "latest_stage": "post_practice"
+}
