@@ -344,10 +344,6 @@ th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; colo
 .pic-full.placeholder .ph-text { align-self: start; margin-top: 30%; color: #fff; font-size: 1.1rem; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
 .pic-full { object-fit: contain; object-position: bottom; }
 .avatar { width: 34px; height: 34px; border-radius: 50%; object-position: top; flex: none; font-size: 0.72rem; }
-.avatar-frame { position: relative; display: block; overflow: hidden; background: color-mix(in srgb, var(--team) 28%, var(--surface-2)); }
-.avatar-frame::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--team) 70%, transparent); pointer-events: none; }
-.avatar-img { position: absolute; top: 0; left: -21%; width: 170%; max-width: none; height: auto; }
-.avatar-ph { position: absolute; inset: 0; border-radius: 50%; }
 .avatar.placeholder { font-size: 0.72rem; }
 .logo-sm { width: 30px; height: 30px; object-fit: contain; flex: none; }
 .flag { display: inline-block; width: 20px; height: 14px; object-fit: cover; border-radius: 2px; vertical-align: -2px; box-shadow: 0 0 0 1px var(--border); }

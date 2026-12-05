@@ -36,19 +36,6 @@ export function DriverPic({ id, name, color, kind = "head", className = "", numb
   id: string; name: string; color?: string; kind?: PicKind; className?: string; number?: number | null;
 }) {
   const paths = kind === "full" ? [`drivers/${id}-full`, `drivers/${id}-head`] : [`drivers/${id}-${kind}`];
-  if (kind === "head" && className.split(" ").includes("avatar")) {
-    // small round avatar: zoom onto the face, on a light team-colour circle
-    return (
-      <span className={`avatar-frame ${className}`} style={{ "--team": color ?? "var(--brand)" } as CSSProperties}>
-        <Slot
-          paths={paths}
-          alt={name}
-          className="avatar-img"
-          fallback={<span className="pic pic-head placeholder avatar-ph" role="img" aria-label={name}><span className="ph-text">{initials(name)}</span></span>}
-        />
-      </span>
-    );
-  }
   return (
     <Slot
       paths={paths}
