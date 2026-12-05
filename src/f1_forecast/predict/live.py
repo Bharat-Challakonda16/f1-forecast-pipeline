@@ -484,12 +484,20 @@ def ai_shadow(ctx: Ctx, info: dict, ev, facts: dict, names_map: dict) -> pd.Data
 
 
 def accuracy(ctx: Ctx) -> list[dict]:
+    """Backtest scores: the ensemble's (sim_v12, ``ensemble/backtest.py``) for the race
+    stages it covers, the simulator's (sim_v11) for the rest (qualifying)."""
     a = ctx.q(f"""
-        SELECT season, stage, method, metric, value, n_events FROM {CATALOG}.gold.backtest_results
-        WHERE model_version = '{MODEL_VERSION}'""")
+        SELECT model_version, season, stage, method, metric, value, n_events
+        FROM {CATALOG}.gold.backtest_results
+        WHERE model_version IN ('{MODEL_VERSION}', '{ENSEMBLE_VERSION}')""")
     a["value"] = pd.to_numeric(a["value"])
     a["season"] = pd.to_numeric(a["season"])
     a["n_events"] = pd.to_numeric(a["n_events"])
+    new = a[a["model_version"] == ENSEMBLE_VERSION]
+    covered = set(zip(new["season"], new["stage"], strict=True))
+    old = a[(a["model_version"] == MODEL_VERSION)]
+    old = old[[(s, g) not in covered for s, g in zip(old["season"], old["stage"], strict=True)]]
+    a = pd.concat([new, old], ignore_index=True)
     return records(a, ["season", "stage", "method", "metric", "value", "n_events"])
 
 

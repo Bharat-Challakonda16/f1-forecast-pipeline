@@ -56,7 +56,7 @@ def test_finished_sessions_filters_and_orders():
         sess(3, "Race", "2026-11-22T06:00:00+00:00"),
         sess(1, "Day 1", "2026-02-26T16:00:00+00:00"),  # testing
         sess(2, "Practice 1", "2026-11-20T03:00:00+00:00"),
-        sess(4, "Race", "2026-11-23T10:00:00+00:00"),  # ended 2h ago: too fresh
+        sess(4, "Race", "2026-11-23T11:00:00+00:00"),  # ended 1h ago: too fresh
         sess(5, "Sprint", "2026-10-01T10:00:00+00:00", cancelled=True),
     ]
     assert [s["session_key"] for s in finished_sessions(sessions, now)] == [2, 3]

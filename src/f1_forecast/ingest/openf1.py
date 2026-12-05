@@ -60,7 +60,10 @@ DRIVER_ENDPOINTS = ["car_data", "location"]  # high-frequency: one request per d
 # A session counts as published only if these are non-empty.
 REQUIRED = ("drivers", "laps")
 # OpenF1 processes sessions shortly after they end; give it time before trusting them.
-PUBLISH_GRACE = timedelta(hours=3)
+# 90 minutes (was 3 hours): the forecast after the last practice then lands before
+# qualifying (FP3 ends ~2.5 h before it). If a session isn't published yet, nothing is
+# landed and the weekend refresh simply tries again the next hour.
+PUBLISH_GRACE = timedelta(minutes=90)
 # If a required endpoint is still empty this long after the session, OpenF1 simply doesn't
 # have it (e.g. 2025 Baku qualifying laps). Land what exists instead of retrying forever.
 GIVE_UP_AFTER = timedelta(days=7)

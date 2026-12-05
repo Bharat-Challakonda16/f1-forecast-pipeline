@@ -24,7 +24,7 @@ def at(s: str) -> datetime:
 
 
 def test_practice_published_after_the_forecast_is_due():
-    # forecast made Friday 10:30 (before FP1 data), now 14:00: FP1 ready at 13:30
+    # forecast made Friday 10:30 (before FP1 data), now 14:00: FP1 ready at 12:00 (90 min grace)
     names = [
         s["session_name"] for s in due(WEEKEND, at("2026-12-04T10:30"), at("2026-12-04T14:00"))
     ]
@@ -32,11 +32,11 @@ def test_practice_published_after_the_forecast_is_due():
 
 
 def test_not_due_before_openf1_has_published():
-    assert due(WEEKEND, at("2026-12-04T10:30"), at("2026-12-04T13:00")) == []
+    assert due(WEEKEND, at("2026-12-04T10:30"), at("2026-12-04T11:30")) == []
 
 
 def test_not_due_again_once_the_forecast_has_it():
-    assert due(WEEKEND, at("2026-12-04T14:10"), at("2026-12-04T16:00")) == []
+    assert due(WEEKEND, at("2026-12-04T15:40"), at("2026-12-04T16:00")) == []
 
 
 def test_qualifying_due_but_the_race_never_triggers():

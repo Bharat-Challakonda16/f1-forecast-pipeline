@@ -23,6 +23,7 @@ const METRICS: Record<string, [string, boolean]> = {
 };
 const METHODS: Record<string, string> = {
   model: "Our model",
+  simulator: "Simulator alone (old)",
   championship: "Championship leader",
   previous_race: "Last race's winner",
   grid: "Driver on pole",
@@ -56,9 +57,10 @@ export function Backtest() {
     <>
       <h1>The backtest</h1>
       <p className="sub">
-        Every race of the last two seasons predicted again <strong>using only data from before
-        that weekend</strong>, and compared with simple rules anyone could use. The settings were
-        tuned on 2025 only, so <strong>2026 is the fair test.</strong>
+        Every race of five seasons (2022–2026) predicted again <strong>using only data from before
+        that weekend</strong>, and compared with simple rules anyone could use. Our model mixes the
+        race simulator with two other models; for each season the mix was tuned on the{" "}
+        <strong>other four seasons only</strong>, so no season grades its own homework.
       </p>
       <div className="row-actions">
         <Segmented label="Season" value={season} onChange={setPicked} options={seasons.map((y) => ({ value: y, label: String(y) }))} />
@@ -186,8 +188,61 @@ export function LiveRecordPage() {
             );
           })}
           {races.button}
+          <ModelDuels models={live.models} />
         </>
       )}
     </>
+  );
+}
+
+const MODEL_NAMES: Record<string, string> = {
+  sim_v11: "Simulator alone (old forecast)",
+  ai_v1: "AI forecaster (Claude)",
+};
+
+/** Models run in the background, each scored against the published forecast on the same races. */
+function ModelDuels({ models }: { models?: TrackRecord["models"] }) {
+  const stages = Object.keys(SHORT).filter((s) => models?.[s]?.length);
+  if (!stages.length) return null;
+  return (
+    <details className="fold">
+      <summary>Challengers: models running in the background</summary>
+      <p className="caption">
+        These forecasts are made before each race but not shown. Each is compared with the published
+        forecast on the same races. A challenger earns a say in the forecast only if it keeps winning.
+      </p>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>Model</th>
+              <th className="num">Races</th>
+              <th className="num">Favourite won</th>
+              <th className="num">Podium picked</th>
+              <th className="num">Winner surprise</th>
+            </tr>
+          </thead>
+          <tbody>
+            {stages.flatMap((s) =>
+              models![s].flatMap((d) =>
+                (["published", "shadow"] as const).map((side) => (
+                  <tr key={`${s}-${d.model_version}-${side}`}>
+                    <td>{side === "published" ? SHORT[s] : ""}</td>
+                    <td style={side === "published" ? { fontWeight: 600 } : undefined}>
+                      {side === "published" ? "Published forecast" : MODEL_NAMES[d.model_version] ?? d.model_version}
+                    </td>
+                    <td className="num">{d.races}</td>
+                    <td className="num">{d[side].favourite_won}</td>
+                    <td className="num">{d[side].podium_hits_pct}%</td>
+                    <td className="num">{d[side].log_loss_win.toFixed(2)}</td>
+                  </tr>
+                )),
+              ),
+            )}
+          </tbody>
+        </table>
+      </div>
+    </details>
   );
 }

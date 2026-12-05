@@ -60,8 +60,11 @@ jobs:
       max_minutes: "60"
     secrets: inherit
 
+  # Only when new data was loaded (or forced): a forecast without it would move the
+  # published time past the session, and the session would never trigger a refresh again.
   build:
     needs: ingest
+    if: inputs.force || needs.ingest.outputs.landed != '0'
     uses: ./.github/workflows/build_silver.yml
     secrets: inherit
 

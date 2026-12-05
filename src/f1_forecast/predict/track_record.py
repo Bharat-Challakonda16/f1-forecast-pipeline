@@ -79,6 +79,56 @@ def summarise(races: list[dict], backtest: dict[str, dict[str, float]]) -> dict[
     return out
 
 
+def shadow_predictions(ctx: Ctx, season: int, rnd: int) -> pd.DataFrame:
+    """The last shadow snapshot per stage and model for one race (``shadow:`` rows: the
+    simulator alone, the AI forecaster), made before the race like the live ones."""
+    key = f"{season}_{rnd:02d}"
+    df = ctx.q(f"""
+        SELECT model_version, stage, driver_id, double(p_win) AS p_win,
+               double(p_podium) AS p_podium
+        FROM {CATALOG}.gold.predictions
+        WHERE snapshot_id LIKE 'shadow:%:{key}:%'
+        QUALIFY dense_rank() OVER (PARTITION BY model_version, stage
+                                   ORDER BY created_at DESC) = 1""")
+    return df
+
+
+def _stats(rows: list[dict]) -> dict[str, Any]:
+    return {
+        "favourite_won": sum(s["winner_hit"] for s in rows),
+        "podium_hits_pct": round(100 * sum(s["podium_hits"] for s in rows) / (3 * len(rows))),
+        "log_loss_win": round(float(np.mean([s["log_loss_win"] for s in rows])), 3),
+    }
+
+
+def compare_models(races: list[dict]) -> dict[str, list[dict]]:
+    """Per stage, each shadow model head-to-head with the published forecast, on the races
+    where both were scored: races, then each side's favourite-won count, podium picks and
+    mean winner log loss."""
+    out: dict[str, list[dict]] = {}
+    for stage in STAGES:
+        pairs: dict[str, list[tuple[dict, dict]]] = {}
+        for r in races:
+            live = next((s for s in r["stages"] if s["stage"] == stage), None)
+            if live is None:
+                continue
+            for s in r.get("shadows", []):
+                if s["stage"] == stage:
+                    pairs.setdefault(s["model_version"], []).append((s, live))
+        rows = [
+            {
+                "model_version": mv,
+                "races": len(p),
+                "shadow": _stats([a for a, _ in p]),
+                "published": _stats([b for _, b in p]),
+            }
+            for mv, p in sorted(pairs.items())
+        ]
+        if rows:
+            out[stage] = rows
+    return out
+
+
 def track_record(ctx: Ctx, today: date, model_version: str, names: dict[str, str]) -> dict:
     races_q = ctx.q(f"""
         SELECT DISTINCT p.season, p.round, e.event_name, e.race_date
@@ -104,6 +154,18 @@ def track_record(ctx: Ctx, today: date, model_version: str, names: dict[str, str
                 stages.append(
                     {"stage": stage, "model_version": str(p["model_version"].iloc[0]), **s}
                 )
+        shadows = []
+        try:
+            sh = shadow_predictions(ctx, season, rnd)
+        except Exception:  # never stops the record
+            sh = pd.DataFrame()
+        groups = sh.groupby(["model_version", "stage"]) if not sh.empty else []
+        for (mv, stage), p in groups:
+            p = p.assign(p_win=pd.to_numeric(p["p_win"]), p_podium=pd.to_numeric(p["p_podium"]))
+            s = score_stage(p, ranks)
+            if s:
+                s["favourite"] = names.get(s["favourite"], s["favourite"])
+                shadows.append({"stage": stage, "model_version": str(mv), **s})
         if stages:
             winner = ranks.index[0]
             races.append(
@@ -116,6 +178,7 @@ def track_record(ctx: Ctx, today: date, model_version: str, names: dict[str, str
                     "podium": [names.get(d, d) for d in ranks.index[:3]],
                     "podium_ids": [str(d) for d in ranks.index[:3]],
                     "stages": stages,
+                    "shadows": shadows,
                 }
             )
     bt = ctx.q(f"""
@@ -127,4 +190,8 @@ def track_record(ctx: Ctx, today: date, model_version: str, names: dict[str, str
     backtest: dict[str, dict[str, float]] = {}
     for b in bt.itertuples():
         backtest.setdefault(b.stage, {})[b.metric] = round(float(b.value), 3)
-    return {"races": races[::-1], "summary": summarise(races, backtest)}
+    return {
+        "races": races[::-1],
+        "summary": summarise(races, backtest),
+        "models": compare_models(races),
+    }

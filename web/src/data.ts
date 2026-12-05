@@ -208,4 +208,8 @@ export interface TrackStage {
 export interface TrackRecord {
   races: { race: string; race_date: string; winner: string; podium: string[]; stages: TrackStage[] }[];
   summary: Record<string, { races: number; favourite_won: number; podium_hits_pct: number; log_loss_win: number; backtest: Record<string, number> }>;
+  /** per stage: each shadow model vs the published forecast, on the races both were scored */
+  models?: Record<string, ModelDuel[]>;
 }
+export interface DuelSide { favourite_won: number; podium_hits_pct: number; log_loss_win: number }
+export interface ModelDuel { model_version: string; races: number; shadow: DuelSide; published: DuelSide }

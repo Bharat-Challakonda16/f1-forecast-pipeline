@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from f1_forecast.predict import track_record as tr
 from f1_forecast.predict.track_record import actual_ranks, score_stage, summarise
 
 IDS = [f"d{i}" for i in range(12)]
@@ -59,3 +60,32 @@ def test_summary_per_stage_with_backtest_reference():
         "backtest": {"log_loss_win": 1.6},
     }
     assert s["post_quali"]["races"] == 1 and "post_practice" not in s
+
+
+def test_compare_models_head_to_head_on_shared_races():
+    def s(stage, mv, hit, ll):
+        return {
+            "stage": stage,
+            "model_version": mv,
+            "winner_hit": hit,
+            "podium_hits": 2,
+            "log_loss_win": ll,
+        }
+
+    races = [
+        {
+            "stages": [s("post_quali", "sim_v12", True, 1.0)],
+            "shadows": [
+                s("post_quali", "sim_v11", False, 2.0),
+                s("post_quali", "ai_v1", True, 0.5),
+            ],
+        },
+        {
+            "stages": [s("post_quali", "sim_v12", False, 3.0)],
+            "shadows": [s("post_quali", "sim_v11", False, 1.0)],
+        },  # no AI here
+    ]
+    out = {r["model_version"]: r for r in tr.compare_models(races)["post_quali"]}
+    assert set(out) == {"sim_v11", "ai_v1"}
+    assert out["ai_v1"]["races"] == 1 and out["ai_v1"]["published"]["log_loss_win"] == 1.0
+    assert out["sim_v11"]["races"] == 2 and out["sim_v11"]["published"]["log_loss_win"] == 2.0
