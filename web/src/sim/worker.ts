@@ -31,7 +31,7 @@ async function boot() {
   py.runPython("import sys; sys.path.insert(0, '/lib')");
   const mod = py.pyimport("f1_forecast.sim.web");
   const web: Record<string, PyProxy> = {};
-  for (const fn of ["load", "whatif", "replay", "rules_effects", "rules_teams", "rules_race"])
+  for (const fn of ["load", "whatif", "replay", "predicted", "rules_effects", "rules_teams", "rules_race"])
     web[fn] = mod[fn];
   const info = web.load.call(null, inputs, rules) as string;
   report("");

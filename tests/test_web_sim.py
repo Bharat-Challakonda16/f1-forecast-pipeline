@@ -100,3 +100,25 @@ def test_replay_winners_follow_the_published_chances():
     share_b = sum(web.winner(r) == "b" for r in picked) / len(picked)
     assert len(picked) == 100 and 0.6 < share_b < 0.8  # 20% in the simulations -> ~70%
     assert web.pick_replays(reps, {}) is reps
+
+
+def test_predicted_race_matches_the_forecast():
+    ids = ["a", "b", "c", "d"]
+    reps = [
+        {"driver_ids": ids, "final": [2, 1, 3, 4]},  # b wins
+        {"driver_ids": ids, "final": [1, 4, 3, 2]},  # a wins, podium a d c
+        {"driver_ids": ids, "final": [1, 2, 3, 4]},  # a wins, podium a b c: our order
+    ]
+    pub = {
+        "a": {"p_win": 0.5, "p_podium": 0.9},
+        "b": {"p_win": 0.3, "p_podium": 0.8},
+        "c": {"p_win": 0.15, "p_podium": 0.7},
+        "d": {"p_win": 0.05, "p_podium": 0.6},
+    }
+    assert web.predicted_index(reps, pub) == 2
+    assert web.predicted_index(reps, {}) == 0
+
+
+def test_predicted_replay_is_served(info):
+    i = json.loads(web.predicted())["i"]
+    assert json.loads(web.replay(i))["winner"]

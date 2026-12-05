@@ -20,6 +20,7 @@ interface Replay {
   wet: boolean;
   lines: { lap: number; text: string }[];
   events: unknown[];
+  winner?: string;
 }
 
 const LAP_SECONDS = 1.1; // real seconds per race lap while playing
@@ -78,11 +79,16 @@ export default function Watch() {
   }, [rep]);
   const lapTime = rep?.base_lap_s ?? 90;
 
-  const newRace = async () => {
+  const [kind, setKind] = useState<"predicted" | "possible">("predicted");
+  const newRace = async (which: "predicted" | "possible") => {
     setBusy(true);
     setPlaying(false);
     try {
-      const r = await call<Replay>("replay", Math.floor(Math.random() * 200));
+      let i = Math.floor(Math.random() * 200);
+      if (which === "predicted") i = (await call<{ i: number }>("predicted")).i;
+      else if (rep && i === rep.i) i = (i + 1) % 200;
+      setKind(which);
+      const r = await call<Replay>("replay", i);
       setRep(r);
       setClock(0);
       setAiLines(null);
@@ -146,8 +152,11 @@ export default function Watch() {
       ) : (
         <>
           <div className="row-actions">
-            <button className="btn primary" onClick={newRace} disabled={busy}>
-              {busy ? <><span className="spinner" aria-hidden />Simulating…</> : rep ? "Simulate another race" : "Simulate a race"}
+            <button className="btn primary" onClick={() => newRace("predicted")} disabled={busy}>
+              {busy ? <><span className="spinner" aria-hidden />Simulating…</> : "▶ Our predicted race"}
+            </button>
+            <button className="btn" onClick={() => newRace("possible")} disabled={busy}>
+              Another possible race
             </button>
             {rep && (
               <button className="btn" onClick={() => { if (finished) setClock(0); setPlaying(!playing); }}>
@@ -164,6 +173,7 @@ export default function Watch() {
 
           {rep && (
             <>
+              <RaceNote kind={kind} rep={rep} rows={rows} />
               <div className="watch-grid">
                 <div className="chart-box track-map">
                   <div className="map-head">
@@ -257,5 +267,23 @@ export default function Watch() {
         </>
       )}
     </>
+  );
+}
+
+/** How the race on screen relates to the published forecast. */
+function RaceNote({ kind, rep, rows }: { kind: "predicted" | "possible"; rep: Replay; rows: NextRace["forecasts"][string] }) {
+  const fav = [...rows].sort((a, b) => b.p_win - a.p_win)[0];
+  const w = rows.find((r) => r.driver_id === rep.winner);
+  const name = rep.drivers.find((d) => d.id === rep.winner)?.name ?? w?.full_name ?? "";
+  if (!w) return null;
+  const pct = `${Math.round(100 * w.p_win)}%`;
+  return (
+    <p className="notice">
+      {kind === "predicted" && fav?.driver_id === rep.winner ? (
+        <>Our predicted race: <strong>{name}</strong> wins, as in our forecast ({pct} to win).</>
+      ) : (
+        <>One possible race: <strong>{name}</strong> wins this one. In our forecast {name} wins {pct} of races{fav && fav.driver_id !== rep.winner ? <>; our favourite is {fav.full_name} ({Math.round(100 * fav.p_win)}%)</> : null}.</>
+      )}
+    </p>
   );
 }

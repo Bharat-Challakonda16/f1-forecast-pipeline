@@ -198,13 +198,47 @@ def pick_replays(reps: list[dict], published: dict, seed: int = 7) -> list[dict]
     return [reps[i] for i in idx]
 
 
-def replay(i: int) -> str:
-    """One of REPLAYS simulated races, lap by lap, with template commentary."""
+def predicted_index(reps: list[dict], published: dict) -> int:
+    """The simulated race that best matches the published forecast: our favourite wins,
+    then as many of our top 3 on the podium as possible (in our order), then the closest
+    finishing order to ours. Without published chances, the first race."""
+    pub = {d: v.get("p_win", 0.0) for d, v in (published or {}).items()}
+    if not reps or not pub:
+        return 0
+    order = sorted(
+        pub, key=lambda d: -(published[d].get("p_win", 0) + published[d].get("p_podium", 0) / 10)
+    )
+    our_rank = {d: k for k, d in enumerate(order)}
+    top3 = order[:3]
+
+    def fit(rep: dict) -> tuple:
+        ids, final = rep["driver_ids"], rep["final"]
+        finish = [ids[i] for i in sorted(range(len(ids)), key=lambda i: final[i])]
+        same_spot = sum(a == b for a, b in zip(finish[:3], top3, strict=False))
+        on_podium = len(set(finish[:3]) & set(top3))
+        dist = sum(abs(k - our_rank.get(d, len(order))) for k, d in enumerate(finish[:10]))
+        return (finish[0] == order[0], on_podium, same_spot, -dist)
+
+    return max(range(len(reps)), key=lambda i: fit(reps[i]))
+
+
+def _replays() -> list[dict]:
     b = _bundle()
     if "replays" not in _state:
         reps = run(b, REPLAYS, replays=REPLAYS).races[b.stage].replays
         _state["replays"] = pick_replays(reps, b.published)
-    reps = _state["replays"]
+    return _state["replays"]
+
+
+def predicted() -> str:
+    """Index of the replay that plays out our forecast (see ``predicted_index``)."""
+    return _out({"i": predicted_index(_replays(), _bundle().published)})
+
+
+def replay(i: int) -> str:
+    """One of REPLAYS simulated races, lap by lap, with template commentary."""
+    b = _bundle()
+    reps = _replays()
     rep = reps[int(i) % len(reps)]
     ids = rep["driver_ids"]
     n = len(ids)
@@ -255,6 +289,7 @@ def replay(i: int) -> str:
             "events": events,
             "lines": [{"lap": lap, "text": t} for lap, t in plain_lines(events)],
             "n": n,
+            "winner": winner(rep),
         }
     )
 
