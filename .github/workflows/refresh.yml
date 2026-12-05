@@ -60,11 +60,12 @@ jobs:
       max_minutes: "60"
     secrets: inherit
 
-  # Only when new data was loaded (or forced): a forecast without it would move the
-  # published time past the session, and the session would never trigger a refresh again.
+  # Skipped only when nothing new was loaded AND a finished session isn't published yet:
+  # a forecast without its data would move the published time past the session, and it
+  # would never trigger a refresh again. (Data a scheduled ingest loaded earlier counts.)
   build:
     needs: ingest
-    if: inputs.force || needs.ingest.outputs.landed != '0'
+    if: inputs.force || needs.ingest.outputs.landed != '0' || needs.ingest.outputs.pending == '0'
     uses: ./.github/workflows/build_silver.yml
     secrets: inherit
 

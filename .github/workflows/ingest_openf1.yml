@@ -18,6 +18,9 @@ on:
       landed:
         description: "Sessions loaded into bronze by this run (0 = nothing new)"
         value: ${{ jobs.ingest.outputs.landed }}
+      pending:
+        description: "Finished sessions OpenF1 hasn't published yet"
+        value: ${{ jobs.ingest.outputs.pending }}
   schedule:
     # Every 6 hours: finishes the backfill within a day, then picks up each session
     # (practice, qualifying, race) a few hours after it ends.
@@ -36,6 +39,7 @@ jobs:
     timeout-minutes: 355
     outputs:
       landed: ${{ steps.land.outputs.landed }}
+      pending: ${{ steps.land.outputs.pending }}
     env:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}

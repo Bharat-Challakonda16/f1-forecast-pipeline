@@ -3,7 +3,7 @@ import { post, useAi } from "../api";
 import { PositionsChart } from "../charts";
 import { type NextRace, type Tracks, useData } from "../data";
 import { call, useSim } from "../sim/client";
-import { outlinePath, pointAt } from "../ui";
+import { outlinePath, pitPath, pointAt } from "../ui";
 import SimStatus from "./SimStatus";
 
 interface Replay {
@@ -72,6 +72,24 @@ export default function Watch() {
   const code = (id: string, name: string) => rows.find((r) => r.driver_id === id)?.code ?? name.split(" ").slice(-1)[0].slice(0, 3).toUpperCase();
   const outline = race ? tracks?.outlines?.[race.event.circuit_id] : undefined;
   const geo = useMemo(() => (outline ? outlinePath(outline, 1000, 60, true) : null), [outline]);
+  const pit = useMemo(() => (geo && outline?.pit ? pitPath(geo, outline.pit) : null), [geo, outline]);
+  // the laps each car pits at the end of (rep.pits[lap] lists the cars, by index)
+  const pitLaps = useMemo(() => {
+    const m = new Map<number, number[]>();
+    rep?.pits?.forEach((cars, lap) => cars.forEach((d) => m.set(d, [...(m.get(d) ?? []), lap])));
+    return m;
+  }, [rep]);
+  /** A car's map position: through the pit lane while it stops, else on the track. */
+  const carAt = (d: number, p: number): [number, number] => {
+    if (pit && geo) {
+      const span = (((pit.exit - pit.entry) % 1) + 1) % 1 || 1;
+      for (const lap of pitLaps.get(d) ?? []) {
+        const start = lap - 1 + pit.entry;
+        if (p >= start && p <= start + span) return pit.at((p - start) / span);
+      }
+    }
+    return pointAt(geo!, p);
+  };
 
   // race clock: the leader's race time; ends when the leader takes the flag
   const endTime = useMemo(() => {
@@ -195,6 +213,7 @@ export default function Watch() {
                   {geo ? (
                     <svg viewBox={`${geo.box.x} ${geo.box.y} ${geo.box.w} ${geo.box.h}`} role="img" aria-label={`Track map, lap ${lapIdx}`}>
                       <path d={geo.d} className="track-line-under" />
+                      {pit && <path d={pit.d} className="pit-line" aria-label="Pit lane" />}
                       <path d={geo.d} className="track-line thin" />
                       <circle cx={geo.pts[0][0]} cy={geo.pts[0][1]} r={14} className="track-sf" />
                       {(() => {
@@ -203,7 +222,7 @@ export default function Watch() {
                         const placed = order
                           .map((d) => ({ d, p: prog[d] }))
                           .filter((x): x is { d: number; p: number } => x.p != null)
-                          .map((x) => ({ ...x, xy: pointAt(geo, x.p) }));
+                          .map((x) => ({ ...x, xy: carAt(x.d, x.p) }));
                         const labelled: [number, number][] = [];
                         const show = new Set<number>();
                         for (const c of placed) {

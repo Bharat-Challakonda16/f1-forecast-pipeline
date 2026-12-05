@@ -178,8 +178,10 @@ export interface DriverProfile {
   career?: CareerRow[];
 }
 
+/** The pit lane (metres, same coordinates as the outline); entry / exit as lap fractions. */
+export interface PitLane { x: number[]; y: number[]; entry_f: number; exit_f: number }
 export interface Tracks {
-  outlines: Record<string, { season: number; length_m: number; x: number[]; y: number[] }>;
+  outlines: Record<string, { season: number; length_m: number; x: number[]; y: number[]; pit?: PitLane }>;
   locations: Record<string, { lat: number; lon: number; name: string; country: string }>;
 }
 

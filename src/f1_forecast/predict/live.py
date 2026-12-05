@@ -418,7 +418,18 @@ def tracks_data(ctx: Ctx) -> dict:
     except Exception as exc:
         log.warning("tracks data: %s", exc)
         return {}
-    return tracks_payload(models, circuits)
+    try:  # pit lanes: positions around race pit stops, same circuit and season as the outline
+        pits = ctx.q(f"""
+            SELECT p.circuit_id, p.season, p.car_number, p.lap, p.dt, p.x, p.y
+            FROM {CATALOG}.gold.race_pit_positions p
+            JOIN (SELECT circuit_id, max(season) AS season FROM {CATALOG}.gold.track_models
+                  GROUP BY 1) t ON t.circuit_id = p.circuit_id AND t.season = p.season""")
+        for c in ("season", "car_number", "lap", "dt", "x", "y"):
+            pits[c] = pd.to_numeric(pits[c])
+    except Exception as exc:  # no pit lanes is fine
+        log.warning("pit lanes: %s", exc)
+        pits = None
+    return tracks_payload(models, circuits, pits=pits)
 
 
 ENSEMBLE_VERSION = "sim_v12"

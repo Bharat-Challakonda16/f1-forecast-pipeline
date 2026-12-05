@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 TRACK_POINTS = 260
@@ -54,11 +55,76 @@ def _teams(v: Any) -> list[str]:
     return [str(x) for x in v]
 
 
+PIT_OFF_M = 6.0  # samples farther than this from the racing line are in the pit lane
+PIT_POINTS = 60
+UNIT_M = 0.1  # position units: tenths of a metre
+
+
+def pit_lane(
+    pos: pd.DataFrame, track: pd.DataFrame, min_stops: int = 3, min_run_m: float = 150
+) -> dict | None:
+    """The pit lane as a polyline, from race pit stops at one circuit.
+
+    ``pos``: car_number, lap, dt, x, y (raw units) around each stop; ``track``: the outline
+    (s_m, x_m, y_m, metres, full resolution, same coordinates). Each stop's run of samples
+    well off the racing line, in time order, is resampled by distance; the median over
+    stops is the lane, joined to the track 40 m before entry and after exit. Returns x, y
+    (metres) and the entry / exit as fractions of the lap; None with too few stops."""
+    t = track.sort_values("s_m")
+    tx, ty, ts = (t[c].to_numpy(float) for c in ("x_m", "y_m", "s_m"))
+    length = float(ts[-1] + np.hypot(tx[0] - tx[-1], ty[0] - ty[-1]))
+    runs = []
+    for _, g in pos.sort_values("dt").groupby(["car_number", "lap"]):
+        x = g["x"].to_numpy(float) * UNIT_M
+        y = g["y"].to_numpy(float) * UNIT_M
+        off = np.sqrt(((x[:, None] - tx) ** 2 + (y[:, None] - ty) ** 2).min(axis=1)) > PIT_OFF_M
+        best, start = (0, 0), None  # the longest run of consecutive off-line samples
+        for i, o in enumerate([*off, False]):
+            if o and start is None:
+                start = i
+            elif not o and start is not None:
+                if i - start > best[1] - best[0]:
+                    best = (start, i)
+                start = None
+        rx, ry = x[best[0] : best[1]], y[best[0] : best[1]]
+        if len(rx) < 10:
+            continue
+        d = np.r_[0, np.cumsum(np.hypot(np.diff(rx), np.diff(ry)))]
+        if d[-1] < min_run_m:
+            continue
+        f = np.linspace(0, d[-1], PIT_POINTS)
+        runs.append(np.c_[np.interp(f, d, rx), np.interp(f, d, ry)])
+    if len(runs) < min_stops:
+        return None
+    lane = np.median(np.stack(runs), axis=0)
+
+    def near(p: np.ndarray) -> float:
+        return float(ts[np.argmin((tx - p[0]) ** 2 + (ty - p[1]) ** 2)])
+
+    def at(s: float) -> list[float]:
+        s %= length
+        return [float(np.interp(s, ts, tx)), float(np.interp(s, ts, ty))]
+
+    s_in, s_out = near(lane[0]) - 40, near(lane[-1]) + 40
+    pts = [at(s_in), *lane.tolist(), at(s_out)]
+    return {
+        "x": [round(p[0]) for p in pts],
+        "y": [round(p[1]) for p in pts],
+        "entry_f": round((s_in % length) / length, 4),
+        "exit_f": round((s_out % length) / length, 4),
+        "stops": len(runs),
+    }
+
+
 def tracks_payload(
-    models: pd.DataFrame, circuits: pd.DataFrame, points: int = TRACK_POINTS
+    models: pd.DataFrame,
+    circuits: pd.DataFrame,
+    points: int = TRACK_POINTS,
+    pits: pd.DataFrame | None = None,
 ) -> dict:
     """Circuit outlines for the track maps (latest season per circuit, ~``points`` x/y
-    points in metres, starting at the start/finish line) plus every circuit's location."""
+    points in metres, starting at the start/finish line) plus every circuit's location.
+    ``pits`` (gold.race_pit_positions for the outline's season) adds the pit lane."""
     out: dict[str, dict] = {"outlines": {}, "locations": {}}
     m = models.copy()
     for c in ("season", "i", "x_m", "y_m", "s_m"):
@@ -73,6 +139,11 @@ def tracks_payload(
             "x": [round(float(v)) for v in g2["x_m"]],
             "y": [round(float(v)) for v in g2["y_m"]],
         }
+        if pits is not None and not pits.empty:
+            p = pits[(pits["circuit_id"] == cid) & (pits["season"] == g["season"].iloc[0])]
+            lane = pit_lane(p, g) if not p.empty else None
+            if lane:
+                out["outlines"][str(cid)]["pit"] = lane
     for r in circuits.itertuples():
         if pd.notna(r.latitude) and pd.notna(r.longitude):
             out["locations"][str(r.circuit_id)] = {

@@ -144,3 +144,27 @@ def test_podium_why_facts_compare_neighbours():
     assert f["driver_behind"]["driver"] == "C"
     assert f["best_traits_by_grid_rank"][0]["grid_rank"] == 2
     assert podium_why_facts(race, "post_quali", 3, traits)["this_driver_is"] == "third favourite"
+
+
+def test_pit_lane_traced_from_stops():
+    import numpy as np
+
+    from f1_forecast.predict.careers import pit_lane
+
+    # a square-ish track 1000 m round (metres); pit lane 15 m inside the straight y = 0
+    s = np.arange(0, 1000, 5.0)
+    x = np.where(s < 250, s, np.where(s < 500, 250, np.where(s < 750, 750 - s, 0)))
+    y = np.where(s < 250, 0, np.where(s < 500, s - 250, np.where(s < 750, 250, 1000 - s)))
+    track = pd.DataFrame({"s_m": s, "x_m": x, "y_m": y})
+    rows = []
+    for car in range(5):
+        for k, px in enumerate(np.arange(-20, 230, 2.0)):
+            off = 15 if 20 <= px <= 200 else 0  # on track before and after the lane
+            rows.append({"car_number": car, "lap": 10, "dt": k, "x": px * 10, "y": off * 10})
+    lane = pit_lane(pd.DataFrame(rows), track)
+    assert lane and lane["stops"] == 5
+    mid = len(lane["y"]) // 2
+    assert 13 <= lane["y"][mid] <= 17  # the lane, not the straight
+    for i in (0, -1):  # joined to the track at both ends
+        assert np.hypot(x - lane["x"][i], y - lane["y"][i]).min() < 1
+    assert pit_lane(pd.DataFrame(rows[:10]), track) is None  # too few stops

@@ -2,7 +2,7 @@
 // track outlines.
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { pct } from "./components";
-import type { AiText, Tracks } from "./data";
+import type { AiText, PitLane, Tracks } from "./data";
 
 // ------------------------------------------------------------------ image slots
 // Images are optional files the site owner places in web/public/img (see docs/site.md):
@@ -205,6 +205,11 @@ export function outlinePath(o: Tracks["outlines"][string], size = 1000, pad = 30
   const ox = pad + (size - 2 * pad - w * s) / 2, oy = pad + (size - 2 * pad - h * s) / 2;
   const pts = X.map((x, i) => [ox + (x - minX) * s, oy + (maxY - Y[i]) * s] as [number, number]);
   const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join("") + "Z";
+  // the same transform for other points in the outline's coordinates (the pit lane)
+  const tf = (x: number, y: number): [number, number] => {
+    const [xx, yy] = landscape && tall ? [y, -x] : [x, y];
+    return [ox + (xx - minX) * s, oy + (maxY - yy) * s];
+  };
   // cumulative distance along the outline, for placing cars by lap fraction
   const cum = [0];
   for (let i = 1; i <= pts.length; i++) {
@@ -213,7 +218,39 @@ export function outlinePath(o: Tracks["outlines"][string], size = 1000, pad = 30
   }
   // the box the track actually uses (for a tight viewBox)
   const box = { x: ox - pad, y: oy - pad, w: w * s + 2 * pad, h: h * s + 2 * pad };
-  return { d, pts, cum, box };
+  return { d, pts, cum, box, tf };
+}
+
+/** The pit lane on a map from ``outlinePath``: drawn at least ``gap`` map units off the
+ *  track (the real lane is only ~13 m away, thinner than the drawn track), joined to the
+ *  track at both ends. Returns the path and a point-at(u) for u in 0..1 along it. */
+export function pitPath(g: ReturnType<typeof outlinePath>, pit: PitLane, gap = 30) {
+  const raw = pit.x.map((x, i) => g.tf(x, pit.y[i]));
+  const n = raw.length;
+  const pts = raw.map(([x, y], i) => {
+    if (i === 0 || i === n - 1) return [x, y] as [number, number];
+    let best = 0, bd = Infinity;
+    for (let k = 0; k < g.pts.length; k++) {
+      const dd = (g.pts[k][0] - x) ** 2 + (g.pts[k][1] - y) ** 2;
+      if (dd < bd) { bd = dd; best = k; }
+    }
+    const [qx, qy] = g.pts[best];
+    const len = Math.sqrt(bd);
+    if (len < 1) return [x, y] as [number, number];
+    const want = Math.max(len, gap * Math.min(1, i / 4, (n - 1 - i) / 4)); // ease in and out
+    return [qx + ((x - qx) * want) / len, qy + ((y - qy) * want) / len] as [number, number];
+  });
+  const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join("");
+  const cum = [0];
+  for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const at = (u: number): [number, number] => {
+    const t = Math.min(1, Math.max(0, u)) * cum[n - 1];
+    let k = 1;
+    while (k < n - 1 && cum[k] < t) k++;
+    const v = (t - cum[k - 1]) / Math.max(1e-9, cum[k] - cum[k - 1]);
+    return [pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * v, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * v];
+  };
+  return { d, at, entry: pit.entry_f, exit: pit.exit_f };
 }
 
 /** A point on the outline at lap fraction f (0 = start/finish). */

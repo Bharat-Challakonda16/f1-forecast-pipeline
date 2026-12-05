@@ -323,6 +323,9 @@ def main(argv: list[str] | None = None) -> None:
     if out := os.environ.get("GITHUB_OUTPUT"):
         with open(out, "a", encoding="utf-8") as f:
             f.write(f"landed={summary['sessions_to_load']}\n")
+            # finished sessions OpenF1 hasn't published yet: the weekend refresh waits for
+            # them rather than forecasting without their data
+            f.write(f"pending={len(summary.get('sessions_not_published_yet') or [])}\n")
 
 
 if __name__ == "__main__":
