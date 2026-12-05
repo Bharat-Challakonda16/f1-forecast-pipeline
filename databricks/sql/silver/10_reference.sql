@@ -317,15 +317,28 @@ known AS (
 name_match AS (
   SELECT first_key, last_key, min(driver_id) AS driver_id, count(*) AS n
   FROM known GROUP BY ALL
+),
+-- A race weekend's own entry list only arrives after the weekend, so practice in the
+-- meantime is matched by this season's race car numbers (and the same code). Names alone
+-- can differ between feeds ("Andrea Kimi" vs "Kimi" Antonelli). Reserve drivers in FP1
+-- use their own numbers, so they don't match a race driver.
+season_number AS (
+  SELECT e.season, e.car_number, max_by(e.driver_id, e.round) AS driver_id,
+         max_by(d.code, e.round) AS code
+  FROM ${catalog}.silver.entries e
+  LEFT JOIN ${catalog}.silver.drivers d ON d.driver_id = e.driver_id
+  WHERE e.is_race_entry
+  GROUP BY e.season, e.car_number
 )
 SELECT
   o.session_id, o.season, o.round, o.car_number,
   coalesce(
-    e.driver_id, dj.driver_id, nm.driver_id,
+    e.driver_id, sn.driver_id, dj.driver_id, nm.driver_id,
     regexp_replace(concat(o.first_key, '_', o.last_key), '[^a-z0-9_]', '_')
   ) AS driver_id,
   CASE
     WHEN e.driver_id IS NOT NULL THEN 'jolpica_entry'
+    WHEN sn.driver_id IS NOT NULL THEN 'season_car_number'
     WHEN dj.driver_id IS NOT NULL THEN 'fastf1_driver_id'
     WHEN nm.driver_id IS NOT NULL THEN 'name_match'
     ELSE 'generated'
@@ -335,11 +348,14 @@ SELECT
 FROM one o
 LEFT JOIN ${catalog}.silver.entries e
   ON e.season = o.season AND e.round = o.round AND e.car_number = o.car_number
+LEFT JOIN season_number sn
+  ON sn.season = o.season AND sn.car_number = o.car_number AND e.driver_id IS NULL
+ AND (o.code IS NULL OR sn.code IS NULL OR o.code = sn.code)
 LEFT JOIN ${catalog}.silver.drivers dj ON dj.driver_id = o.src_driver_id
 LEFT JOIN name_match nm ON nm.first_key = o.first_key AND nm.last_key = o.last_key AND nm.n = 1
 -- Entries with no identity at all (OpenF1 2023 Hungary FP1 lists support-series cars by
 -- 3-letter code only) are not F1 drivers.
-WHERE coalesce(e.driver_id, dj.driver_id, nm.driver_id, o.first_key, o.last_key) IS NOT NULL;
+WHERE coalesce(e.driver_id, sn.driver_id, dj.driver_id, nm.driver_id, o.first_key, o.last_key) IS NOT NULL;
 
 -- Practice-only drivers Jolpica doesn't know (e.g. 2018 FP1 test drivers) join silver.drivers
 -- with a generated id so every lap has a valid driver.
