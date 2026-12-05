@@ -34,6 +34,8 @@ dev = [
 fastf1 = ["fastf1>=3.9.2"]
 # Bayesian feature models (Phase 2): run on CI / locally for samples.
 models = ["pymc>=5.20", "nutpie>=0.16", "arviz>=0.20"]
+# Ensemble members next to the simulator (gradient boosting).
+ensemble = ["lightgbm>=4.5"]
 # Streamlit app (Phase 4); keep in sync with app/requirements.txt (used by Streamlit Cloud).
 app = ["streamlit==1.67.0"]
 # AI-written texts (race brief, reviews, title scenarios, driver cards).

@@ -1,0 +1,62 @@
+{
+ "version": "ens_v1",
+ "fitted_on": [
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "stages": {
+  "pre_weekend": {
+   "win_sharpen": {
+    "sim": 1.9072,
+    "gbm": 0.8396
+   },
+   "win_weights": {
+    "sim": 0.6,
+    "gbm": 0.4
+   },
+   "podium_sim_weight": 0.7,
+   "fit_win_log_loss": 1.4435,
+   "pole": {
+    "sim_weight": 0.529,
+    "sim_sharpen": 2.2264,
+    "gbm_sharpen": 0.3929,
+    "fit_log_loss": 1.7162
+   }
+  },
+  "post_practice": {
+   "win_sharpen": {
+    "sim": 1.4864,
+    "gbm": 0.8893
+   },
+   "win_weights": {
+    "sim": 0.3,
+    "gbm": 0.7
+   },
+   "podium_sim_weight": 0.5,
+   "fit_win_log_loss": 1.4073,
+   "pole": {
+    "sim_weight": 0.4779,
+    "sim_sharpen": 2.1734,
+    "gbm_sharpen": 0.6656,
+    "fit_log_loss": 1.5709
+   }
+  },
+  "post_quali": {
+   "win_sharpen": {
+    "sim": 1.2656,
+    "gbm": 0.9319,
+    "elo": 1.0161
+   },
+   "win_weights": {
+    "sim": 0.35,
+    "gbm": 0.4,
+    "elo": 0.25
+   },
+   "podium_sim_weight": 0.6,
+   "fit_win_log_loss": 1.0699
+  }
+ }
+}

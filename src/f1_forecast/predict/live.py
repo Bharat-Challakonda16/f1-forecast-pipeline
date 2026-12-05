@@ -421,6 +421,31 @@ def tracks_data(ctx: Ctx) -> dict:
     return tracks_payload(models, circuits)
 
 
+ENSEMBLE_VERSION = "sim_v12"
+
+
+def ensemble_forecast(ev, info: dict, bundle, pred: pd.DataFrame) -> pd.DataFrame:
+    """The simulator's chances blended with the gradient-boosting and Elo models
+    (``ensemble/live.py``); this weekend's grid and qualifying gaps come from the bundle."""
+    from f1_forecast.ensemble import live as ens
+    from f1_forecast.ensemble.evaluate import load as load_tables
+
+    ids = ev.drivers["driver_id"].tolist()
+    grid = (
+        dict(zip(ids, np.asarray(bundle.grid, float), strict=True))
+        if bundle.grid is not None
+        else None
+    )
+    gap = None
+    if bundle.quali_pct is not None:  # % from the median -> % from the fastest
+        qp = pd.Series(bundle.quali_pct).astype(float)
+        gap = (qp - qp.min()).dropna().to_dict()
+    log.info("ensemble: blending the simulator with gradient boosting and Elo")
+    return ens.apply(
+        pred, load_tables(None), info, ev.drivers[["driver_id", "constructor_id"]], grid, gap
+    )
+
+
 def accuracy(ctx: Ctx) -> list[dict]:
     a = ctx.q(f"""
         SELECT season, stage, method, metric, value, n_events FROM {CATALOG}.gold.backtest_results
@@ -464,6 +489,11 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
 
     news = weekend_news(ctx, info["season"], info["round"])
     ev, wf, pred, bundle = forecast_next(ctx, info, today, sims, known_penalties(news))
+    sim_pred, version = pred.copy(), MODEL_VERSION
+    try:  # the ensemble (sim_v12); on any problem the simulator's chances are published
+        pred, version = ensemble_forecast(ev, info, bundle, pred), ENSEMBLE_VERSION
+    except Exception as exc:
+        log.warning("ensemble failed, publishing the simulator's chances: %s", exc)
     stages = [s for s in STAGE_LABELS if s in set(pred["stage"])]
     latest = stages[-1]
     named = with_names(pred, dn, tn)
@@ -571,7 +601,7 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
     meta = {
         "generated_at": created.isoformat(timespec="seconds") + "Z",
         "today": str(today),
-        "model_version": MODEL_VERSION,
+        "model_version": version,
         "sims": sims,
         "data_cutoff": str(today),
         "event": f"{info['season']} round {info['round']}: {info['event_name']}",
@@ -598,37 +628,49 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
         )
         (out / f"{name}.json").write_text(text, encoding="utf-8")
 
-    # versioned record of what we predicted, when
-    p = pred.copy()
-    p["season"], p["round"], p["data_cutoff"] = info["season"], info["round"], today
-    p["circuit_id"] = info["circuit_id"]
-    p["pass_k"], p["slipstream"] = wf.pass_k, wf.slipstream
-    p["snapshot_id"] = (
-        "live:" + p["stage"] + f":{info['season']}_{info['round']:02d}:{today}:{MODEL_VERSION}"
+    # versioned record of what we predicted, when: the published chances ("live:") and,
+    # when the ensemble published, the simulator's own as a shadow for comparison
+    def record(frame: pd.DataFrame, prefix: str, model: str) -> pd.DataFrame:
+        p = frame.copy()
+        p["season"], p["round"], p["data_cutoff"] = info["season"], info["round"], today
+        p["circuit_id"] = info["circuit_id"]
+        p["pass_k"], p["slipstream"] = wf.pass_k, wf.slipstream
+        p["snapshot_id"] = (
+            f"{prefix}:" + p["stage"] + f":{info['season']}_{info['round']:02d}:{today}:{model}"
+        )
+        p["model_version"], p["created_at"] = model, created
+        keep = [
+            "snapshot_id",
+            "model_version",
+            "stage",
+            "season",
+            "round",
+            "circuit_id",
+            "data_cutoff",
+            "created_at",
+            "driver_id",
+            "constructor_id",
+            *[c for c in DRIVER_COLS if c.startswith(("p_", "expected_"))],
+            "p_front_row",
+            "p_top10",
+            "pass_k",
+            "slipstream",
+            "p_wet_quali",
+            "p_wet_race",
+            "track_temp_c",
+        ]
+        return p[[c for c in dict.fromkeys(keep) if c in p.columns]]
+
+    rows = [record(pred, "live", version)]
+    if version != MODEL_VERSION:
+        rows.append(record(sim_pred, "shadow", MODEL_VERSION))
+    store(
+        ctx,
+        pd.concat(rows, ignore_index=True),
+        "predictions",
+        ["snapshot_id", "driver_id"],
+        f"live_{today}",
     )
-    p["model_version"], p["created_at"] = MODEL_VERSION, created
-    keep = [
-        "snapshot_id",
-        "model_version",
-        "stage",
-        "season",
-        "round",
-        "circuit_id",
-        "data_cutoff",
-        "created_at",
-        "driver_id",
-        "constructor_id",
-        *[c for c in DRIVER_COLS if c.startswith(("p_", "expected_"))],
-        "p_front_row",
-        "p_top10",
-        "pass_k",
-        "slipstream",
-        "p_wet_quali",
-        "p_wet_race",
-        "track_temp_c",
-    ]
-    p = p[[c for c in dict.fromkeys(keep) if c in p.columns]]
-    store(ctx, p, "predictions", ["snapshot_id", "driver_id"], f"live_{today}")
     meta["seconds"] = round(time.monotonic() - t0)
     return meta
 

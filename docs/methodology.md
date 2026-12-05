@@ -485,3 +485,37 @@ is not yet a way to test it.
   Fast sweepers are covered by the straight-line and high-speed-track measures instead.
 - **Track status per lap** for 2023+ is reconstructed from race-control messages, not
   recorded directly.
+
+## Ensemble (sim_v12)
+
+The published chances blend three models (`src/f1_forecast/ensemble/`):
+
+| Model | What it is |
+|---|---|
+| Simulator (sim_v11) | The Bayesian models plus the lap-by-lap race simulation above |
+| Gradient boosting | LightGBM on recent form, standings, circuit history, Elo ratings, practice pace (tyre-corrected) and, after qualifying, the grid and qualifying gap; trained only on earlier seasons |
+| Elo | Driver and team ratings from results, faster after rule changes and early in a season |
+
+- **Confidence dials.** Each model's win chances are sharpened or softened (p^a) before
+  blending. The simulator turned out too cautious about clear favourites (a ~1.9 before
+  the weekend).
+- **Weights per stage.** Before the weekend: 60% simulator and 40% gradient boosting
+  (geometric average of win chances). After practice: 30/70. After qualifying: 35/40/25
+  with Elo. Podium and points chances lean on the simulator (70/50/60%).
+- **Pole.** Simulator and gradient boosting mixed (about 50/50) before the weekend and
+  after practice, where practice pace matters most.
+- **How they were chosen.** Each season 2022-2026 predicted with the settings learned on
+  the other four. Averaged per race over all five seasons:
+
+| | Before the weekend | After practice | After qualifying |
+|---|---|---|---|
+| Winner log loss, sim_v11 -> sim_v12 | 1.64 -> 1.48 | 1.66 -> 1.46 | 1.30 -> 1.17 |
+| Favourite won | 41% -> 48% | 44% -> 52% | 58% -> 59% |
+| Pole log loss after practice | | 1.74 -> 1.62 | |
+
+- **Honest caveats.** The settings were chosen on all five seasons, so there is no untouched
+  season left to test them on: live races are the confirmation. A fixed blend learned on
+  2025 alone did worse than the simulator in 2026 (Elo was misled by the rule change).
+- **Safety.** The simulator still runs every time. Its chances are stored as a shadow
+  (`shadow:` snapshots in `gold.predictions`), and if the ensemble fails the simulator's
+  chances are published instead. The labs and race replays still use the simulator alone.

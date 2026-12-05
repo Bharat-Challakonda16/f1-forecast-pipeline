@@ -55,7 +55,7 @@ jobs:
           cache: pip
 
       - name: Install
-        run: pip install ".[models,ai]"
+        run: pip install ".[models,ai,ensemble]"
 
       - name: Forecast
         run: |
