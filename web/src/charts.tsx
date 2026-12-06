@@ -200,11 +200,11 @@ export function PositionsChart({
 
 // ------------------------------------------------------------------ world map
 
-type Ring = [number, number][];
+export type Ring = [number, number][];
 let land: Promise<Ring[]> | null = null;
 
 /** World land outline (Natural Earth 110m via world-atlas), decoded from TopoJSON. */
-function loadLand(): Promise<Ring[]> {
+export function loadLand(): Promise<Ring[]> {
   land ??= fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json")
     .then((r) => r.json())
     .then((topo) => {

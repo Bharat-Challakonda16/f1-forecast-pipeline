@@ -18,6 +18,9 @@ on:
       sims:
         description: "Simulations per stage"
         default: "10000"
+      future:
+        description: "Coming races: run (forecast them again) or reuse (keep the day's)"
+        default: "run"
   workflow_call:  # the weekend refresh
     inputs:
       today:
@@ -26,6 +29,9 @@ on:
       sims:
         type: string
         default: "10000"
+      future:  # the hourly weekend refreshes keep the day's coming-race forecasts
+        type: string
+        default: "reuse"
   schedule:
     - cron: "30 10 * * *"
 
@@ -64,6 +70,20 @@ jobs:
           args="--out site_data --sims ${{ inputs.sims || '10000' }}"
           if [ -n "${{ inputs.today }}" ]; then args="$args --today ${{ inputs.today }}"; fi
           python -m f1_forecast.predict.live $args
+
+      # Early forecasts for every race after the next one (the site's race picker). Slow
+      # (about 15 s a race), so the hourly weekend refreshes reuse the day's file. Never
+      # blocks publishing: on any problem the previous file is kept.
+      - name: Coming races
+        continue-on-error: true
+        run: |
+          git fetch --depth 1 origin data || true
+          if git show origin/data:site_data/future.json > prev_future.json 2>/dev/null; then :; else rm -f prev_future.json; fi
+          if [ "${{ inputs.future }}" = "reuse" ] && [ -f prev_future.json ]; then
+            cp prev_future.json site_data/future.json
+          elif ! python -m f1_forecast.predict.future --out site_data --sims 2000; then
+            if [ -f prev_future.json ]; then cp prev_future.json site_data/future.json; fi
+          fi
 
       # AI texts from the forecast's facts. Never blocks publishing: on any problem the
       # previous texts are kept (or none are shown).

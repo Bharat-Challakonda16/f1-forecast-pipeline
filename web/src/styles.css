@@ -961,6 +961,83 @@ th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; colo
   to { clip-path: circle(150vmax at var(--vt-x, 100%) var(--vt-y, 0)); }
 }
 
+/* ---------------------------------------------------------------- the globe */
+.globe { position: relative; width: 100%; height: 100%; }
+.globe canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+/* the globe always sits in space, in light mode too */
+.globe-intro, .picker-globe { background: radial-gradient(ellipse at 50% 45%, #0c1424 0%, #04060b 70%); }
+
+/* the opening: after the lights, spin to the next race and dive in */
+.globe-intro {
+  position: fixed; inset: 0; z-index: 90;
+  transition: opacity 0.55s ease-in 0.2s;
+}
+.globe-intro.leave { opacity: 0; pointer-events: none; }
+.globe-intro .globe-skip { color: #c9cfdb; border-color: rgba(255, 255, 255, 0.2); }
+.globe-card {
+  position: absolute; left: 0; right: 0; bottom: 12vh; margin-inline: auto; width: max-content; max-width: calc(100vw - 32px);
+  display: grid; justify-items: center; gap: 2px; text-align: center; padding: 12px 22px; border-radius: 8px;
+  background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--brand);
+  opacity: 0; transform: translateY(14px); transition: opacity 0.35s, transform 0.35s cubic-bezier(.2,.8,.2,1);
+}
+.globe-intro.lock .globe-card { opacity: 1; transform: none; }
+.globe-intro.leave .globe-card { opacity: 0; transform: translateY(-8px); transition-duration: 0.25s; }
+.globe-card strong { font-size: clamp(1.2rem, 4vw, 1.7rem); font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; }
+.globe-card span:last-child { color: var(--ink-2); font-size: 0.9rem; }
+.globe-kicker { color: var(--accent-ink); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.globe-skip {
+  position: absolute; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); font: inherit; font-size: 0.85rem; color: var(--ink-2);
+  background: none; border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; cursor: pointer;
+}
+.globe-skip:hover { color: var(--ink); border-color: var(--ink-2); }
+
+/* the "pick another race" button and the race picker */
+.race-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.globe-btn { font-weight: 600; }
+.globe-btn:hover { border-color: var(--brand); }
+.picker {
+  position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--page);
+  animation: picker-in 0.35s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes picker-in { from { opacity: 0; transform: scale(1.04); } }
+.picker-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 20px 8px; }
+.picker-head h2 { margin: 0; }
+.picker-head .caption { margin: 2px 0 0; }
+.picker-close { font: inherit; font-size: 1.1rem; width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
+.picker-close:hover { border-color: var(--brand); }
+.picker-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+.picker-globe { position: relative; min-height: 0; cursor: grab; }
+.picker-card {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: grid; gap: 2px; justify-items: start;
+  width: min(360px, calc(100% - 32px)); padding: 12px 16px; border-radius: 8px; background: var(--surface);
+  border: 1px solid var(--border); border-left: 4px solid var(--brand); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  animation: card-up 0.3s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes card-up { from { opacity: 0; transform: translate(-50%, 12px); } }
+.picker-card strong { font-size: 1.15rem; }
+.picker-card .caption { margin: 0 0 8px; }
+.picker-list { overflow-y: auto; padding: 0 16px 24px; border-left: 1px solid var(--border); }
+.picker-list h3 { position: sticky; top: 0; margin: 0; padding: 10px 4px 6px; background: var(--page); font-size: 0.85rem; color: var(--muted); letter-spacing: 0.08em; }
+.picker-list ol { list-style: none; margin: 0 0 8px; padding: 0; }
+.picker-list button {
+  font: inherit; width: 100%; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; text-align: left;
+  padding: 8px 6px; border: none; border-bottom: 1px solid var(--border); background: none; color: var(--ink); cursor: pointer;
+}
+.picker-list button:hover { background: var(--surface); }
+.picker-list button[aria-current="true"] { background: var(--accent-wash); box-shadow: inset 3px 0 0 var(--brand); }
+.picker-list b { color: var(--muted); font-size: 0.8rem; }
+.picker-list small { color: var(--muted); }
+.picker-list em { font-style: normal; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--accent-ink); margin-left: 6px; }
+@media (max-width: 760px) {
+  .picker-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .picker-list { border-left: none; border-top: 1px solid var(--border); }
+  .picker-card { bottom: 10px; }
+}
+
+/* a coming race's early forecast */
+.early-tag { display: inline-block; margin-bottom: 4px; padding: 2px 8px; border-radius: 3px; background: var(--warn-bg); color: var(--ink); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.early-note { color: var(--ink-2); font-size: 0.92rem; margin: 0 0 12px; max-width: 62ch; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;

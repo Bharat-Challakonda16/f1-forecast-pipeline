@@ -4,6 +4,7 @@ import { Footer } from "./components";
 import { type Meta, useData } from "./data";
 import { LightsOut, ScrollCar, ShiftLights, reduced } from "./motion";
 import ChatDock from "./pages/Ask";
+import { GlobeIntro } from "./racepick";
 import { LabTab, RaceTab, SeasonTab, TrustTab } from "./pages/hubs";
 import Play from "./pages/Play";
 
@@ -116,6 +117,8 @@ export default function App() {
       <nav className="bottombar" aria-label="Main">{links("btab")}</nav>
       <ChatDock />
       <LightsOut />
+      {/* after the lights: spin the globe to the next race (reads the class LightsOut sets) */}
+      <GlobeIntro />
     </div>
   );
 }

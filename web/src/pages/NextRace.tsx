@@ -1,8 +1,10 @@
 import { type CSSProperties, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { BarChart, Loading, Missing, Pct, Segmented, Team, pct } from "../components";
-import { type DriverProfile, type Insights, type Meta, type NextRace as Race, type Season, type Tracks, useData } from "../data";
+import { type DriverProfile, type Insights, type Meta, type NextRace as Race, type Season, type Tracks, raceKey, useData } from "../data";
 import { RaceControl } from "../motion";
+import { RacePicker } from "../racepick";
+import FutureRace from "./FutureRace";
 import { InfoTip, Podium, type PodiumEntry, TrackOutline } from "../ui";
 
 const KINDS: Record<string, string> = {
@@ -26,8 +28,23 @@ export default function NextRace() {
   const meta = useData<Meta>("meta");
   const navigate = useNavigate();
   const [picked, setPicked] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  const [globe, setGlobe] = useState(false);
   if (race === undefined) return <Loading />;
   if (!race) return <Missing text="No forecast published yet." />;
+
+  // another coming race picked on the globe (?race=2027-01)
+  const nextKey = raceKey(race.event);
+  const want = params.get("race");
+  const picker = globe && <RacePicker current={want ?? nextKey} onClose={() => setGlobe(false)} />;
+  if (want && want !== nextKey) {
+    return (
+      <>
+        <FutureRace k={want} onPick={() => setGlobe(true)} />
+        {picker}
+      </>
+    );
+  }
 
   const ev = race.event;
   const stage = picked ?? race.latest_stage;
@@ -81,6 +98,9 @@ export default function NextRace() {
             {ev.country ? `, ${ev.country}` : ""} · race day <strong>{dayName(ev.race_date)}</strong>
             {ev.is_sprint ? " · sprint weekend" : ""}
           </p>
+          <div className="race-switch">
+            <button type="button" className="btn globe-btn" onClick={() => setGlobe(true)}>🌍 Pick another race</button>
+          </div>
           {wx && (
             <div className="wx-strip">
               {wx.p_wet_quali != null && <span>☀ Wet qualifying <b>{pct(wx.p_wet_quali)}</b></span>}
@@ -215,6 +235,7 @@ export default function NextRace() {
       </details>
 
       {race.stages.length > 1 && <WeekendChange race={race} />}
+      {picker}
     </>
   );
 }

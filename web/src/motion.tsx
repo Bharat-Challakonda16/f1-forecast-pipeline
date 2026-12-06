@@ -9,15 +9,25 @@ const ease = (t: number) => 1 - (1 - t) ** 3;
 
 // While the lights-out intro shows, the page's animations wait (CSS pauses them via the
 // "lights-on" class on <html>; JS ones wait for the "lights-out" event).
-const lightsOn = () => typeof document !== "undefined" && document.documentElement.classList.contains("lights-on");
+export const lightsOn = () => typeof document !== "undefined" && document.documentElement.classList.contains("lights-on");
 function afterLights(fn: () => void): () => void {
   if (!lightsOn()) { fn(); return () => {}; }
   window.addEventListener("lights-out", fn, { once: true });
   return () => window.removeEventListener("lights-out", fn);
 }
-function endLights() {
+// The globe intro can hold the page after the lights go out ("lights-gone") until it has
+// flown to the next race; it then lets the page animate in with releaseIntro().
+let held = false;
+export function holdForIntro() { held = true; }
+export function releaseIntro() {
+  held = false;
+  if (!lightsOn()) return;
   document.documentElement.classList.remove("lights-on");
   window.dispatchEvent(new Event("lights-out"));
+}
+function endLights() {
+  window.dispatchEvent(new Event("lights-gone"));
+  if (!held) releaseIntro();
 }
 
 /** A number in a text ("29%", "12.5%", "87") that counts up from 0 on first show and

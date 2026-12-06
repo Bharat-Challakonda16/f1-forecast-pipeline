@@ -95,6 +95,30 @@ export interface NextRace {
   };
 }
 
+/** A race on the calendar from the next one on; races after the next carry an early
+ *  forecast (as things stand today: no practice or qualifying yet). */
+export interface CalendarRace {
+  season: number;
+  round: number;
+  event_name: string;
+  circuit_id: string;
+  circuit_name?: string | null;
+  country?: string | null;
+  race_date: string;
+  is_sprint?: boolean;
+  lat?: number | null;
+  lon?: number | null;
+  next?: boolean;
+  forecast?: ForecastRow[];
+}
+export interface Future {
+  generated_at: string;
+  data_cutoff: string;
+  sims: number;
+  races: CalendarRace[];
+}
+export const raceKey = (r: { season: number; round: number }) => `${r.season}-${String(r.round).padStart(2, "0")}`;
+
 export interface Standing {
   /** chance of finishing in each position, index 0 = P1 */
   rank_distribution?: number[] | null;
