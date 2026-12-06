@@ -1,5 +1,6 @@
 // The pages' handle on the in-browser simulator (one shared worker).
 import { useEffect, useState } from "react";
+import { trackLoad } from "../motion";
 
 export interface SimInfo {
   stage: string;
@@ -50,10 +51,11 @@ function getWorker(): Worker {
 
 export function call<T>(fn: string, ...args: unknown[]): Promise<T> {
   const id = ++seq;
-  return new Promise<T>((ok, fail) => {
+  // the shift lights at the top show while the simulator works
+  return trackLoad(new Promise<T>((ok, fail) => {
     pending.set(id, { ok: ok as (v: unknown) => void, fail });
     getWorker().postMessage({ id, fn, args });
-  });
+  }));
 }
 
 /** Starts the simulator; info once ready, plus the loading message meanwhile. */

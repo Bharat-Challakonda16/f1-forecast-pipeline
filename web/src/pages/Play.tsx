@@ -2,7 +2,7 @@ import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { post } from "../api";
 import { type DriverProfile, useData } from "../data";
 import { DriverPic, Podium, type PodiumEntry, lastName } from "../ui";
-import { LoadingCar } from "../motion";
+import { FlipClock, LoadingCar } from "../motion";
 
 type Podium3 = [string, string, string];
 interface GameState {
@@ -107,7 +107,7 @@ export default function Play() {
             finisher in the wrong place: 1 (9 at most). The model plays too, with its three highest win chances.
           </p>
         </div>
-        {s && !s.race.locked && countdown && <div className="countdown">⏱ Picks lock in <b>{countdown}</b></div>}
+        {s && !s.race.locked && countdown && s.race.locks_at && <div className="countdown"><span>Picks lock in</span> <FlipClock iso={s.race.locks_at} /></div>}
       </div>
       {error && <p className="notice">{error}</p>}
       {!s ? (

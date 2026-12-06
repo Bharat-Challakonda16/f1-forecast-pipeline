@@ -1,10 +1,10 @@
-import { type CSSProperties } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loading, Missing, Pct, Team, pct } from "../components";
 import { type DriverProfile, type Insights, type Season, useData } from "../data";
 import { useShowAll } from "../hub";
 import { AiPop, DriverPic, InfoTip, Pos, TeamPic, lastName } from "../ui";
-import { Reveal } from "../motion";
+import { CountUp, Reveal } from "../motion";
 
 const DECIDED = 0.9995; // a position this sure in the simulations is settled
 const SHOW_POSITIONS = 5; // the status board covers the top places
@@ -152,6 +152,19 @@ export default function Championship({ kind }: { kind: "drivers" | "constructors
         </Reveal>
       )}
 
+      {season.progress && season.progress.rounds.length > 1 && (
+        <SeasonReplay
+          progress={season.progress}
+          series={season.progress[kind]}
+          label={(id) => {
+            const r = rows.find((x) => x.id === id);
+            const n = r?.name ?? season.names[id] ?? id;
+            return kind === "drivers" ? lastName(n).toUpperCase() : n;
+          }}
+          color={(id) => rows.find((x) => x.id === id)?.color ?? "#777"}
+        />
+      )}
+
       <div className="table-wrap">
         <table>
           <thead>
@@ -197,5 +210,76 @@ export default function Championship({ kind }: { kind: "drivers" | "constructors
         That keeps the title odds from being overconfident.
       </p>
     </>
+  );
+}
+
+const REPLAY_TOP = 10;
+const REPLAY_STEP_MS = 850;
+
+/** The season so far replayed round by round: the points bars race and swap places. */
+function SeasonReplay({
+  progress,
+  series,
+  label,
+  color,
+}: {
+  progress: NonNullable<Season["progress"]>;
+  series: Record<string, number[]>;
+  label: (id: string) => string;
+  color: (id: string) => string;
+}) {
+  const last = progress.rounds.length - 1;
+  const [at, setAt] = useState(last);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    if (at >= last) { setPlaying(false); return; }
+    const t = window.setTimeout(() => setAt((a) => a + 1), REPLAY_STEP_MS);
+    return () => window.clearTimeout(t);
+  }, [playing, at, last]);
+  const ids = Object.keys(series);
+  const ranked = ids
+    .map((id) => ({ id, pts: series[id][at] ?? 0 }))
+    .sort((a, b) => b.pts - a.pts || label(a.id).localeCompare(label(b.id)));
+  const shown = new Set(ranked.slice(0, REPLAY_TOP).map((x) => x.id));
+  const top = Math.max(1, ...ids.map((id) => series[id][last] ?? 0)); // bars grow all season
+  const ev = progress.rounds[at];
+  const play = () => {
+    if (playing) return setPlaying(false);
+    if (at >= last) setAt(0);
+    setPlaying(true);
+  };
+  return (
+    <div className="card replay">
+      <div className="replay-head">
+        <button type="button" className="btn primary" onClick={play}>
+          {playing ? "⏸ Pause" : at >= last ? "▶ Replay the season" : "▶ Play"}
+        </button>
+        <div className="replay-round">
+          <strong>Round {ev.round}</strong> · {ev.event_name.replace(/ Grand Prix$/, " GP")}
+        </div>
+        <input
+          type="range" min={0} max={last} value={at} aria-label="Round"
+          onChange={(e) => { setPlaying(false); setAt(+e.target.value); }}
+        />
+      </div>
+      <div className="replay-bars" style={{ height: `${REPLAY_TOP * 30}px` }} role="list" aria-label={`Points after round ${ev.round}`}>
+        {ranked.map((x, k) => (
+          <div
+            key={x.id}
+            role="listitem"
+            className={`replay-row${shown.has(x.id) ? "" : " gone"}`}
+            style={{ transform: `translateY(${Math.min(k, REPLAY_TOP) * 30}px)`, "--c": color(x.id) } as CSSProperties}
+          >
+            <span className="replay-pos">{k + 1}</span>
+            <span className="replay-name">{label(x.id)}</span>
+            <span className="replay-track">
+              <span className="replay-bar" style={{ width: `${(85 * x.pts) / top}%` }} />
+              <span className="replay-pts"><CountUp text={x.pts.toFixed(0)} ms={REPLAY_STEP_MS - 100} /></span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

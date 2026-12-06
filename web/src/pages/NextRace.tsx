@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BarChart, Loading, Missing, Pct, Segmented, Team, pct } from "../components";
-import { type DriverProfile, type Insights, type NextRace as Race, type Season, type Tracks, useData } from "../data";
+import { type DriverProfile, type Insights, type Meta, type NextRace as Race, type Season, type Tracks, useData } from "../data";
+import { RaceControl } from "../motion";
 import { InfoTip, Podium, type PodiumEntry, TrackOutline } from "../ui";
 
 const KINDS: Record<string, string> = {
@@ -22,6 +23,7 @@ export default function NextRace() {
   const season = useData<Season>("season");
   const tracks = useData<Tracks>("tracks");
   const profiles = useData<DriverProfile[]>("drivers");
+  const meta = useData<Meta>("meta");
   const navigate = useNavigate();
   const [picked, setPicked] = useState<string | null>(null);
   if (race === undefined) return <Loading />;
@@ -42,6 +44,10 @@ export default function NextRace() {
   const raceWx = wx?.sessions?.find((s) => s.session === "Race");
   const outline = tracks?.outlines?.[ev.circuit_id];
   const openDriver = (id: string) => navigate(`/season?view=drivers&driver=${id}`);
+  // rain on the map for a likely wet race; heat haze over a dry, hot track
+  const mood = (wx?.p_wet_race ?? 0) >= 0.35 ? "wet" : (wx?.p_wet_race ?? 1) < 0.15 && (wx?.track_temp_c ?? 0) >= 30 ? "hot" : undefined;
+  const stageLabel = race.stages.find((s) => s.stage === stage)?.label ?? "";
+  const updated = meta?.generated_at ? new Date(meta.generated_at).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "";
 
   const podium: (PodiumEntry | null)[] = [0, 1, 2].map((i) => {
     const r = rows[i];
@@ -62,6 +68,11 @@ export default function NextRace() {
 
   return (
     <>
+      <RaceControl id={stage}>
+        {picked == null
+          ? <>Forecast updated {stageLabel.toLowerCase()}{updated ? ` · ${updated}` : ""}</>
+          : <>Showing the forecast made {stageLabel.toLowerCase()}</>}
+      </RaceControl>
       <div className="card race-head">
         <div>
           <h1>{ev.event_name}</h1>
@@ -88,10 +99,10 @@ export default function NextRace() {
             <div className="wx-strip tyre-strip">
               <span className="tyre-title">Best tyre plans</span>
               {race.best_strategies!.map((s, i) => (
-                <span key={s.strategy} className="tyre-plan" title={`${s.stops}-stop · wins ${pct(s.win_share)} of simulated races · used in ${pct(s.use_share)}`}>
+                <span key={s.strategy} className="tyre-plan" style={{ "--i": i } as CSSProperties} title={`${s.stops}-stop · wins ${pct(s.win_share)} of simulated races · used in ${pct(s.use_share)}`}>
                   <b className="tyre-rank">{i + 1}</b>
                   {s.strategy.split("-").map((c, k) => (
-                    <span key={k} className="tyre-seq">{k > 0 && <span className="tyre-arrow">→</span>}<Tyre c={c} /></span>
+                    <span key={k} className="tyre-seq" style={{ "--k": k } as CSSProperties}>{k > 0 && <span className="tyre-arrow">→</span>}<Tyre c={c} /></span>
                   ))}
                   <small>{s.stops}-stop</small>
                 </span>
@@ -106,8 +117,9 @@ export default function NextRace() {
           )}
         </div>
         {outline && (
-          <div className="track-box">
-            <TrackOutline outline={outline} label={`${ev.circuit_name ?? ev.circuit_id} layout`} />
+          <div className={`track-box${mood === "wet" ? " raining" : ""}`}>
+            {mood === "wet" && <span className="rain" aria-hidden />}
+            <TrackOutline outline={outline} label={`${ev.circuit_name ?? ev.circuit_id} layout`} weather={mood} />
             <p className="caption">
               {(outline.length_m / 1000).toFixed(2)} km{race.laps ? ` · ${race.laps} laps` : ""}
             </p>
@@ -130,7 +142,7 @@ export default function NextRace() {
       </p>
 
       <button type="button" className="cta" onClick={() => navigate("/?view=simulate")}>
-        <span className="cta-icon" aria-hidden>▶</span>
+        <span className="cta-icon" aria-hidden>▶<i className="speed-lines" /></span>
         <span>
           <strong>Watch this race simulated</strong>
           <span className="caption">One of 10,000 ways it could go, lap by lap, with commentary.</span>

@@ -1,5 +1,6 @@
 // Loads the published forecast files (served at /data/<name>.json, copied from site_data/).
 import { useEffect, useState } from "react";
+import { trackLoad } from "./motion";
 
 const cache = new Map<string, Promise<unknown>>();
 
@@ -7,9 +8,11 @@ export function loadData<T>(name: string): Promise<T | null> {
   if (!cache.has(name)) {
     cache.set(
       name,
-      fetch(`/data/${name}.json`)
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null),
+      trackLoad(
+        fetch(`/data/${name}.json`)
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+      ),
     );
   }
   return cache.get(name) as Promise<T | null>;
@@ -112,6 +115,12 @@ export interface Season {
   constructors: Standing[];
   remaining_events: { round: number; event_name: string }[];
   names: Record<string, string>;
+  /** points after every round so far (race + sprint), for the season replay */
+  progress?: {
+    rounds: { round: number; event_name: string }[];
+    drivers: Record<string, number[]>;
+    constructors: Record<string, number[]>;
+  };
 }
 
 export interface AiText {

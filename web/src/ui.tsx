@@ -3,7 +3,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { pct } from "./components";
 import type { AiText, PitLane, Tracks } from "./data";
-import { CountUp } from "./motion";
+import { CountUp, reduced } from "./motion";
 
 // ------------------------------------------------------------------ image slots
 // Images are optional files the site owner places in web/public/img (see docs/site.md):
@@ -256,18 +256,32 @@ export function pointAt(g: ReturnType<typeof outlinePath>, f: number): [number, 
   return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
 }
 
-export function TrackOutline({ outline, className = "", label }: { outline?: Tracks["outlines"][string]; className?: string; label: string }) {
+export function TrackOutline({ outline, className = "", label, weather }: { outline?: Tracks["outlines"][string]; className?: string; label: string; weather?: "wet" | "hot" }) {
   const g = useMemo(() => (outline ? outlinePath(outline) : null), [outline]);
   const pit = useMemo(() => (g && outline?.pit ? pitPath(g, outline.pit, 36) : null), [g, outline]);
   if (!g) return null;
   const [sx, sy] = g.pts[0];
+  const haze = weather === "hot" && !reduced();
   return (
-    <svg className={`track-outline ${className}`} viewBox={`0 0 1000 1000`} role="img" aria-label={label}>
-      {/* the circuit draws itself from the start line round, then the pit lane fades in */}
-      <path d={g.d} className="track-line-under draw" pathLength={1} />
-      {pit && <path d={pit.d} className="pit-line pit-in"><title>Pit lane</title></path>}
-      <path d={g.d} className="track-line draw" pathLength={1} />
-      <circle cx={sx} cy={sy} r={16} className="track-sf pop" />
+    <svg className={`track-outline ${weather ? `wx-${weather}` : ""} ${className}`} viewBox={`0 0 1000 1000`} role="img" aria-label={label}>
+      {haze && (
+        // heat haze: the air above a hot track wobbles
+        <filter id="heat-haze" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves={2} seed={3}>
+            <animate attributeName="baseFrequency" dur="6s" values="0.012 0.03;0.014 0.04;0.012 0.03" repeatCount="indefinite" />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" scale={9} />
+        </filter>
+      )}
+      <g filter={haze ? "url(#heat-haze)" : undefined}>
+        {/* the circuit draws itself from the start line round, then the pit lane fades in */}
+        <path d={g.d} className="track-line-under draw" pathLength={1} />
+        {pit && <path d={pit.d} className="pit-line pit-in"><title>Pit lane</title></path>}
+        <path d={g.d} className="track-line draw" pathLength={1} />
+        {/* on a wet weekend, light glints run round the shiny track */}
+        {weather === "wet" && <path d={g.d} className="track-glint" pathLength={1} />}
+        <circle cx={sx} cy={sy} r={16} className="track-sf pop" />
+      </g>
     </svg>
   );
 }

@@ -2,7 +2,7 @@ import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react"
 import { post, useAi } from "../api";
 import { PositionsChart } from "../charts";
 import { type NextRace, type Tracks, useData } from "../data";
-import { ChequeredFlag, useFlip } from "../motion";
+import { Champagne, ChequeredFlag, Odo, useFlip } from "../motion";
 import { call, useSim } from "../sim/client";
 import { outlinePath, pitPath, pointAt } from "../ui";
 import SimStatus from "./SimStatus";
@@ -143,11 +143,19 @@ export default function Watch() {
   }, [playing, rep, endTime, lapTime, speed]);
 
   const prog = rep ? progressAt(rep, clock) : [];
+  // the tower's gaps update a few times a second (like real timing), so their digits roll
+  const [gapClock, setGapClock] = useState(0);
+  const gapAt = useRef(0);
+  useEffect(() => {
+    const now = performance.now();
+    if (!playing || now - gapAt.current > 600) { gapAt.current = now; setGapClock(clock); }
+  }, [clock, playing]);
+  const gapProg = rep ? progressAt(rep, gapClock) : [];
+  const gapLead = rep ? Math.max(...gapProg.map((p) => p ?? -1e9)) : 0;
   // the lap the leader is on (lap 3.4 done = running lap 4); 0 = on the grid
   const leaderLap = rep ? Math.min(rep.laps, Math.max(0, Math.ceil(Math.max(...prog.map((p) => p ?? -1)) - 1e-9))) : 0;
   const lapIdx = Math.min(leaderLap, rep?.laps ?? 0);
   const order = rep ? [...rep.drivers.keys()].sort((a, b) => (prog[b] ?? -1e9) - (prog[a] ?? -1e9)) : [];
-  const leaderProg = rep ? prog[order[0]] ?? 0 : 0;
   const neutral = rep?.sc?.[lapIdx] ? (rep.vsc?.[lapIdx] ? "VIRTUAL SAFETY CAR" : "SAFETY CAR") : null;
   const pitting = new Set(rep?.pits?.[lapIdx] ?? []);
   const finished = rep != null && clock >= endTime && endTime > 0;
@@ -158,12 +166,31 @@ export default function Watch() {
   const towerRef = useFlip<HTMLOListElement>(orderKey, 350);
   const lastPlace = useRef<{ race: number; at: Map<string, number> } | null>(null);
   const [moves, setMoves] = useState<Record<string, { up: boolean; n: number }>>({});
+  // a spark on the map where one car passes another on track (not in the pits)
+  const [sparks, setSparks] = useState<{ n: number; x: number; y: number }[]>([]);
+  const sparkN = useRef(0);
   useEffect(() => {
     if (!rep) return;
     const now = new Map(order.map((d, k) => [rep.drivers[d].id, k]));
     const prev = lastPlace.current?.race === rep.i ? lastPlace.current.at : null;
     lastPlace.current = { race: rep.i, at: now };
-    if (!prev) { setMoves({}); return; }
+    if (!prev) { setMoves({}); setSparks([]); return; }
+    if (geo && playing) {
+      const fresh: { n: number; x: number; y: number }[] = [];
+      order.forEach((d, k) => {
+        const behind = order[k + 1];
+        if (behind == null || prog[d] == null || prog[behind] == null || prog[d]! < 1) return;
+        const id = rep.drivers[d].id, other = rep.drivers[behind].id;
+        if (prev.get(id) !== k + 1 || prev.get(other) !== k || pitting.has(d) || pitting.has(behind)) return;
+        const [x, y] = carAt(d, prog[d]!);
+        fresh.push({ n: ++sparkN.current, x, y });
+      });
+      if (fresh.length) {
+        setSparks((sp) => [...sp, ...fresh].slice(-4));
+        const last = sparkN.current;
+        window.setTimeout(() => setSparks((sp) => sp.filter((x) => x.n > last)), 900);
+      }
+    }
     setMoves((mv) => {
       const next = { ...mv };
       now.forEach((k, id) => {
@@ -250,6 +277,20 @@ export default function Watch() {
                           </g>
                         );
                       })()}
+                      {/* short fading tails in team colours behind each moving car */}
+                      {!finished && order.map((d) => {
+                        const p = prog[d];
+                        if (p == null || p < 0.05) return null;
+                        const pts = [0, 1, 2, 3, 4, 5].map((k) => carAt(d, Math.max(0, p - k * 0.006)));
+                        const c = color(rep.drivers[d].team);
+                        return (
+                          <g key={`trail-${rep.drivers[d].id}`} className="trail" stroke={c}>
+                            {pts.slice(1).map((q, k) => (
+                              <line key={k} x1={pts[k][0]} y1={pts[k][1]} x2={q[0]} y2={q[1]} strokeOpacity={0.55 * (1 - k / 5)} strokeWidth={14 - 2 * k} />
+                            ))}
+                          </g>
+                        );
+                      })}
                       {(() => {
                         // positions first, then labels: a code is skipped when a car just
                         // ahead on the road is already labelled there (packs stay readable)
@@ -277,18 +318,30 @@ export default function Watch() {
                           );
                         });
                       })()}
+                      {sparks.map((sp) => (
+                        <g key={sp.n} className="spark" transform={`translate(${sp.x.toFixed(1)},${sp.y.toFixed(1)})`} aria-hidden>
+                          <circle r={10} />
+                          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <line key={a} x1={0} y1={0} x2={0} y2={-34} transform={`rotate(${a})`} />)}
+                        </g>
+                      ))}
+                      {finished && order.length > 0 && prog[order[0]] != null && (() => {
+                        const [wx, wy] = carAt(order[0], prog[order[0]] as number);
+                        return <Champagne key={rep.i} x={wx} y={wy} />;
+                      })()}
                     </svg>
                   ) : (
                     <p className="caption">No track map for this circuit yet.</p>
                   )}
                 </div>
                 <div className="tower" aria-live="off">
-                  <div className="tower-head">LAP {lapIdx} / {rep.laps}</div>
+                  <div className="tower-head">LAP <Odo text={String(lapIdx)} /> / {rep.laps}</div>
                   <ol ref={towerRef}>
                     {order.map((d, k) => {
                       const dr = rep.drivers[d];
                       const p = prog[d];
-                      const gap = p == null ? "OUT" : k === 0 ? "Leader" : leaderProg - p >= 1 ? `+${Math.floor(leaderProg - p)} lap` : `+${((leaderProg - p) * lapTime).toFixed(1)}s`;
+                      const g = gapProg[d];
+                      const behind = g == null ? 0 : Math.max(0, gapLead - g);
+                      const gap = p == null ? "OUT" : k === 0 ? "Leader" : behind >= 1 ? `+${Math.floor(behind)} lap` : `+${(behind * lapTime).toFixed(1)}s`;
                       const mv = moves[dr.id];
                       const cls = [p == null ? "out" : "", finished && k === 0 ? "winner" : ""].join(" ").trim();
                       return (
@@ -299,7 +352,7 @@ export default function Watch() {
                             {code(dr.id, dr.name)}
                             {mv && p != null && !finished && <span key={mv.n} className={`t-move ${mv.up ? "up" : "down"}`}>{mv.up ? "▲" : "▼"}</span>}
                           </span>
-                          <span className="t-gap">{pitting.has(d) && p != null ? <b className="pit">PIT</b> : gap}</span>
+                          <span className="t-gap">{pitting.has(d) && p != null ? <b className="pit"><i className="pit-tyre" aria-hidden />PIT</b> : <Odo text={gap} />}</span>
                         </li>
                       );
                     })}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { post, useAi } from "../api";
+import { RadioWave } from "../motion";
 
 const SUGGESTIONS = [
   "Who is the favourite and why?",
@@ -114,7 +115,7 @@ export default function ChatDock() {
                 <div key={i}>
                   <div className="bubble me">{t.q}</div>
                   <div className={`bubble bot${t.ok ? "" : " muted"}`}>
-                    {t.a ? t.a.split(/\n\n+/).map((p, j) => <p key={j}>{p}</p>) : <><span className="spinner" aria-hidden />Looking it up…</>}
+                    {t.a ? t.a.split(/\n\n+/).map((p, j) => <p key={j}>{p}</p>) : <><RadioWave />Looking it up…</>}
                   </div>
                 </div>
               ))}

@@ -1,12 +1,17 @@
 // Calls to the site's AI endpoints (the Cloudflare Worker, /api/*).
 import { useEffect, useState } from "react";
+import { trackLoad } from "./motion";
 
 export interface ApiResult<T> {
   data: T | null;
   error: string | null;
 }
 
-export async function post<T>(path: string, body: unknown): Promise<ApiResult<T>> {
+export function post<T>(path: string, body: unknown): Promise<ApiResult<T>> {
+  return trackLoad(postNow<T>(path, body)); // the shift lights show while the AI works
+}
+
+async function postNow<T>(path: string, body: unknown): Promise<ApiResult<T>> {
   try {
     const r = await fetch(path, {
       method: "POST",

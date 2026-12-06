@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import type { AiText, Meta } from "./data";
 import { CountUp, LoadingCar, useFlip } from "./motion";
 
@@ -50,6 +50,24 @@ export function BarChart({
   const top = max ?? Math.max(...rows.map((r) => r.value), 1e-9);
   // rows slide to their new places when the order changes (e.g. switching forecast stage)
   const ref = useFlip<HTMLDivElement>(rows.map((r) => r.key).join("|"), 600);
+  // a value that went up flashes green, down red (like a betting board)
+  const was = useRef<Map<string, number> | null>(null);
+  const [flash, setFlash] = useState<Record<string, { up: boolean; n: number }>>({});
+  const sig = rows.map((r) => `${r.key}=${r.value}`).join("|");
+  useEffect(() => {
+    const now = new Map(rows.map((r) => [r.key, r.value]));
+    const prev = was.current;
+    was.current = now;
+    if (!prev) return;
+    setFlash((f) => {
+      const next = { ...f };
+      now.forEach((v, k) => {
+        const p = prev.get(k);
+        if (p != null && Math.abs(v - p) > 1e-6) next[k] = { up: v > p, n: (f[k]?.n ?? 0) + 1 };
+      });
+      return next;
+    });
+  }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="bars" role="list" aria-label={label} ref={ref}>
       {rows.map((r, i) => (
@@ -67,7 +85,10 @@ export function BarChart({
             onBlur={() => setHover(null)}
           >
             <div className="bar" style={{ width: `${(85 * r.value) / top}%` }} />
-            <span className="val"><CountUp text={r.text} /></span>
+            <span className="val">
+              <CountUp text={r.text} />
+              {flash[r.key] && <i key={flash[r.key].n} className={`odds-flash ${flash[r.key].up ? "up" : "down"}`} aria-hidden />}
+            </span>
             {hover === r.key && <div className="tip">{r.tip}</div>}
           </div>
         </div>

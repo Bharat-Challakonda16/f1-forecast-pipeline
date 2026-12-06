@@ -1,6 +1,6 @@
 // Small animation helpers. Every one of them does nothing for visitors who ask their device
 // for reduced motion (CSS animations are switched off for them in styles.css).
-import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 export const reduced = () =>
   typeof window === "undefined" || !window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -211,6 +211,197 @@ export function ChequeredFlag() {
   return (
     <span className="cheq" aria-hidden>
       {Array.from({ length: 8 }, (_, i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}
+    </span>
+  );
+}
+
+/** Text whose digits roll like an odometer when they change ("+3.4s", "+1 lap"). */
+export function Odo({ text }: { text: string }) {
+  // keyed from the right, so the last digit stays the same roller as the number grows
+  const chars = [...text];
+  return (
+    <span className="odo" aria-label={text}>
+      {chars.map((c, k) => {
+        const key = chars.length - k;
+        return /\d/.test(c) ? (
+          <span key={key} className="odo-d" aria-hidden>
+            <span style={{ transform: `translateY(${-10 * +c}%)` }}>0123456789</span>
+          </span>
+        ) : (
+          <span key={`${key}${c}`} aria-hidden>{c}</span>
+        );
+      })}
+    </span>
+  );
+}
+
+/** Gold spray bursting from a point in an SVG (the race winner at the flag). */
+export function Champagne({ x, y }: { x: number; y: number }) {
+  const drops = useMemo(
+    () =>
+      Array.from({ length: 34 }, (_, i) => {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2; // mostly upwards
+        const d = 60 + Math.random() * 120;
+        return { i, dx: Math.cos(a) * d, dy: Math.sin(a) * d, r: 3 + Math.random() * 4, t: Math.random() * 0.5 };
+      }),
+    [],
+  );
+  if (reduced()) return null;
+  return (
+    <g className="spray" transform={`translate(${x.toFixed(1)},${y.toFixed(1)})`} aria-hidden>
+      {drops.map((p) => (
+        <circle key={p.i} r={p.r} style={{ "--dx": `${p.dx.toFixed(0)}px`, "--dy": `${p.dy.toFixed(0)}px`, animationDelay: `${p.t.toFixed(2)}s` } as CSSProperties} />
+      ))}
+    </g>
+  );
+}
+
+// how many data loads / AI calls are on the way (the shift-light bar shows while any are)
+let pending = 0;
+const listeners = new Set<(n: number) => void>();
+const emit = () => listeners.forEach((f) => f(pending));
+export function trackLoad<T>(p: Promise<T>): Promise<T> {
+  pending++;
+  emit();
+  p.finally(() => { pending--; emit(); }).catch(() => {});
+  return p;
+}
+
+/** A row of rev lights across the top while data loads: green, red, then blue. */
+export function ShiftLights() {
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let hide: number | undefined;
+    const on = (n: number) => {
+      window.clearTimeout(hide);
+      if (n > 0) setBusy(true);
+      else hide = window.setTimeout(() => setBusy(false), 450); // let the last sweep finish
+    };
+    listeners.add(on);
+    on(pending);
+    return () => { listeners.delete(on); window.clearTimeout(hide); };
+  }, []);
+  if (reduced()) return null;
+  return (
+    <div className={`shift-lights${busy ? " on" : ""}`} aria-hidden>
+      {Array.from({ length: 15 }, (_, i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}
+    </div>
+  );
+}
+
+/** A tiny car driving along the red stripe at the top as the page scrolls. */
+export function ScrollCar() {
+  const [p, setP] = useState<number | null>(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const room = document.documentElement.scrollHeight - window.innerHeight;
+        setP(room > 240 ? Math.min(1, Math.max(0, window.scrollY / room)) : null);
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    const ro = new ResizeObserver(update);
+    ro.observe(document.body);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      ro.disconnect();
+    };
+  }, []);
+  if (p == null) return null;
+  return (
+    <div className="scroll-car" style={{ "--p": p } as CSSProperties} aria-hidden>
+      <span className="scroll-trail" />
+      <svg viewBox="0 0 30 12">
+        <path d="M2 4h4l2-2h9l3 2h6l2 2-2 2h-6l-3 2H8L6 8H2z" />
+        <rect x="7" y="0" width="5" height="3" rx="1" /><rect x="7" y="9" width="5" height="3" rx="1" />
+        <rect x="19" y="0" width="5" height="3" rx="1" /><rect x="19" y="9" width="5" height="3" rx="1" />
+      </svg>
+    </div>
+  );
+}
+
+/** One flip-clock digit pair: the card flips down when the value changes. */
+function FlipUnit({ v, label }: { v: string; label: string }) {
+  const [shown, setShown] = useState(v);
+  const [prev, setPrev] = useState(v);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (v === shown) return;
+    setPrev(shown);
+    setShown(v);
+    setN((k) => k + 1);
+  }, [v]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <span className="flip-unit">
+      <span className="flip-card">
+        <span className="flip-top">{shown}</span>
+        <span className="flip-bottom">{prev}</span>
+        {n > 0 && (
+          <span key={n} className="flip-leaf" aria-hidden>
+            <span className="flip-top">{prev}</span>
+            <span className="flip-bottom">{shown}</span>
+          </span>
+        )}
+      </span>
+      <small>{label}</small>
+    </span>
+  );
+}
+
+/** Time left until ``iso`` as flip-clock cards (days, hours, minutes, seconds). */
+export function FlipClock({ iso }: { iso: string }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  const ms = Math.max(0, new Date(iso).getTime() - now);
+  const d = Math.floor(ms / 86_400_000), h = Math.floor((ms % 86_400_000) / 3_600_000);
+  const m = Math.floor((ms % 3_600_000) / 60_000), s = Math.floor((ms % 60_000) / 1000);
+  const two = (x: number) => String(x).padStart(2, "0");
+  return (
+    <span className="flip-clock" role="timer" aria-label={`${d} days ${h} hours ${m} minutes`}>
+      {d > 0 && <FlipUnit v={String(d)} label="days" />}
+      <FlipUnit v={two(h)} label="hrs" />
+      <FlipUnit v={two(m)} label="min" />
+      <FlipUnit v={two(s)} label="sec" />
+    </span>
+  );
+}
+
+/** A race-control style message that slides down, stays a few seconds and slides away.
+ *  Shows again whenever ``id`` changes. */
+export function RaceControl({ id, children }: { id: string; children: ReactNode }) {
+  const [show, setShow] = useState<string | null>(null);
+  useEffect(() => {
+    return afterLights(() => setShow(id));
+  }, [id]);
+  useEffect(() => {
+    if (!show) return;
+    const t = window.setTimeout(() => setShow(null), 5200);
+    return () => window.clearTimeout(t);
+  }, [show]);
+  if (!show) return null;
+  return (
+    <div className="race-control" role="status" key={show}>
+      <span className="rc-flag" aria-hidden />
+      <span className="rc-label">RACE CONTROL</span>
+      <span className="rc-text">{children}</span>
+    </div>
+  );
+}
+
+/** Team-radio style sound bars: the AI is "on the radio" while it thinks. */
+export function RadioWave() {
+  return (
+    <span className="radio-wave" aria-hidden>
+      {Array.from({ length: 5 }, (_, i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}
     </span>
   );
 }

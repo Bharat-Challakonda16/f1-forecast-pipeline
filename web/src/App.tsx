@@ -1,8 +1,8 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Footer } from "./components";
 import { type Meta, useData } from "./data";
-import { LightsOut } from "./motion";
+import { LightsOut, ScrollCar, ShiftLights, reduced } from "./motion";
 import ChatDock from "./pages/Ask";
 import { LabTab, RaceTab, SeasonTab, TrustTab } from "./pages/hubs";
 import Play from "./pages/Play";
@@ -41,9 +41,17 @@ const OLD: Record<string, string> = {
 function ThemeButton() {
   // dark is the default look; light only when the visitor chose it
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== "light");
-  const flip = () => {
+  const flip = (e: MouseEvent<HTMLButtonElement>) => {
     const next = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
+    const apply = () => { document.documentElement.dataset.theme = next; };
+    // the new look sweeps out in a circle from the button (where the browser can)
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (doc.startViewTransition && !reduced()) {
+      const r = e.currentTarget.getBoundingClientRect();
+      document.documentElement.style.setProperty("--vt-x", `${r.left + r.width / 2}px`);
+      document.documentElement.style.setProperty("--vt-y", `${r.top + r.height / 2}px`);
+      doc.startViewTransition(apply);
+    } else apply();
     try {
       localStorage.setItem("theme", next);
     } catch {
@@ -81,7 +89,9 @@ export default function App() {
 
   return (
     <div className="shell">
+      <ShiftLights />
       <header className="topnav">
+        <ScrollCar />
         <Link to="/" className="brand">
           <span className="brand-mark" aria-hidden /> Pitwall AI
         </Link>

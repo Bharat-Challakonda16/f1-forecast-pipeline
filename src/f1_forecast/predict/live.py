@@ -141,6 +141,34 @@ def latest_review(ctx: Ctx, today: date, dn: pd.DataFrame) -> list[dict]:
     return [facts] if facts else []
 
 
+def season_progress(ctx: Ctx, season: int, today: date) -> dict:
+    """Points after every round so far (race + sprint), for the site's season replay:
+    ``rounds`` in order, and per driver / team the running total after each one."""
+    res = ctx.q(f"""
+        SELECT e.round, e.event_name, r.driver_id, r.constructor_id, sum(r.points) AS points
+        FROM {CATALOG}.silver.results r
+        JOIN {CATALOG}.silver.events e ON e.season = r.season AND e.round = r.round
+        WHERE r.season = {season} AND e.race_date < DATE'{today}'
+        GROUP BY e.round, e.event_name, r.driver_id, r.constructor_id""")
+    if res.empty:
+        return {"rounds": [], "drivers": {}, "constructors": {}}
+    res = res.astype({"round": int, "points": float})
+    rounds = res[["round", "event_name"]].drop_duplicates("round").sort_values("round")
+
+    def running(key: str) -> dict[str, list[float]]:
+        per = res.pivot_table(index="round", columns=key, values="points", aggfunc="sum")
+        per = per.reindex(rounds["round"]).fillna(0).cumsum()
+        return {c: [round(float(v), 1) for v in per[c]] for c in per.columns}
+
+    return {
+        "rounds": [
+            {"round": int(r.round), "event_name": r.event_name} for r in rounds.itertuples()
+        ],
+        "drivers": running("driver_id"),
+        "constructors": running("constructor_id"),
+    }
+
+
 def names(ctx: Ctx) -> tuple[pd.DataFrame, pd.DataFrame]:
     d = ctx.q(f"SELECT driver_id, code, full_name FROM {CATALOG}.silver.drivers")
     t = ctx.q(f"SELECT constructor_id, name, color_hex FROM {CATALOG}.silver.constructors")
@@ -680,6 +708,10 @@ def run(today: date, sims: int, out: Path, *, season_sims: int | None = None) ->
             )
         ),
     }
+    try:  # the season replay on the site; the rest of the page works without it
+        season["progress"] = season_progress(ctx, info["season"], today)
+    except Exception as exc:
+        log.warning("season progress failed: %s", exc)
     season["names"] = {
         **dict(zip(dn["driver_id"], dn["full_name"], strict=False)),
         **dict(zip(tn["constructor_id"], tn["name"], strict=False)),
