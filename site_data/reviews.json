@@ -1,0 +1,89 @@
+[
+ {
+  "race": "2026 Qatar Grand Prix",
+  "season": 2026,
+  "round": 22,
+  "race_date": "2026-11-29",
+  "winner": "Andrea Kimi Antonelli",
+  "podium": [
+   "Andrea Kimi Antonelli",
+   "George Russell",
+   "Oscar Piastri"
+  ],
+  "retired": [
+   "Fernando Alonso",
+   "Lance Stroll",
+   "Arvid Lindblad"
+  ],
+  "wet_race": false,
+  "stages": [
+   {
+    "stage": "pre_weekend",
+    "source": "live",
+    "favourite": "Max Verstappen",
+    "favourite_win_pct": 26,
+    "favourite_finished": 4,
+    "favourite_retired": false,
+    "winner_win_pct": 19,
+    "winner_model_rank": 3,
+    "podium_picked": 1,
+    "biggest_gain": {
+     "driver": "Andrea Kimi Antonelli",
+     "expected_position": 3.9,
+     "finished": 1
+    },
+    "biggest_drop": {
+     "driver": "Arvid Lindblad",
+     "expected_position": 10.4,
+     "finished": 22,
+     "retired": true
+    }
+   },
+   {
+    "stage": "post_practice",
+    "source": "live",
+    "favourite": "Andrea Kimi Antonelli",
+    "favourite_win_pct": 31,
+    "favourite_finished": 1,
+    "favourite_retired": false,
+    "winner_win_pct": 31,
+    "winner_model_rank": 1,
+    "podium_picked": 2,
+    "biggest_gain": {
+     "driver": "Oliver Bearman",
+     "expected_position": 13.8,
+     "finished": 11
+    },
+    "biggest_drop": {
+     "driver": "Arvid Lindblad",
+     "expected_position": 9.9,
+     "finished": 22,
+     "retired": true
+    }
+   },
+   {
+    "stage": "post_quali",
+    "source": "live",
+    "favourite": "George Russell",
+    "favourite_win_pct": 50,
+    "favourite_finished": 2,
+    "favourite_retired": false,
+    "winner_win_pct": 23,
+    "winner_model_rank": 2,
+    "podium_picked": 2,
+    "biggest_gain": {
+     "driver": "Gabriel Bortoleto",
+     "expected_position": 13.4,
+     "finished": 10
+    },
+    "biggest_drop": {
+     "driver": "Arvid Lindblad",
+     "expected_position": 9.9,
+     "finished": 22,
+     "retired": true
+    }
+   }
+  ],
+  "winner_grid": 2
+ }
+]
