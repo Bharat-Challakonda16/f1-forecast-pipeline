@@ -1,7 +1,21 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import Aero from "../learn/Aero";
 import CarExplorer from "../learn/CarExplorer";
+
+// each chapter loads when opened
+const CHAPTERS: Record<string, React.LazyExoticComponent<() => JSX.Element>> = {
+  aero: lazy(() => import("../learn/Aero")),
+  power: lazy(() => import("../learn/chapters/Power")),
+  tyres: lazy(() => import("../learn/chapters/Tyres")),
+  brakes: lazy(() => import("../learn/chapters/Brakes")),
+  driving: lazy(() => import("../learn/chapters/Driving")),
+  cockpit: lazy(() => import("../learn/chapters/Cockpit")),
+  setup: lazy(() => import("../learn/chapters/Setup")),
+  strategy: lazy(() => import("../learn/chapters/Strategy")),
+  pitstop: lazy(() => import("../learn/chapters/Pitstop")),
+  rules: lazy(() => import("../learn/chapters/Rules")),
+  history: lazy(() => import("../learn/chapters/History")),
+};
 import { DepthDial, LevelProvider, TOPICS, readProgress } from "../learn/common";
 
 function Home() {
@@ -98,7 +112,11 @@ export default function Learn() {
   }, [topic]);
   return (
     <LevelProvider>
-      {!topic ? <Home /> : topic === "aero" ? <Aero /> : <Soon id={topic} />}
+      {!topic ? <Home /> : CHAPTERS[topic] ? (
+        <Suspense fallback={<p className="loading">Opening the chapter…</p>}>
+          {(() => { const C = CHAPTERS[topic]; return <C />; })()}
+        </Suspense>
+      ) : <Soon id={topic} />}
     </LevelProvider>
   );
 }

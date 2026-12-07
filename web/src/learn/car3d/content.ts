@@ -195,3 +195,16 @@ export const PARTS: PartInfo[] = [
     },
   },
 ];
+
+// colour schemes for the 3D cars: classic F1 looks, named by colour (no team names or logos)
+export interface Livery { id: string; name: string; primary: string; secondary: string; accent: string; wing: string }
+export const LIVERIES: Livery[] = [
+  { id: "pitwall", name: "Pitwall red", primary: "#e10600", secondary: "#15151e", accent: "#ffffff", wing: "#15151e" },
+  { id: "scarlet", name: "Scarlet", primary: "#c8001e", secondary: "#c8001e", accent: "#ffd400", wing: "#111114" },
+  { id: "silver", name: "Silver arrow", primary: "#c3c8ce", secondary: "#0d0d0f", accent: "#00d2be", wing: "#0d0d0f" },
+  { id: "papaya", name: "Papaya", primary: "#ff8000", secondary: "#101820", accent: "#47c7fc", wing: "#101820" },
+  { id: "midnight", name: "Midnight blue", primary: "#1b2b5c", secondary: "#0e1633", accent: "#ffcc00", wing: "#e3001b" },
+  { id: "green", name: "Racing green", primary: "#00594f", secondary: "#0b0f0e", accent: "#cedc00", wing: "#0b0f0e" },
+  { id: "blue", name: "French blue", primary: "#0090ff", secondary: "#0a1d3a", accent: "#ff87bc", wing: "#0a1d3a" },
+  { id: "white", name: "Clean white", primary: "#e8ebf0", secondary: "#e8ebf0", accent: "#e8ebf0", wing: "#22252c" },
+];

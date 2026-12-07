@@ -1,54 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Depth } from "./common";
+import CarView, { LiveryPicker } from "./CarView";
 import { ERAS, PARTS, SPECS } from "./car3d/content";
 import type { Era, PartId } from "./car3d/parts";
-import type { CarStage } from "./car3d/stage";
-
-const webgl = () => {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-};
 
 /** The three cars in 3D: switch eras, take the car apart, tap a part to learn about it. */
 export default function CarExplorer() {
-  const host = useRef<HTMLDivElement>(null);
-  const stage = useRef<CarStage | null>(null);
   const [era, setEra] = useState<Era>("2022");
   const [part, setPart] = useState<PartId | null>(null);
   const [apart, setApart] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState<string | null>(null);
   const [compare, setCompare] = useState(false);
-
-  useEffect(() => {
-    if (!webgl()) { setFailed("Your browser can't show 3D here."); setLoading(false); return; }
-    let alive = true;
-    import("./car3d/stage").then(({ CarStage }) => {
-      if (!alive || !host.current) return;
-      stage.current = new CarStage(host.current, {
-        onPick: (p) => setPart(p),
-        onLoad: () => setLoading(false),
-      });
-      stage.current.setEra(era).catch(() => { setFailed("The 3D car didn't load. Try again later."); setLoading(false); });
-    }).catch(() => { setFailed("The 3D car didn't load. Try again later."); setLoading(false); });
-    return () => { alive = false; stage.current?.dispose(); stage.current = null; };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const pickEra = (e: Era) => {
-    if (e === era) return;
-    setEra(e);
-    setLoading(true);
-    stage.current?.setEra(e).then(() => {
-      stage.current?.select(part);
-      stage.current?.setExploded(apart);
-    }).catch(() => setLoading(false));
-  };
-  useEffect(() => { stage.current?.select(part); }, [part]);
-  useEffect(() => { stage.current?.setExploded(apart); }, [apart]);
+  const pickEra = (e: Era) => setEra(e);
 
   const info = PARTS.find((p) => p.id === part);
   const eraInfo = ERAS.find((e) => e.id === era)!;
@@ -76,10 +38,10 @@ export default function CarExplorer() {
 
       <div className="car3d-main">
         <div className="car3d-stage">
-          <div ref={host} className="car3d-canvas" role="img" aria-label={`3D model of a ${eraInfo.label} F1 car. Drag to turn it, tap a part to learn about it.`} />
-          {loading && !failed && <div className="car3d-loading"><span className="car3d-spinner" aria-hidden />Building the {eraInfo.label} car…</div>}
-          {failed && <div className="car3d-loading">{failed}</div>}
-          <p className="car3d-hint">Drag to turn · scroll to zoom · tap a part</p>
+          <CarView era={era} part={part} apart={apart} onPick={setPart} fx={{ spin: true }}
+            label={`3D model of a ${eraInfo.label} F1 car. Drag to turn it, tap a part to learn about it.`} />
+          <div className="stage-tools"><LiveryPicker /></div>
+          <p className="car3d-hint">Drag to spin · scroll to zoom · tap a part</p>
         </div>
 
         <aside className="car3d-panel" aria-live="polite">

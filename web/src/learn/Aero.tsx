@@ -1,8 +1,11 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { MASS, type Setup, TRACKS, type TrackId, bestLap, forces, lapTime, porpoising, wakeLoss } from "./aeroModel";
-import { Depth, DepthDial, type Question, Quiz, Tutor, useActiveStep } from "./common";
-import WindTunnel, { type Focus, type Follow } from "./WindTunnel";
+import type { Question } from "./common";
+import ChapterShell, { Choice, Slider, type Step as ShellStep } from "./ChapterShell";
+import type { SceneFx } from "./car3d/stage";
+
+type Focus = "frontwing" | "rearwing" | "floor" | "wake" | "body" | null;
+interface Follow { metres: number; era: "2021" | "2022" }
 
 const START: Setup = { front: 0.5, rear: 0.5, ride: 35, speed: 250, straight: false };
 
@@ -29,8 +32,8 @@ const STEPS: Step[] = [
   {
     id: "wings", kicker: "Lesson 2", title: "Upside-down wings", focus: "frontwing", preset: { speed: 250, ride: 35, straight: false }, toy: "wings",
     text: {
-      rookie: <><p>A plane's wing lifts it up. F1 wings are the <b>same idea turned upside down</b>, so they push the car down.</p><p>Red glow = air pressing on the wing. Blue glow = air sucking from below. Push the sliders to tilt the wings more.</p></>,
-      engineer: <><p>The wing turns the airflow upwards; by Newton's third law the air pushes the wing down. Air speeds up under the wing (low pressure, blue) and slows on top (high pressure, red). That pressure difference over the wing's area is the downforce.</p><p>More angle = more downforce, but also more drag. The front/rear split sets the car's <b>balance</b>: too much front and the rear slides (oversteer); too little and the nose won't turn (understeer).</p></>,
+      rookie: <><p>A plane's wing lifts it up. F1 wings are the <b>same idea turned upside down</b>, so they push the car down.</p><p>Push the sliders to tilt the wings more and watch the yellow arrows (downforce) and the red one (drag) grow.</p></>,
+      engineer: <><p>The wing turns the airflow upwards; by Newton's third law the air pushes the wing down. Air speeds up under the wing (low pressure) and slows on top (high pressure). That pressure difference over the wing's area is the downforce.</p><p>More angle = more downforce, but also more drag. The front/rear split sets the car's <b>balance</b>: too much front and the rear slides (oversteer); too little and the nose won't turn (understeer).</p></>,
       expert: <><p>Multi-element wings: each slot feeds high-energy air onto the next element's suction side, delaying flow separation, so the stack runs a far higher total angle without stalling.</p><p>The front wing matters as much for what it sends downstream: it shapes the wake around the front tyres and conditions the flow into the floor. A small front-wing change can move the whole car's load.</p></>,
     },
   },
@@ -94,20 +97,6 @@ const QUESTIONS: Question[] = [
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-GB");
 
-function Slider({ label, value, min, max, step, onChange, show, danger }: {
-  label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; show: string; danger?: number;
-}) {
-  const pctDanger = danger != null ? ((danger - min) / (max - min)) * 100 : null;
-  return (
-    <label className="bp-slider">
-      <span className="bp-slider-top"><span>{label}</span><b>{show}</b></span>
-      <span className="bp-range" style={pctDanger != null ? { ["--danger" as string]: `${pctDanger}%` } : undefined}>
-        <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
-      </span>
-    </label>
-  );
-}
-
 function Hud({ setup, follow }: { setup: Setup; follow: Follow | null }) {
   const f = forces(setup);
   const share = Math.min(1, f.total / 3000);
@@ -169,7 +158,7 @@ export default function Aero() {
   const [setup, setSetup] = useState<Setup>(START);
   const [follow, setFollow] = useState<Follow>({ metres: 15, era: "2021" });
   const [autoMode, setAutoMode] = useState(true);
-  const { active, bind } = useActiveStep(STEPS.length);
+  const [active, setActive] = useState(0);
   const step = STEPS[active];
   const set = (p: Partial<Setup>) => setSetup((s) => ({ ...s, ...p }));
 
@@ -184,6 +173,27 @@ export default function Aero() {
     const id = window.setInterval(() => setSetup((s) => ({ ...s, straight: !s.straight })), 2600);
     return () => window.clearInterval(id);
   }, [step.toy, autoMode]);
+
+  const f = forces(setup);
+  const arrows = { front: f.front, floor: f.floor, rear: f.rear, drag: f.drag };
+  // ride height drawn 4x bigger than life so the change is visible
+  const lift = (setup.ride - 35) * 0.004;
+  const bounce = porpoising(setup) ? Math.min(0.09, 0.03 + (22 - setup.ride) * 0.012) : 0;
+  const air = { speed: setup.speed, drag: f.cda / 1.45 };
+
+  const fxFor = (s: Step): SceneFx => {
+    const base: SceneFx = { airflow: air, arrows, lift, bounce, wingsOpen: setup.straight, spin: false, wheelSpin: setup.speed / 25 };
+    switch (s.id) {
+      case "grip": return { ...base, view: "iso" };
+      case "wings": return { ...base, view: "front", glow: ["frontwing", "rearwing"] };
+      case "floor": return { ...base, view: "low", glow: ["floor"] };
+      case "porpoise": return { ...base, view: "side", glow: ["floor"] };
+      case "drag": return { ...base, view: "side", glow: ["rearwing"] };
+      case "dirty": return { airflow: { speed: setup.speed, dirty: follow.era }, follow: 1.2 + follow.metres * 0.12, view: "follow", spin: false, wheelSpin: setup.speed / 25 };
+      case "active": return { ...base, view: "side", glow: ["rearwing", "frontwing"] };
+      default: return { ...base, view: "iso" };
+    }
+  };
 
   const toy = (s: Step) => {
     switch (s.toy) {
@@ -208,25 +218,14 @@ export default function Aero() {
         </>;
       case "follow":
         return <>
-          <Slider label="Gap to the car ahead" value={follow.metres} min={5} max={60} step={1} onChange={(v) => setFollow((f) => ({ ...f, metres: v }))} show={`${follow.metres} m`} />
-          <div className="seg-bp" role="group" aria-label="Car design">
-            {(["2021", "2022"] as const).map((e) => (
-              <button key={e} aria-pressed={follow.era === e} onClick={() => setFollow((f) => ({ ...f, era: e }))}>
-                {e === "2021" ? "2021 car" : "2022+ car"}<small>{e === "2021" ? "wing-based" : "ground effect"}</small>
-              </button>
-            ))}
-          </div>
+          <Slider label="Gap to the car ahead" value={follow.metres} min={5} max={60} step={1} onChange={(v) => setFollow((x) => ({ ...x, metres: v }))} show={`${follow.metres} m`} />
+          <Choice label="Car design" value={follow.era} onChange={(e) => setFollow((x) => ({ ...x, era: e }))}
+            options={[{ id: "2021", name: "2021 car", note: "wing-based" }, { id: "2022", name: "2022+ car", note: "ground effect" }]} />
+          <p className="bp-flag on">The car behind loses {Math.round(wakeLoss(follow.metres, follow.era) * 100)}% of its downforce</p>
         </>;
       case "active":
-        return (
-          <div className="seg-bp" role="group" aria-label="Wing mode">
-            {[false, true].map((st) => (
-              <button key={String(st)} aria-pressed={setup.straight === st} onClick={() => { setAutoMode(false); set({ straight: st }); }}>
-                {st ? "Straight mode" : "Corner mode"}<small>{st ? "flaps open, low drag" : "flaps closed, max grip"}</small>
-              </button>
-            ))}
-          </div>
-        );
+        return <Choice label="Wing mode" value={setup.straight ? "s" : "c"} onChange={(v) => { setAutoMode(false); set({ straight: v === "s" }); }}
+          options={[{ id: "c", name: "Corner mode", note: "flaps closed, max grip" }, { id: "s", name: "Straight mode", note: "flaps open, low drag" }]} />;
       case "garage":
         return <Garage setup={setup} set={set} />;
       default:
@@ -234,50 +233,16 @@ export default function Aero() {
     }
   };
 
+  const steps: ShellStep[] = STEPS.map((s) => ({
+    id: s.id, kicker: s.kicker, title: s.title, text: s.text,
+    era: s.id === "active" ? "2026" : s.id === "dirty" ? (follow.era === "2021" ? "2021" : "2022") : undefined,
+    fx: fxFor(s),
+    toy: toy(s),
+  }));
+
   return (
-    <div className="lesson">
-      <div className="lesson-head">
-        <Link to="/learn" className="lesson-back">← All chapters</Link>
-        <div className="lesson-title">
-          <span className="lesson-n">01</span>
-          <div>
-            <p className="lesson-kicker">Chapter 1</p>
-            <h1>Aerodynamics</h1>
-          </div>
-        </div>
-        <DepthDial />
-      </div>
-
-      <div className="scrolly">
-        <div className="stage">
-          <div className="stage-inner">
-            <WindTunnel setup={setup} focus={step.focus} follow={step.follow ? follow : null} arrows={!step.follow} />
-            <Hud setup={setup} follow={step.follow ? follow : null} />
-            <div className="stage-dots" aria-hidden>
-              {STEPS.map((s, i) => <i key={s.id} className={i === active ? "on" : i < active ? "past" : ""} />)}
-            </div>
-          </div>
-        </div>
-        <div className="ls-steps">
-          {STEPS.map((s, i) => (
-            <section key={s.id} {...bind(i)} className={`ls-step${i === active ? " active" : ""}`} aria-labelledby={`st-${s.id}`}>
-              <p className="step-kicker">{s.kicker}</p>
-              <h2 id={`st-${s.id}`}>{s.title}</h2>
-              <Depth {...s.text} />
-              {s.toy && i === active && <div className="toy">{toy(s)}</div>}
-            </section>
-          ))}
-        </div>
-      </div>
-
-      <section className="lesson-end">
-        <h2>Check yourself</h2>
-        <Quiz topic="aero" questions={QUESTIONS} />
-        <Tutor topic="aero" suggestions={["Why don't road cars have big wings?", "What is a beam wing?", "How do teams test aero without a wind tunnel?"]} />
-        <p className="caption">
-          The wind tunnel is a teaching model: the shapes of the curves are real physics, the exact numbers are rounded.
-        </p>
-      </section>
-    </div>
+    <ChapterShell id="aero" steps={steps} quiz={QUESTIONS} onStep={setActive}
+      hud={<Hud setup={setup} follow={step.follow ? follow : null} />}
+      tutor={["Why don't road cars have big wings?", "What is a beam wing?", "How do teams test aero without a wind tunnel?"]} />
   );
 }

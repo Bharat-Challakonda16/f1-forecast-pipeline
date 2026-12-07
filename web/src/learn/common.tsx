@@ -13,18 +13,33 @@ export interface Topic {
 }
 
 export const TOPICS: Topic[] = [
-  { id: "aero", n: "01", title: "Aerodynamics", tag: "The wind tunnel: wings, the floor, porpoising, drag, dirty air, 2026 moving wings", ready: true },
-  { id: "power", n: "02", title: "The power unit", tag: "Engine, battery and motor: harvesting, deploying, clipping", ready: false },
-  { id: "tyres", n: "03", title: "Tyres", tag: "The X-ray: heat windows, graining, blistering, compounds", ready: false },
-  { id: "brakes", n: "04", title: "Brakes", tag: "1,000 °C discs, brake bias, braking while turning", ready: false },
-  { id: "driving", n: "05", title: "Driving", tag: "Ghost laps from real telemetry: where time is won", ready: false },
-  { id: "cockpit", n: "06", title: "The cockpit", tag: "The steering wheel, its buttons and team radio codes", ready: false },
-  { id: "setup", n: "07", title: "Car setup", tag: "The garage: wings, ride height, gears and the trade-offs", ready: false },
-  { id: "strategy", n: "08", title: "Strategy", tag: "The pit wall: undercut maths, safety cars, track position", ready: false },
-  { id: "pitstop", n: "09", title: "The pit stop", tag: "Two seconds, twenty people: who does what", ready: false },
-  { id: "rules", n: "10", title: "Rules & money", tag: "Cost cap, wind tunnel hours, engine allowances, points", ready: false },
-  { id: "history", n: "11", title: "The eras", tag: "From 1950 to 2026: how the cars changed shape", ready: false },
+  { id: "aero", n: "01", title: "Aerodynamics", tag: "Air over the real car: wings, floor, porpoising, drag, dirty air, 2026 moving wings", ready: true },
+  { id: "power", n: "02", title: "The power unit", tag: "See-through engine: harvesting, deploying, clipping, the MGU-H and 2026's 50/50 split", ready: true },
+  { id: "tyres", n: "03", title: "Tyres", tag: "Temperature windows, soft/medium/hard, graining, 13 vs 18-inch, rain tyres", ready: true },
+  { id: "brakes", n: "04", title: "Brakes", tag: "Stopping from 300, 1,000 °C discs, brake bias, braking that makes power", ready: true },
+  { id: "driving", n: "05", title: "Driving", tag: "The racing line, trail braking, g-forces, understeer and oversteer", ready: true },
+  { id: "cockpit", n: "06", title: "The cockpit", tag: "Survival cell, the halo, a clickable steering wheel, team radio codes", ready: true },
+  { id: "setup", n: "07", title: "Car setup", tag: "Wings, ride height, stiffness, camber, gears and parc fermé", ready: true },
+  { id: "strategy", n: "08", title: "Strategy", tag: "Pit loss, the undercut, safety cars, one stop or two, track position", ready: true },
+  { id: "pitstop", n: "09", title: "The pit stop", tag: "A two-second stop on the car, the crew's jobs, your release reaction", ready: true },
+  { id: "rules", n: "10", title: "Rules & money", tag: "Cost cap, wind tunnel handicap, points, engine allowances, 107% rule", ready: true },
+  { id: "history", n: "11", title: "The eras", tag: "75 years in ten steps, then the three modern cars side by side", ready: true },
 ];
+
+// ------------------------------------------------------------------ livery (shared by every 3D car)
+
+let liveryNow = (() => { try { return localStorage.getItem("pitwall_livery") || "pitwall"; } catch { return "pitwall"; } })();
+const liveryFans = new Set<(id: string) => void>();
+export function setLivery(id: string) {
+  liveryNow = id;
+  try { localStorage.setItem("pitwall_livery", id); } catch { /* fine */ }
+  liveryFans.forEach((f) => f(id));
+}
+export function useLivery(): string {
+  const [id, set] = useState(liveryNow);
+  useEffect(() => { liveryFans.add(set); return () => { liveryFans.delete(set); }; }, []);
+  return id;
+}
 
 // ------------------------------------------------------------------ depth dial
 
