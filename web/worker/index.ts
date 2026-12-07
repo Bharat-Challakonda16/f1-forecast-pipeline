@@ -5,6 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { ask, type ChatData, FALLBACK, MAX_QUESTION_CHARS } from "./ai/chat";
 import { commentaryFacts, commentate } from "./ai/commentary";
 import { BudgetExceededError, Spend } from "./ai/llm";
+import * as learn from "./ai/learn";
 import * as rules from "./ai/rules";
 import * as whatif from "./ai/whatif";
 import { Game, type RaceInfo } from "./game";
@@ -26,7 +27,7 @@ export interface Env {
 const MAX_BODY = 16_000;
 // per request: how much one use may cost at most (USD)
 const REQUEST_BUDGET: Record<Feature, number> = {
-  chat: 0.03, whatif: 0.01, whatif_explain: 0.04, rules: 0.02, commentary: 0.02,
+  chat: 0.03, whatif: 0.01, whatif_explain: 0.04, rules: 0.02, commentary: 0.02, learn: 0.01,
 };
 
 const json = (body: unknown, status = 200) =>
@@ -105,6 +106,14 @@ const ROUTES: Record<string, { feature: Feature; run: Handler }> = {
       const facts = commentaryFacts(race?.event?.event_name ?? "The race", Number(body.laps), body.events);
       if (!facts) return { error: "bad replay" };
       return { commentary: await commentate(client, spend, facts) };
+    },
+  },
+  "/api/learn": {
+    feature: "learn",
+    run: async ({ body, client, spend }) => {
+      const q = String(body.question ?? "").trim();
+      if (!q) return { error: "empty question" };
+      return learn.explain(client, spend, q, String(body.topic ?? "general"), String(body.level ?? "rookie"));
     },
   },
   "/api/chat": {

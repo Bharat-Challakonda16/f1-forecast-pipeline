@@ -6,6 +6,7 @@ import { LightsOut, ScrollCar, ShiftLights, reduced } from "./motion";
 import ChatDock from "./pages/Ask";
 import { GlobeIntro } from "./racepick";
 import { LabTab, RaceTab, SeasonTab, TrustTab } from "./pages/hubs";
+import Learn from "./pages/Learn";
 import Play from "./pages/Play";
 
 const icon = (d: ReactNode) => (
@@ -23,6 +24,8 @@ const TABS = [
     icon: icon(<><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.8" fill="currentColor" /></>) },
   { to: "/lab", label: "Lab", el: <LabTab />,
     icon: icon(<><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" /><path d="M7.5 15h9" /></>) },
+  { to: "/learn", label: "Learn", el: <Learn />,
+    icon: icon(<><path d="M3 9l9-4 9 4-9 4z" /><path d="M7 11v4.5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V11" /><path d="M21 9v5" /></>) },
   { to: "/trust", label: "Trust", el: <TrustTab />,
     icon: icon(<><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></>) },
 ];
@@ -77,12 +80,13 @@ export default function App() {
   }, [loc.pathname]);
   const current = TABS.find((t) => t.to === loc.pathname);
   useEffect(() => {
+    if (loc.pathname.startsWith("/learn/")) return; // the chapter sets its own title
     document.title = current && current.to !== "/" ? `${current.label} · Pitwall AI` : "Pitwall AI";
-  }, [current]);
+  }, [current, loc.pathname]);
 
   const links = (cls: string) =>
     TABS.map((t) => (
-      <NavLink key={t.to} to={t.to} end className={cls}>
+      <NavLink key={t.to} to={t.to} end={t.to === "/"} className={cls}>
         {t.icon}
         <span>{t.label}</span>
       </NavLink>
@@ -109,6 +113,7 @@ export default function App() {
             {Object.entries(OLD).map(([from, to]) => (
               <Route key={from} path={from} element={<Navigate to={to} replace />} />
             ))}
+            <Route path="/learn/:topic" element={<Learn />} />
             <Route path="*" element={<p>Page not found. <Link to="/">Go to the next race</Link>.</p>} />
           </Routes>
         </div>

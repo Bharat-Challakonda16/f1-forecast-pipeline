@@ -5,6 +5,7 @@ export const FEATURES = {
   whatif_explain: { visitor: 10, site: 150 },
   rules: { visitor: 15, site: 200 },
   commentary: { visitor: 15, site: 300 },
+  learn: { visitor: 25, site: 400 },
 } as const;
 export type Feature = keyof typeof FEATURES;
 
