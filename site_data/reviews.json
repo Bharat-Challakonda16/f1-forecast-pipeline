@@ -1,0 +1,89 @@
+[
+ {
+  "race": "2026 Abu Dhabi Grand Prix",
+  "season": 2026,
+  "round": 23,
+  "race_date": "2026-12-06",
+  "winner": "Max Verstappen",
+  "podium": [
+   "Max Verstappen",
+   "Oscar Piastri",
+   "Andrea Kimi Antonelli"
+  ],
+  "retired": [
+   "Gabriel Bortoleto",
+   "Valtteri Bottas",
+   "Arvid Lindblad"
+  ],
+  "wet_race": false,
+  "stages": [
+   {
+    "stage": "pre_weekend",
+    "source": "live",
+    "favourite": "Max Verstappen",
+    "favourite_win_pct": 39,
+    "favourite_finished": 1,
+    "favourite_retired": false,
+    "winner_win_pct": 39,
+    "winner_model_rank": 1,
+    "podium_picked": 2,
+    "biggest_gain": {
+     "driver": "Oscar Piastri",
+     "expected_position": 5.9,
+     "finished": 2
+    },
+    "biggest_drop": {
+     "driver": "Arvid Lindblad",
+     "expected_position": 11.4,
+     "finished": 22,
+     "retired": true
+    }
+   },
+   {
+    "stage": "post_practice",
+    "source": "live",
+    "favourite": "Max Verstappen",
+    "favourite_win_pct": 43,
+    "favourite_finished": 1,
+    "favourite_retired": false,
+    "winner_win_pct": 43,
+    "winner_model_rank": 1,
+    "podium_picked": 2,
+    "biggest_gain": {
+     "driver": "Oliver Bearman",
+     "expected_position": 13.3,
+     "finished": 10
+    },
+    "biggest_drop": {
+     "driver": "Arvid Lindblad",
+     "expected_position": 11.4,
+     "finished": 22,
+     "retired": true
+    }
+   },
+   {
+    "stage": "post_quali",
+    "source": "live",
+    "favourite": "Andrea Kimi Antonelli",
+    "favourite_win_pct": 37,
+    "favourite_finished": 3,
+    "favourite_retired": false,
+    "winner_win_pct": 15,
+    "winner_model_rank": 3,
+    "podium_picked": 2,
+    "biggest_gain": {
+     "driver": "Oscar Piastri",
+     "expected_position": 6.1,
+     "finished": 2
+    },
+    "biggest_drop": {
+     "driver": "Arvid Lindblad",
+     "expected_position": 10.9,
+     "finished": 22,
+     "retired": true
+    }
+   }
+  ],
+  "winner_grid": 4
+ }
+]

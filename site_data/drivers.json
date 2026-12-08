@@ -1,0 +1,5511 @@
+[
+ {
+  "driver_id": "albon",
+  "full_name": "Alexander Albon",
+  "constructor_id": "williams",
+  "team_name": "Williams",
+  "team_color": "#1868DB",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.1702,
+    "se": 0.211,
+    "grid_rank": 18,
+    "grid_size": 22,
+    "verdict": "probably worse",
+    "data": "some data",
+    "rating": 69,
+    "rating_low": 60,
+    "rating_high": 78,
+    "tier": "Average"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.1487,
+    "se": 0.1743,
+    "grid_rank": 14,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 74,
+    "rating_low": 65,
+    "rating_high": 83,
+    "tier": "Good"
+   },
+   {
+    "trait": "starts",
+    "value": -0.2718,
+    "se": 0.3243,
+    "grid_rank": 7,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 79,
+    "rating_low": 68,
+    "rating_high": 90,
+    "tier": "Good"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": -0.079,
+    "se": 0.06,
+    "grid_rank": 2,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "little data",
+    "rating": 91,
+    "rating_low": 75,
+    "rating_high": 99,
+    "tier": "Elite"
+   },
+   {
+    "trait": "consistency",
+    "value": -10.763,
+    "se": 7.8496,
+    "grid_rank": 5,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "some data",
+    "rating": 81,
+    "rating_low": 72,
+    "rating_high": 90,
+    "tier": "Strong"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0425,
+    "se": 0.0193,
+    "grid_rank": 21,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 67,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Average"
+   },
+   {
+    "trait": "wet_skill",
+    "value": -0.2332,
+    "se": 0.2814,
+    "grid_rank": 3,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 83,
+    "rating_low": 64,
+    "rating_high": 99,
+    "tier": "Strong"
+   }
+  ],
+  "overall": 76,
+  "overall_tier": "Good",
+  "strengths": [
+   "tyre_wear",
+   "wet_skill"
+  ],
+  "weaknesses": [
+   "error_rate",
+   "quali_pace"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "Thai",
+   "country_code": "THA",
+   "permanent_number": 23,
+   "date_of_birth": "1996-03-23"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 7,
+    "season": 2020
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 0,
+   "podiums": 2,
+   "poles": 0,
+   "sprint_wins": 0,
+   "starts": 149
+  },
+  "rates": {
+   "win_rate": 0.0,
+   "podium_rate": 0.0134,
+   "pole_rate": 0.0
+  },
+  "teams": [
+   "Red Bull",
+   "Toro Rosso",
+   "Williams"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Williams",
+    "position": 19,
+    "points": 5.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Williams",
+    "position": 8,
+    "points": 73.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Williams",
+    "position": 16,
+    "points": 12.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "Williams",
+    "position": 13,
+    "points": 27.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2022,
+    "team": "Williams",
+    "position": 19,
+    "points": 4.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2020,
+    "team": "Red Bull",
+    "position": 7,
+    "points": 105.0,
+    "starts": 17,
+    "wins": 0,
+    "podiums": 2,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2019,
+    "team": "Red Bull",
+    "position": 8,
+    "points": 92.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 23
+ },
+ {
+  "driver_id": "antonelli",
+  "full_name": "Andrea Kimi Antonelli",
+  "constructor_id": "mercedes",
+  "team_name": "Mercedes",
+  "team_color": "#00D7B6",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.6625,
+    "se": 0.2924,
+    "grid_rank": 3,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "little data",
+    "rating": 84,
+    "rating_low": 72,
+    "rating_high": 96,
+    "tier": "Strong"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.2574,
+    "se": 0.1919,
+    "grid_rank": 8,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 78,
+    "rating_low": 68,
+    "rating_high": 88,
+    "tier": "Good"
+   },
+   {
+    "trait": "starts",
+    "value": 0.1369,
+    "se": 0.3748,
+    "grid_rank": 18,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 68,
+    "rating_low": 56,
+    "rating_high": 80,
+    "tier": "Average"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": -0.0281,
+    "se": 0.0489,
+    "grid_rank": 5,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 80,
+    "rating_low": 67,
+    "rating_high": 93,
+    "tier": "Strong"
+   },
+   {
+    "trait": "consistency",
+    "value": -0.3312,
+    "se": 7.6682,
+    "grid_rank": 14,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 72,
+    "rating_low": 63,
+    "rating_high": 81,
+    "tier": "Good"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0404,
+    "se": 0.0175,
+    "grid_rank": 16,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 71,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Good"
+   },
+   {
+    "trait": "wet_skill",
+    "value": 0.0621,
+    "se": 0.2158,
+    "grid_rank": 19,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 68,
+    "rating_low": 54,
+    "rating_high": 82,
+    "tier": "Average"
+   }
+  ],
+  "overall": 77,
+  "overall_tier": "Good",
+  "strengths": [
+   "quali_pace",
+   "tyre_wear"
+  ],
+  "weaknesses": [
+   "wet_skill",
+   "starts"
+  ],
+  "rating_can_move": true,
+  "bio": {
+   "nationality": "Italian",
+   "country_code": "ITA",
+   "permanent_number": 12,
+   "date_of_birth": "2006-08-25"
+  },
+  "honours": {
+   "titles": [
+    2026
+   ],
+   "best": {
+    "position": 1,
+    "season": 2026
+   }
+  },
+  "totals": {
+   "titles": 1,
+   "wins": 10,
+   "podiums": 21,
+   "poles": 8,
+   "sprint_wins": 1,
+   "starts": 47
+  },
+  "rates": {
+   "win_rate": 0.2128,
+   "podium_rate": 0.4468,
+   "pole_rate": 0.1702
+  },
+  "teams": [
+   "Mercedes"
+  ],
+  "badges": [],
+  "rising": "Champion in only 47 starts",
+  "career": [
+   {
+    "season": 2026,
+    "team": "Mercedes",
+    "position": 1,
+    "points": 402.0,
+    "starts": 23,
+    "wins": 10,
+    "podiums": 18,
+    "poles": 8,
+    "sprint_wins": 1,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Mercedes",
+    "position": 7,
+    "points": 150.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 3,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 12
+ },
+ {
+  "driver_id": "arvid_lindblad",
+  "full_name": "Arvid Lindblad",
+  "constructor_id": "rb",
+  "team_name": "RB F1 Team",
+  "team_color": "#6C98FF",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.2121,
+    "se": 0.3139,
+    "grid_rank": 17,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 70,
+    "rating_low": 57,
+    "rating_high": 83,
+    "tier": "Good"
+   },
+   {
+    "trait": "race_pace",
+    "value": 0.0554,
+    "se": 0.1546,
+    "grid_rank": 20,
+    "grid_size": 22,
+    "verdict": "probably worse",
+    "data": "some data",
+    "rating": 66,
+    "rating_low": 58,
+    "rating_high": 74,
+    "tier": "Average"
+   },
+   {
+    "trait": "starts",
+    "value": 0.0271,
+    "se": 0.4217,
+    "grid_rank": 15,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 71,
+    "rating_low": 57,
+    "rating_high": 85,
+    "tier": "Good"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.0058,
+    "se": 0.0425,
+    "grid_rank": 11,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 73,
+    "rating_low": 62,
+    "rating_high": 84,
+    "tier": "Good"
+   },
+   {
+    "trait": "consistency",
+    "value": 5.9326,
+    "se": 7.8765,
+    "grid_rank": 21,
+    "grid_size": 22,
+    "verdict": "probably worse",
+    "data": "some data",
+    "rating": 66,
+    "rating_low": 57,
+    "rating_high": 75,
+    "tier": "Average"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.042,
+    "se": 0.0173,
+    "grid_rank": 19,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 68,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Average"
+   },
+   {
+    "trait": "wet_skill",
+    "value": 0.0,
+    "se": 0.25,
+    "grid_rank": 14,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 71,
+    "rating_low": 54,
+    "rating_high": 88,
+    "tier": "Good"
+   }
+  ],
+  "overall": 69,
+  "overall_tier": "Average",
+  "strengths": [
+   "tyre_wear",
+   "wet_skill"
+  ],
+  "weaknesses": [
+   "consistency",
+   "race_pace"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "British",
+   "country_code": "GBR",
+   "permanent_number": 41,
+   "date_of_birth": "2007-08-08"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 11,
+    "season": 2026
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "sprint_wins": 0,
+   "starts": 22
+  },
+  "rates": {
+   "win_rate": 0.0,
+   "podium_rate": 0.0,
+   "pole_rate": 0.0
+  },
+  "teams": [
+   "RB F1 Team"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "RB F1 Team",
+    "position": 11,
+    "points": 38.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 41
+ },
+ {
+  "driver_id": "sainz",
+  "full_name": "Carlos Sainz",
+  "constructor_id": "williams",
+  "team_name": "Williams",
+  "team_color": "#1868DB",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.4743,
+    "se": 0.2079,
+    "grid_rank": 7,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 79,
+    "rating_low": 71,
+    "rating_high": 87,
+    "tier": "Good"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.3293,
+    "se": 0.1739,
+    "grid_rank": 5,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "some data",
+    "rating": 81,
+    "rating_low": 72,
+    "rating_high": 90,
+    "tier": "Strong"
+   },
+   {
+    "trait": "starts",
+    "value": -0.2958,
+    "se": 0.3112,
+    "grid_rank": 6,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 79,
+    "rating_low": 69,
+    "rating_high": 89,
+    "tier": "Good"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": -0.0363,
+    "se": 0.0586,
+    "grid_rank": 4,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 82,
+    "rating_low": 67,
+    "rating_high": 97,
+    "tier": "Strong"
+   },
+   {
+    "trait": "consistency",
+    "value": -13.368,
+    "se": 7.8073,
+    "grid_rank": 3,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "some data",
+    "rating": 84,
+    "rating_low": 75,
+    "rating_high": 93,
+    "tier": "Strong"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0421,
+    "se": 0.0194,
+    "grid_rank": 20,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 68,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Average"
+   },
+   {
+    "trait": "wet_skill",
+    "value": -0.1067,
+    "se": 0.2841,
+    "grid_rank": 10,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 77,
+    "rating_low": 58,
+    "rating_high": 96,
+    "tier": "Good"
+   }
+  ],
+  "overall": 80,
+  "overall_tier": "Strong",
+  "strengths": [
+   "consistency",
+   "tyre_wear"
+  ],
+  "weaknesses": [
+   "error_rate",
+   "wet_skill"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "Spanish",
+   "country_code": "ESP",
+   "permanent_number": 55,
+   "date_of_birth": "1994-09-01"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 5,
+    "season": 2024
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 4,
+   "podiums": 29,
+   "poles": 5,
+   "sprint_wins": 0,
+   "starts": 253
+  },
+  "rates": {
+   "win_rate": 0.0158,
+   "podium_rate": 0.1146,
+   "pole_rate": 0.0198
+  },
+  "teams": [
+   "Toro Rosso",
+   "Renault",
+   "McLaren",
+   "Ferrari",
+   "Williams"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Williams",
+    "position": 16,
+    "points": 11.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Williams",
+    "position": 9,
+    "points": 64.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 2,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Ferrari",
+    "position": 5,
+    "points": 290.0,
+    "starts": 23,
+    "wins": 2,
+    "podiums": 9,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "Ferrari",
+    "position": 7,
+    "points": 200.0,
+    "starts": 21,
+    "wins": 1,
+    "podiums": 3,
+    "poles": 2,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2022,
+    "team": "Ferrari",
+    "position": 5,
+    "points": 246.0,
+    "starts": 22,
+    "wins": 1,
+    "podiums": 9,
+    "poles": 2,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2021,
+    "team": "Ferrari",
+    "position": 5,
+    "points": 164.5,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 4,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2020,
+    "team": "McLaren",
+    "position": 6,
+    "points": 105.0,
+    "starts": 17,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2019,
+    "team": "McLaren",
+    "position": 6,
+    "points": 96.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2018,
+    "team": "Renault",
+    "position": 10,
+    "points": 53.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2017,
+    "team": "Renault",
+    "position": 9,
+    "points": 54.0,
+    "starts": 20,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2016,
+    "team": "Toro Rosso",
+    "position": 12,
+    "points": 46.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2015,
+    "team": "Toro Rosso",
+    "position": 15,
+    "points": 18.0,
+    "starts": 19,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 55
+ },
+ {
+  "driver_id": "leclerc",
+  "full_name": "Charles Leclerc",
+  "constructor_id": "ferrari",
+  "team_name": "Ferrari",
+  "team_color": "#ED1131",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.5796,
+    "se": 0.2108,
+    "grid_rank": 4,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "some data",
+    "rating": 82,
+    "rating_low": 74,
+    "rating_high": 90,
+    "tier": "Strong"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.4269,
+    "se": 0.1697,
+    "grid_rank": 3,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "some data",
+    "rating": 85,
+    "rating_low": 76,
+    "rating_high": 94,
+    "tier": "Strong"
+   },
+   {
+    "trait": "starts",
+    "value": -0.7306,
+    "se": 0.3103,
+    "grid_rank": 1,
+    "grid_size": 22,
+    "verdict": "clearly better",
+    "data": "some data",
+    "rating": 91,
+    "rating_low": 81,
+    "rating_high": 99,
+    "tier": "Elite"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.0119,
+    "se": 0.0559,
+    "grid_rank": 14,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 72,
+    "rating_low": 57,
+    "rating_high": 87,
+    "tier": "Good"
+   },
+   {
+    "trait": "consistency",
+    "value": -2.9077,
+    "se": 7.821,
+    "grid_rank": 9,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 74,
+    "rating_low": 65,
+    "rating_high": 83,
+    "tier": "Good"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.038,
+    "se": 0.0177,
+    "grid_rank": 9,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 74,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Good"
+   },
+   {
+    "trait": "wet_skill",
+    "value": -0.1559,
+    "se": 0.3046,
+    "grid_rank": 5,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 79,
+    "rating_low": 59,
+    "rating_high": 99,
+    "tier": "Good"
+   }
+  ],
+  "overall": 82,
+  "overall_tier": "Strong",
+  "strengths": [
+   "starts",
+   "race_pace"
+  ],
+  "weaknesses": [
+   "tyre_wear",
+   "error_rate"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "Monegasque",
+   "country_code": "MCO",
+   "permanent_number": 16,
+   "date_of_birth": "1997-10-16"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 2,
+    "season": 2022
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 9,
+   "podiums": 56,
+   "poles": 24,
+   "sprint_wins": 0,
+   "starts": 195
+  },
+  "rates": {
+   "win_rate": 0.0462,
+   "podium_rate": 0.2872,
+   "pole_rate": 0.1231
+  },
+  "teams": [
+   "Sauber",
+   "Ferrari"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Ferrari",
+    "position": 6,
+    "points": 250.0,
+    "starts": 23,
+    "wins": 1,
+    "podiums": 6,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Ferrari",
+    "position": 5,
+    "points": 242.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 7,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Ferrari",
+    "position": 3,
+    "points": 356.0,
+    "starts": 24,
+    "wins": 3,
+    "podiums": 13,
+    "poles": 2,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "Ferrari",
+    "position": 5,
+    "points": 206.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 6,
+    "poles": 4,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2022,
+    "team": "Ferrari",
+    "position": 2,
+    "points": 308.0,
+    "starts": 22,
+    "wins": 3,
+    "podiums": 11,
+    "poles": 9,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2021,
+    "team": "Ferrari",
+    "position": 7,
+    "points": 159.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 2,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2020,
+    "team": "Ferrari",
+    "position": 8,
+    "points": 98.0,
+    "starts": 17,
+    "wins": 0,
+    "podiums": 2,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2019,
+    "team": "Ferrari",
+    "position": 4,
+    "points": 264.0,
+    "starts": 21,
+    "wins": 2,
+    "podiums": 10,
+    "poles": 6,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2018,
+    "team": "Sauber",
+    "position": 13,
+    "points": 39.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 16
+ },
+ {
+  "driver_id": "alonso",
+  "full_name": "Fernando Alonso",
+  "constructor_id": "aston_martin",
+  "team_name": "Aston Martin",
+  "team_color": "#229971",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.3011,
+    "se": 0.2288,
+    "grid_rank": 14,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 73,
+    "rating_low": 64,
+    "rating_high": 82,
+    "tier": "Good"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.1541,
+    "se": 0.1816,
+    "grid_rank": 13,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 74,
+    "rating_low": 65,
+    "rating_high": 83,
+    "tier": "Good"
+   },
+   {
+    "trait": "starts",
+    "value": -0.4667,
+    "se": 0.3068,
+    "grid_rank": 3,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "some data",
+    "rating": 84,
+    "rating_low": 74,
+    "rating_high": 94,
+    "tier": "Strong"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": -0.0815,
+    "se": 0.0655,
+    "grid_rank": 1,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "little data",
+    "rating": 91,
+    "rating_low": 74,
+    "rating_high": 99,
+    "tier": "Elite"
+   },
+   {
+    "trait": "consistency",
+    "value": -12.28,
+    "se": 8.7301,
+    "grid_rank": 4,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "some data",
+    "rating": 83,
+    "rating_low": 73,
+    "rating_high": 93,
+    "tier": "Strong"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0227,
+    "se": 0.0123,
+    "grid_rank": 1,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "lots of data",
+    "rating": 99,
+    "rating_low": 74,
+    "rating_high": 99,
+    "tier": "Elite"
+   },
+   {
+    "trait": "wet_skill",
+    "value": -0.5467,
+    "se": 0.3267,
+    "grid_rank": 1,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "little data",
+    "rating": 99,
+    "rating_low": 77,
+    "rating_high": 99,
+    "tier": "Elite"
+   }
+  ],
+  "overall": 80,
+  "overall_tier": "Strong",
+  "strengths": [
+   "error_rate",
+   "wet_skill"
+  ],
+  "weaknesses": [
+   "quali_pace",
+   "race_pace"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "Spanish",
+   "country_code": "ESP",
+   "permanent_number": 14,
+   "date_of_birth": "1981-07-29"
+  },
+  "honours": {
+   "titles": [
+    2005,
+    2006
+   ],
+   "best": {
+    "position": 1,
+    "season": 2006
+   }
+  },
+  "totals": {
+   "titles": 2,
+   "wins": 32,
+   "podiums": 106,
+   "poles": 23,
+   "sprint_wins": 0,
+   "starts": 449
+  },
+  "rates": {
+   "win_rate": 0.0713,
+   "podium_rate": 0.2361,
+   "pole_rate": 0.0512
+  },
+  "teams": [
+   "Minardi",
+   "Renault",
+   "McLaren",
+   "Ferrari",
+   "Alpine F1 Team",
+   "Aston Martin"
+  ],
+  "badges": [
+   {
+    "stat": "starts",
+    "basis": "total",
+    "level": "record"
+   }
+  ],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Aston Martin",
+    "position": 18,
+    "points": 7.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Aston Martin",
+    "position": 10,
+    "points": 56.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Aston Martin",
+    "position": 9,
+    "points": 70.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "Aston Martin",
+    "position": 4,
+    "points": 206.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 8,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2022,
+    "team": "Alpine F1 Team",
+    "position": 9,
+    "points": 81.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2021,
+    "team": "Alpine F1 Team",
+    "position": 10,
+    "points": 81.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2018,
+    "team": "McLaren",
+    "position": 11,
+    "points": 50.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2017,
+    "team": "McLaren",
+    "position": 15,
+    "points": 17.0,
+    "starts": 19,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2016,
+    "team": "McLaren",
+    "position": 10,
+    "points": 54.0,
+    "starts": 20,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2015,
+    "team": "McLaren",
+    "position": 17,
+    "points": 11.0,
+    "starts": 18,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2014,
+    "team": "Ferrari",
+    "position": 6,
+    "points": 161.0,
+    "starts": 19,
+    "wins": 0,
+    "podiums": 2,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2013,
+    "team": "Ferrari",
+    "position": 2,
+    "points": 242.0,
+    "starts": 19,
+    "wins": 2,
+    "podiums": 9,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2012,
+    "team": "Ferrari",
+    "position": 2,
+    "points": 278.0,
+    "starts": 20,
+    "wins": 3,
+    "podiums": 13,
+    "poles": 2,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2011,
+    "team": "Ferrari",
+    "position": 4,
+    "points": 257.0,
+    "starts": 19,
+    "wins": 1,
+    "podiums": 10,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2010,
+    "team": "Ferrari",
+    "position": 2,
+    "points": 252.0,
+    "starts": 19,
+    "wins": 5,
+    "podiums": 10,
+    "poles": 2,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2009,
+    "team": "Renault",
+    "position": 9,
+    "points": 26.0,
+    "starts": 17,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2008,
+    "team": "Renault",
+    "position": 5,
+    "points": 61.0,
+    "starts": 18,
+    "wins": 2,
+    "podiums": 3,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2007,
+    "team": "McLaren",
+    "position": 3,
+    "points": 109.0,
+    "starts": 17,
+    "wins": 4,
+    "podiums": 12,
+    "poles": 3,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2006,
+    "team": "Renault",
+    "position": 1,
+    "points": 134.0,
+    "starts": 18,
+    "wins": 7,
+    "podiums": 14,
+    "poles": 6,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2005,
+    "team": "Renault",
+    "position": 1,
+    "points": 133.0,
+    "starts": 18,
+    "wins": 7,
+    "podiums": 15,
+    "poles": 6,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2004,
+    "team": "Renault",
+    "position": 4,
+    "points": 59.0,
+    "starts": 18,
+    "wins": 0,
+    "podiums": 4,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2003,
+    "team": "Renault",
+    "position": 6,
+    "points": 55.0,
+    "starts": 16,
+    "wins": 1,
+    "podiums": 4,
+    "poles": 2,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2001,
+    "team": "Minardi",
+    "position": null,
+    "points": null,
+    "starts": 17,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 14
+ },
+ {
+  "driver_id": "colapinto",
+  "full_name": "Franco Colapinto",
+  "constructor_id": "alpine",
+  "team_name": "Alpine F1 Team",
+  "team_color": "#00A1E8",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": 0.1001,
+    "se": 0.2227,
+    "grid_rank": 22,
+    "grid_size": 22,
+    "verdict": "clearly worse",
+    "data": "some data",
+    "rating": 60,
+    "rating_low": 51,
+    "rating_high": 69,
+    "tier": "Average"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.0177,
+    "se": 0.1868,
+    "grid_rank": 17,
+    "grid_size": 22,
+    "verdict": "probably worse",
+    "data": "some data",
+    "rating": 69,
+    "rating_low": 60,
+    "rating_high": 78,
+    "tier": "Average"
+   },
+   {
+    "trait": "starts",
+    "value": -0.243,
+    "se": 0.3835,
+    "grid_rank": 10,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 78,
+    "rating_low": 65,
+    "rating_high": 91,
+    "tier": "Good"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.0206,
+    "se": 0.0512,
+    "grid_rank": 16,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 70,
+    "rating_low": 57,
+    "rating_high": 83,
+    "tier": "Good"
+   },
+   {
+    "trait": "consistency",
+    "value": 2.7702,
+    "se": 8.1583,
+    "grid_rank": 17,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 69,
+    "rating_low": 60,
+    "rating_high": 78,
+    "tier": "Average"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0419,
+    "se": 0.0186,
+    "grid_rank": 18,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 68,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Average"
+   },
+   {
+    "trait": "wet_skill",
+    "value": 0.0396,
+    "se": 0.2343,
+    "grid_rank": 17,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 69,
+    "rating_low": 53,
+    "rating_high": 85,
+    "tier": "Average"
+   }
+  ],
+  "overall": 68,
+  "overall_tier": "Average",
+  "strengths": [
+   "starts",
+   "tyre_wear"
+  ],
+  "weaknesses": [
+   "quali_pace",
+   "error_rate"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "Argentine",
+   "country_code": "ARG",
+   "permanent_number": 43,
+   "date_of_birth": "2003-05-27"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 12,
+    "season": 2026
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "sprint_wins": 0,
+   "starts": 49
+  },
+  "rates": {
+   "win_rate": 0.0,
+   "podium_rate": 0.0,
+   "pole_rate": 0.0
+  },
+  "teams": [
+   "Williams",
+   "Alpine F1 Team"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Alpine F1 Team",
+    "position": 12,
+    "points": 35.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Alpine F1 Team",
+    "position": 20,
+    "points": 0.0,
+    "starts": 17,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Williams",
+    "position": 19,
+    "points": 5.0,
+    "starts": 9,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 43
+ },
+ {
+  "driver_id": "bortoleto",
+  "full_name": "Gabriel Bortoleto",
+  "constructor_id": "audi",
+  "team_name": "Audi",
+  "team_color": "#FF2D00",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.2644,
+    "se": 0.2895,
+    "grid_rank": 16,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 72,
+    "rating_low": 60,
+    "rating_high": 84,
+    "tier": "Good"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.0296,
+    "se": 0.2144,
+    "grid_rank": 15,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 69,
+    "rating_low": 58,
+    "rating_high": 80,
+    "tier": "Average"
+   },
+   {
+    "trait": "starts",
+    "value": 0.1443,
+    "se": 0.3977,
+    "grid_rank": 19,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 68,
+    "rating_low": 55,
+    "rating_high": 81,
+    "tier": "Average"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.0185,
+    "se": 0.0488,
+    "grid_rank": 15,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 71,
+    "rating_low": 58,
+    "rating_high": 84,
+    "tier": "Good"
+   },
+   {
+    "trait": "consistency",
+    "value": -1.2861,
+    "se": 8.449,
+    "grid_rank": 12,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 73,
+    "rating_low": 63,
+    "rating_high": 83,
+    "tier": "Good"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0403,
+    "se": 0.0168,
+    "grid_rank": 15,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 71,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Good"
+   },
+   {
+    "trait": "wet_skill",
+    "value": 0.0379,
+    "se": 0.2268,
+    "grid_rank": 16,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 69,
+    "rating_low": 54,
+    "rating_high": 84,
+    "tier": "Average"
+   }
+  ],
+  "overall": 70,
+  "overall_tier": "Good",
+  "strengths": [
+   "consistency",
+   "quali_pace"
+  ],
+  "weaknesses": [
+   "starts",
+   "wet_skill"
+  ],
+  "rating_can_move": true,
+  "bio": {
+   "nationality": "Brazilian",
+   "country_code": "BRA",
+   "permanent_number": 5,
+   "date_of_birth": "2004-10-14"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 14,
+    "season": 2026
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "sprint_wins": 0,
+   "starts": 46
+  },
+  "rates": {
+   "win_rate": 0.0,
+   "podium_rate": 0.0,
+   "pole_rate": 0.0
+  },
+  "teams": [
+   "Sauber",
+   "Audi"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Audi",
+    "position": 14,
+    "points": 14.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Sauber",
+    "position": 19,
+    "points": 19.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 5
+ },
+ {
+  "driver_id": "russell",
+  "full_name": "George Russell",
+  "constructor_id": "mercedes",
+  "team_name": "Mercedes",
+  "team_color": "#00D7B6",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.5185,
+    "se": 0.2298,
+    "grid_rank": 5,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 80,
+    "rating_low": 71,
+    "rating_high": 89,
+    "tier": "Strong"
+   },
+   {
+    "trait": "race_pace",
+    "value": 0.0016,
+    "se": 0.1751,
+    "grid_rank": 19,
+    "grid_size": 22,
+    "verdict": "probably worse",
+    "data": "some data",
+    "rating": 68,
+    "rating_low": 59,
+    "rating_high": 77,
+    "tier": "Average"
+   },
+   {
+    "trait": "starts",
+    "value": 0.0169,
+    "se": 0.3199,
+    "grid_rank": 14,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 71,
+    "rating_low": 61,
+    "rating_high": 81,
+    "tier": "Good"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.0298,
+    "se": 0.0575,
+    "grid_rank": 20,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 68,
+    "rating_low": 53,
+    "rating_high": 83,
+    "tier": "Average"
+   },
+   {
+    "trait": "consistency",
+    "value": -8.8752,
+    "se": 7.7048,
+    "grid_rank": 6,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 80,
+    "rating_low": 71,
+    "rating_high": 89,
+    "tier": "Strong"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0336,
+    "se": 0.0155,
+    "grid_rank": 4,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 82,
+    "rating_low": 50,
+    "rating_high": 99,
+    "tier": "Strong"
+   },
+   {
+    "trait": "wet_skill",
+    "value": -0.1251,
+    "se": 0.2659,
+    "grid_rank": 8,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 78,
+    "rating_low": 60,
+    "rating_high": 96,
+    "tier": "Good"
+   }
+  ],
+  "overall": 74,
+  "overall_tier": "Good",
+  "strengths": [
+   "error_rate",
+   "quali_pace"
+  ],
+  "weaknesses": [
+   "tyre_wear",
+   "race_pace"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "British",
+   "country_code": "GBR",
+   "permanent_number": 63,
+   "date_of_birth": "1998-02-15"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 4,
+    "season": 2026
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 8,
+   "podiums": 33,
+   "poles": 12,
+   "sprint_wins": 4,
+   "starts": 175
+  },
+  "rates": {
+   "win_rate": 0.0457,
+   "podium_rate": 0.1886,
+   "pole_rate": 0.0686
+  },
+  "teams": [
+   "Williams",
+   "Mercedes"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Mercedes",
+    "position": 4,
+    "points": 264.0,
+    "starts": 23,
+    "wins": 3,
+    "podiums": 9,
+    "poles": 6,
+    "sprint_wins": 3,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Mercedes",
+    "position": 4,
+    "points": 319.0,
+    "starts": 24,
+    "wins": 2,
+    "podiums": 9,
+    "poles": 2,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Mercedes",
+    "position": 6,
+    "points": 245.0,
+    "starts": 24,
+    "wins": 2,
+    "podiums": 4,
+    "poles": 3,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "Mercedes",
+    "position": 8,
+    "points": 175.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 2,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2022,
+    "team": "Mercedes",
+    "position": 4,
+    "points": 275.0,
+    "starts": 22,
+    "wins": 1,
+    "podiums": 8,
+    "poles": 1,
+    "sprint_wins": 1,
+    "so_far": false
+   },
+   {
+    "season": 2021,
+    "team": "Williams",
+    "position": 15,
+    "points": 16.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2020,
+    "team": "Williams",
+    "position": 18,
+    "points": 3.0,
+    "starts": 17,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2019,
+    "team": "Williams",
+    "position": 20,
+    "points": 0.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 63
+ },
+ {
+  "driver_id": "hadjar",
+  "full_name": "Isack Hadjar",
+  "constructor_id": "red_bull",
+  "team_name": "Red Bull",
+  "team_color": "#4781D7",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.7095,
+    "se": 0.2741,
+    "grid_rank": 2,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "little data",
+    "rating": 86,
+    "rating_low": 75,
+    "rating_high": 97,
+    "tier": "Strong"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.317,
+    "se": 0.209,
+    "grid_rank": 6,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 80,
+    "rating_low": 69,
+    "rating_high": 91,
+    "tier": "Strong"
+   },
+   {
+    "trait": "starts",
+    "value": 0.048,
+    "se": 0.3829,
+    "grid_rank": 17,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 71,
+    "rating_low": 58,
+    "rating_high": 84,
+    "tier": "Good"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": -0.0195,
+    "se": 0.0458,
+    "grid_rank": 7,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 79,
+    "rating_low": 67,
+    "rating_high": 91,
+    "tier": "Good"
+   },
+   {
+    "trait": "consistency",
+    "value": 3.3744,
+    "se": 7.4892,
+    "grid_rank": 18,
+    "grid_size": 22,
+    "verdict": "probably worse",
+    "data": "lots of data",
+    "rating": 69,
+    "rating_low": 60,
+    "rating_high": 78,
+    "tier": "Average"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0406,
+    "se": 0.0173,
+    "grid_rank": 17,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 70,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Good"
+   },
+   {
+    "trait": "wet_skill",
+    "value": 0.046,
+    "se": 0.2157,
+    "grid_rank": 18,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 69,
+    "rating_low": 55,
+    "rating_high": 83,
+    "tier": "Average"
+   }
+  ],
+  "overall": 78,
+  "overall_tier": "Good",
+  "strengths": [
+   "quali_pace",
+   "race_pace"
+  ],
+  "weaknesses": [
+   "wet_skill",
+   "consistency"
+  ],
+  "rating_can_move": true,
+  "bio": {
+   "nationality": "French",
+   "country_code": "FRA",
+   "permanent_number": 6,
+   "date_of_birth": "2004-09-28"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 8,
+    "season": 2026
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 0,
+   "podiums": 4,
+   "poles": 1,
+   "sprint_wins": 0,
+   "starts": 44
+  },
+  "rates": {
+   "win_rate": 0.0,
+   "podium_rate": 0.0909,
+   "pole_rate": 0.0227
+  },
+  "teams": [
+   "RB F1 Team",
+   "Red Bull"
+  ],
+  "badges": [],
+  "rising": "Pole position in only 44 starts",
+  "career": [
+   {
+    "season": 2026,
+    "team": "Red Bull",
+    "position": 8,
+    "points": 122.0,
+    "starts": 20,
+    "wins": 0,
+    "podiums": 3,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "RB F1 Team",
+    "position": 12,
+    "points": 51.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 6
+ },
+ {
+  "driver_id": "stroll",
+  "full_name": "Lance Stroll",
+  "constructor_id": "aston_martin",
+  "team_name": "Aston Martin",
+  "team_color": "#229971",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": 0.0905,
+    "se": 0.2308,
+    "grid_rank": 21,
+    "grid_size": 22,
+    "verdict": "clearly worse",
+    "data": "some data",
+    "rating": 61,
+    "rating_low": 52,
+    "rating_high": 70,
+    "tier": "Average"
+   },
+   {
+    "trait": "race_pace",
+    "value": 0.0655,
+    "se": 0.1796,
+    "grid_rank": 21,
+    "grid_size": 22,
+    "verdict": "probably worse",
+    "data": "some data",
+    "rating": 65,
+    "rating_low": 56,
+    "rating_high": 74,
+    "tier": "Average"
+   },
+   {
+    "trait": "starts",
+    "value": -0.1751,
+    "se": 0.3174,
+    "grid_rank": 12,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 76,
+    "rating_low": 66,
+    "rating_high": 86,
+    "tier": "Good"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.0457,
+    "se": 0.064,
+    "grid_rank": 21,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 65,
+    "rating_low": 48,
+    "rating_high": 82,
+    "tier": "Average"
+   },
+   {
+    "trait": "consistency",
+    "value": -6.4935,
+    "se": 8.6867,
+    "grid_rank": 7,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 78,
+    "rating_low": 68,
+    "rating_high": 88,
+    "tier": "Good"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0398,
+    "se": 0.0184,
+    "grid_rank": 14,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 72,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Good"
+   },
+   {
+    "trait": "wet_skill",
+    "value": -0.0413,
+    "se": 0.2765,
+    "grid_rank": 12,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 73,
+    "rating_low": 55,
+    "rating_high": 91,
+    "tier": "Good"
+   }
+  ],
+  "overall": 67,
+  "overall_tier": "Average",
+  "strengths": [
+   "consistency",
+   "starts"
+  ],
+  "weaknesses": [
+   "quali_pace",
+   "tyre_wear"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "Canadian",
+   "country_code": "CAN",
+   "permanent_number": 18,
+   "date_of_birth": "1998-10-29"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 10,
+    "season": 2023
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 0,
+   "podiums": 3,
+   "poles": 1,
+   "sprint_wins": 0,
+   "starts": 212
+  },
+  "rates": {
+   "win_rate": 0.0,
+   "podium_rate": 0.0142,
+   "pole_rate": 0.0047
+  },
+  "teams": [
+   "Williams",
+   "Racing Point",
+   "Aston Martin"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Aston Martin",
+    "position": 22,
+    "points": 0.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Aston Martin",
+    "position": 16,
+    "points": 33.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Aston Martin",
+    "position": 13,
+    "points": 24.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "Aston Martin",
+    "position": 10,
+    "points": 74.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2022,
+    "team": "Aston Martin",
+    "position": 15,
+    "points": 18.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2021,
+    "team": "Aston Martin",
+    "position": 13,
+    "points": 34.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2020,
+    "team": "Racing Point",
+    "position": 11,
+    "points": 75.0,
+    "starts": 16,
+    "wins": 0,
+    "podiums": 2,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2019,
+    "team": "Racing Point",
+    "position": 15,
+    "points": 21.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2018,
+    "team": "Williams",
+    "position": 18,
+    "points": 6.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2017,
+    "team": "Williams",
+    "position": 12,
+    "points": 40.0,
+    "starts": 20,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 18
+ },
+ {
+  "driver_id": "norris",
+  "full_name": "Lando Norris",
+  "constructor_id": "mclaren",
+  "team_name": "McLaren",
+  "team_color": "#F47600",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.4745,
+    "se": 0.2721,
+    "grid_rank": 6,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 79,
+    "rating_low": 68,
+    "rating_high": 90,
+    "tier": "Good"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.3473,
+    "se": 0.1935,
+    "grid_rank": 4,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "some data",
+    "rating": 82,
+    "rating_low": 72,
+    "rating_high": 92,
+    "tier": "Strong"
+   },
+   {
+    "trait": "starts",
+    "value": 0.5482,
+    "se": 0.3375,
+    "grid_rank": 22,
+    "grid_size": 22,
+    "verdict": "clearly worse",
+    "data": "some data",
+    "rating": 58,
+    "rating_low": 47,
+    "rating_high": 69,
+    "tier": "Below average"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.0226,
+    "se": 0.0566,
+    "grid_rank": 17,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 70,
+    "rating_low": 55,
+    "rating_high": 85,
+    "tier": "Good"
+   },
+   {
+    "trait": "consistency",
+    "value": -1.1512,
+    "se": 8.4277,
+    "grid_rank": 13,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 73,
+    "rating_low": 63,
+    "rating_high": 83,
+    "tier": "Good"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0364,
+    "se": 0.0175,
+    "grid_rank": 6,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 77,
+    "rating_low": 41,
+    "rating_high": 99,
+    "tier": "Good"
+   },
+   {
+    "trait": "wet_skill",
+    "value": -0.1581,
+    "se": 0.2587,
+    "grid_rank": 4,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 79,
+    "rating_low": 62,
+    "rating_high": 96,
+    "tier": "Good"
+   }
+  ],
+  "overall": 76,
+  "overall_tier": "Good",
+  "strengths": [
+   "race_pace",
+   "wet_skill"
+  ],
+  "weaknesses": [
+   "starts",
+   "tyre_wear"
+  ],
+  "rating_can_move": true,
+  "bio": {
+   "nationality": "British",
+   "country_code": "GBR",
+   "permanent_number": 1,
+   "date_of_birth": "1999-11-13"
+  },
+  "honours": {
+   "titles": [
+    2025
+   ],
+   "best": {
+    "position": 1,
+    "season": 2025
+   }
+  },
+  "totals": {
+   "titles": 1,
+   "wins": 14,
+   "podiums": 51,
+   "poles": 20,
+   "sprint_wins": 4,
+   "starts": 173
+  },
+  "rates": {
+   "win_rate": 0.0809,
+   "podium_rate": 0.2948,
+   "pole_rate": 0.1156
+  },
+  "teams": [
+   "McLaren"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "McLaren",
+    "position": 5,
+    "points": 264.0,
+    "starts": 22,
+    "wins": 3,
+    "podiums": 7,
+    "poles": 4,
+    "sprint_wins": 1,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "McLaren",
+    "position": 1,
+    "points": 423.0,
+    "starts": 24,
+    "wins": 7,
+    "podiums": 18,
+    "poles": 7,
+    "sprint_wins": 2,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "McLaren",
+    "position": 2,
+    "points": 374.0,
+    "starts": 24,
+    "wins": 4,
+    "podiums": 13,
+    "poles": 8,
+    "sprint_wins": 1,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "McLaren",
+    "position": 6,
+    "points": 205.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 7,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2022,
+    "team": "McLaren",
+    "position": 7,
+    "points": 122.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2021,
+    "team": "McLaren",
+    "position": 6,
+    "points": 160.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 4,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2020,
+    "team": "McLaren",
+    "position": 9,
+    "points": 97.0,
+    "starts": 17,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2019,
+    "team": "McLaren",
+    "position": 11,
+    "points": 49.0,
+    "starts": 20,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 1
+ },
+ {
+  "driver_id": "hamilton",
+  "full_name": "Lewis Hamilton",
+  "constructor_id": "ferrari",
+  "team_name": "Ferrari",
+  "team_color": "#ED1131",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.4701,
+    "se": 0.2,
+    "grid_rank": 8,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 78,
+    "rating_low": 70,
+    "rating_high": 86,
+    "tier": "Good"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.1656,
+    "se": 0.1618,
+    "grid_rank": 11,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 74,
+    "rating_low": 66,
+    "rating_high": 82,
+    "tier": "Good"
+   },
+   {
+    "trait": "starts",
+    "value": -0.1883,
+    "se": 0.2956,
+    "grid_rank": 11,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 77,
+    "rating_low": 67,
+    "rating_high": 87,
+    "tier": "Good"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.0256,
+    "se": 0.0582,
+    "grid_rank": 18,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 69,
+    "rating_low": 54,
+    "rating_high": 84,
+    "tier": "Average"
+   },
+   {
+    "trait": "consistency",
+    "value": 0.6548,
+    "se": 7.75,
+    "grid_rank": 15,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 71,
+    "rating_low": 62,
+    "rating_high": 80,
+    "tier": "Good"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.028,
+    "se": 0.014,
+    "grid_rank": 2,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "lots of data",
+    "rating": 91,
+    "rating_low": 62,
+    "rating_high": 99,
+    "tier": "Elite"
+   },
+   {
+    "trait": "wet_skill",
+    "value": -0.1534,
+    "se": 0.3083,
+    "grid_rank": 6,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 79,
+    "rating_low": 58,
+    "rating_high": 99,
+    "tier": "Good"
+   }
+  ],
+  "overall": 76,
+  "overall_tier": "Good",
+  "strengths": [
+   "error_rate",
+   "wet_skill"
+  ],
+  "weaknesses": [
+   "tyre_wear",
+   "consistency"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "British",
+   "country_code": "GBR",
+   "permanent_number": 44,
+   "date_of_birth": "1985-01-07"
+  },
+  "honours": {
+   "titles": [
+    2008,
+    2014,
+    2015,
+    2017,
+    2018,
+    2019,
+    2020
+   ],
+   "best": {
+    "position": 1,
+    "season": 2020
+   }
+  },
+  "totals": {
+   "titles": 7,
+   "wins": 106,
+   "podiums": 209,
+   "poles": 108,
+   "sprint_wins": 1,
+   "starts": 403
+  },
+  "rates": {
+   "win_rate": 0.263,
+   "podium_rate": 0.5186,
+   "pole_rate": 0.268
+  },
+  "teams": [
+   "McLaren",
+   "Mercedes",
+   "Ferrari"
+  ],
+  "badges": [
+   {
+    "stat": "titles",
+    "basis": "total",
+    "level": "joint_record"
+   },
+   {
+    "stat": "wins",
+    "basis": "total",
+    "level": "record"
+   },
+   {
+    "stat": "podiums",
+    "basis": "total",
+    "level": "record"
+   },
+   {
+    "stat": "poles",
+    "basis": "total",
+    "level": "record"
+   },
+   {
+    "stat": "pole_rate",
+    "basis": "rate",
+    "level": "grid"
+   }
+  ],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Ferrari",
+    "position": 3,
+    "points": 267.0,
+    "starts": 23,
+    "wins": 1,
+    "podiums": 7,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Ferrari",
+    "position": 6,
+    "points": 156.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 1,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Mercedes",
+    "position": 7,
+    "points": 223.0,
+    "starts": 24,
+    "wins": 2,
+    "podiums": 5,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "Mercedes",
+    "position": 3,
+    "points": 234.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 6,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2022,
+    "team": "Mercedes",
+    "position": 6,
+    "points": 240.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 9,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2021,
+    "team": "Mercedes",
+    "position": 2,
+    "points": 387.5,
+    "starts": 22,
+    "wins": 8,
+    "podiums": 17,
+    "poles": 8,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2020,
+    "team": "Mercedes",
+    "position": 1,
+    "points": 347.0,
+    "starts": 16,
+    "wins": 11,
+    "podiums": 14,
+    "poles": 10,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2019,
+    "team": "Mercedes",
+    "position": 1,
+    "points": 413.0,
+    "starts": 21,
+    "wins": 11,
+    "podiums": 17,
+    "poles": 5,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2018,
+    "team": "Mercedes",
+    "position": 1,
+    "points": 408.0,
+    "starts": 21,
+    "wins": 11,
+    "podiums": 17,
+    "poles": 11,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2017,
+    "team": "Mercedes",
+    "position": 1,
+    "points": 363.0,
+    "starts": 20,
+    "wins": 9,
+    "podiums": 13,
+    "poles": 11,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2016,
+    "team": "Mercedes",
+    "position": 2,
+    "points": 380.0,
+    "starts": 21,
+    "wins": 10,
+    "podiums": 17,
+    "poles": 12,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2015,
+    "team": "Mercedes",
+    "position": 1,
+    "points": 381.0,
+    "starts": 19,
+    "wins": 10,
+    "podiums": 17,
+    "poles": 11,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2014,
+    "team": "Mercedes",
+    "position": 1,
+    "points": 384.0,
+    "starts": 19,
+    "wins": 11,
+    "podiums": 16,
+    "poles": 7,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2013,
+    "team": "Mercedes",
+    "position": 4,
+    "points": 189.0,
+    "starts": 19,
+    "wins": 1,
+    "podiums": 5,
+    "poles": 5,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2012,
+    "team": "McLaren",
+    "position": 4,
+    "points": 190.0,
+    "starts": 20,
+    "wins": 4,
+    "podiums": 7,
+    "poles": 8,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2011,
+    "team": "McLaren",
+    "position": 5,
+    "points": 227.0,
+    "starts": 19,
+    "wins": 3,
+    "podiums": 6,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2010,
+    "team": "McLaren",
+    "position": 4,
+    "points": 240.0,
+    "starts": 19,
+    "wins": 3,
+    "podiums": 9,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2009,
+    "team": "McLaren",
+    "position": 5,
+    "points": 49.0,
+    "starts": 17,
+    "wins": 2,
+    "podiums": 5,
+    "poles": 4,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2008,
+    "team": "McLaren",
+    "position": 1,
+    "points": 98.0,
+    "starts": 18,
+    "wins": 5,
+    "podiums": 10,
+    "poles": 7,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2007,
+    "team": "McLaren",
+    "position": 2,
+    "points": 109.0,
+    "starts": 17,
+    "wins": 4,
+    "podiums": 12,
+    "poles": 5,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 44
+ },
+ {
+  "driver_id": "lawson",
+  "full_name": "Liam Lawson",
+  "constructor_id": "rb",
+  "team_name": "RB F1 Team",
+  "team_color": "#6C98FF",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": 0.058,
+    "se": 0.2433,
+    "grid_rank": 20,
+    "grid_size": 22,
+    "verdict": "clearly worse",
+    "data": "some data",
+    "rating": 62,
+    "rating_low": 52,
+    "rating_high": 72,
+    "tier": "Average"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.0192,
+    "se": 0.1864,
+    "grid_rank": 16,
+    "grid_size": 22,
+    "verdict": "probably worse",
+    "data": "some data",
+    "rating": 69,
+    "rating_low": 60,
+    "rating_high": 78,
+    "tier": "Average"
+   },
+   {
+    "trait": "starts",
+    "value": -0.341,
+    "se": 0.3701,
+    "grid_rank": 5,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 81,
+    "rating_low": 69,
+    "rating_high": 93,
+    "tier": "Strong"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": -0.0231,
+    "se": 0.0548,
+    "grid_rank": 6,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 79,
+    "rating_low": 65,
+    "rating_high": 93,
+    "tier": "Good"
+   },
+   {
+    "trait": "consistency",
+    "value": -4.9268,
+    "se": 7.7155,
+    "grid_rank": 8,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 76,
+    "rating_low": 67,
+    "rating_high": 85,
+    "tier": "Good"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0398,
+    "se": 0.0175,
+    "grid_rank": 13,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 72,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Good"
+   },
+   {
+    "trait": "wet_skill",
+    "value": 0.1069,
+    "se": 0.2552,
+    "grid_rank": 21,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 66,
+    "rating_low": 49,
+    "rating_high": 83,
+    "tier": "Average"
+   }
+  ],
+  "overall": 70,
+  "overall_tier": "Good",
+  "strengths": [
+   "starts",
+   "tyre_wear"
+  ],
+  "weaknesses": [
+   "quali_pace",
+   "wet_skill"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "New Zealander",
+   "country_code": "NZL",
+   "permanent_number": 30,
+   "date_of_birth": "2002-02-11"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 9,
+    "season": 2026
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "sprint_wins": 0,
+   "starts": 58
+  },
+  "rates": {
+   "win_rate": 0.0,
+   "podium_rate": 0.0,
+   "pole_rate": 0.0
+  },
+  "teams": [
+   "AlphaTauri",
+   "RB F1 Team",
+   "Red Bull"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "RB F1 Team",
+    "position": 9,
+    "points": 89.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "RB F1 Team",
+    "position": 14,
+    "points": 38.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "RB F1 Team",
+    "position": 21,
+    "points": 4.0,
+    "starts": 6,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "AlphaTauri",
+    "position": 20,
+    "points": 2.0,
+    "starts": 5,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 30
+ },
+ {
+  "driver_id": "max_verstappen",
+  "full_name": "Max Verstappen",
+  "constructor_id": "red_bull",
+  "team_name": "Red Bull",
+  "team_color": "#4781D7",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.8942,
+    "se": 0.2086,
+    "grid_rank": 1,
+    "grid_size": 22,
+    "verdict": "clearly better",
+    "data": "some data",
+    "rating": 92,
+    "rating_low": 84,
+    "rating_high": 99,
+    "tier": "Elite"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.678,
+    "se": 0.1731,
+    "grid_rank": 1,
+    "grid_size": 22,
+    "verdict": "clearly better",
+    "data": "some data",
+    "rating": 95,
+    "rating_low": 86,
+    "rating_high": 99,
+    "tier": "Elite"
+   },
+   {
+    "trait": "starts",
+    "value": -0.6198,
+    "se": 0.3072,
+    "grid_rank": 2,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "some data",
+    "rating": 88,
+    "rating_low": 78,
+    "rating_high": 98,
+    "tier": "Strong"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.0112,
+    "se": 0.0531,
+    "grid_rank": 13,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 72,
+    "rating_low": 58,
+    "rating_high": 86,
+    "tier": "Good"
+   },
+   {
+    "trait": "consistency",
+    "value": -30.3,
+    "se": 7.6943,
+    "grid_rank": 1,
+    "grid_size": 22,
+    "verdict": "clearly better",
+    "data": "some data",
+    "rating": 99,
+    "rating_low": 90,
+    "rating_high": 99,
+    "tier": "Elite"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0383,
+    "se": 0.0183,
+    "grid_rank": 11,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 74,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Good"
+   },
+   {
+    "trait": "wet_skill",
+    "value": -0.2622,
+    "se": 0.2676,
+    "grid_rank": 2,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 85,
+    "rating_low": 67,
+    "rating_high": 99,
+    "tier": "Strong"
+   }
+  ],
+  "overall": 90,
+  "overall_tier": "Elite",
+  "strengths": [
+   "consistency",
+   "race_pace"
+  ],
+  "weaknesses": [
+   "tyre_wear",
+   "error_rate"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "Dutch",
+   "country_code": "NLD",
+   "permanent_number": 3,
+   "date_of_birth": "1997-09-30"
+  },
+  "honours": {
+   "titles": [
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "best": {
+    "position": 1,
+    "season": 2024
+   }
+  },
+  "totals": {
+   "titles": 4,
+   "wins": 76,
+   "podiums": 141,
+   "poles": 53,
+   "sprint_wins": 14,
+   "starts": 256
+  },
+  "rates": {
+   "win_rate": 0.2969,
+   "podium_rate": 0.5508,
+   "pole_rate": 0.207
+  },
+  "teams": [
+   "Toro Rosso",
+   "Red Bull"
+  ],
+  "badges": [
+   {
+    "stat": "sprint_wins",
+    "basis": "total",
+    "level": "record"
+   },
+   {
+    "stat": "win_rate",
+    "basis": "rate",
+    "level": "grid"
+   },
+   {
+    "stat": "podium_rate",
+    "basis": "rate",
+    "level": "grid"
+   }
+  ],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Red Bull",
+    "position": 2,
+    "points": 304.0,
+    "starts": 23,
+    "wins": 5,
+    "podiums": 14,
+    "poles": 2,
+    "sprint_wins": 1,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Red Bull",
+    "position": 2,
+    "points": 421.0,
+    "starts": 24,
+    "wins": 8,
+    "podiums": 15,
+    "poles": 8,
+    "sprint_wins": 2,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Red Bull",
+    "position": 1,
+    "points": 437.0,
+    "starts": 24,
+    "wins": 9,
+    "podiums": 14,
+    "poles": 10,
+    "sprint_wins": 4,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "Red Bull",
+    "position": 1,
+    "points": 575.0,
+    "starts": 22,
+    "wins": 19,
+    "podiums": 21,
+    "poles": 13,
+    "sprint_wins": 4,
+    "so_far": false
+   },
+   {
+    "season": 2022,
+    "team": "Red Bull",
+    "position": 1,
+    "points": 454.0,
+    "starts": 22,
+    "wins": 15,
+    "podiums": 17,
+    "poles": 8,
+    "sprint_wins": 2,
+    "so_far": false
+   },
+   {
+    "season": 2021,
+    "team": "Red Bull",
+    "position": 1,
+    "points": 395.5,
+    "starts": 22,
+    "wins": 10,
+    "podiums": 18,
+    "poles": 8,
+    "sprint_wins": 1,
+    "so_far": false
+   },
+   {
+    "season": 2020,
+    "team": "Red Bull",
+    "position": 3,
+    "points": 214.0,
+    "starts": 17,
+    "wins": 2,
+    "podiums": 11,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2019,
+    "team": "Red Bull",
+    "position": 3,
+    "points": 278.0,
+    "starts": 21,
+    "wins": 3,
+    "podiums": 9,
+    "poles": 3,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2018,
+    "team": "Red Bull",
+    "position": 4,
+    "points": 249.0,
+    "starts": 21,
+    "wins": 2,
+    "podiums": 11,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2017,
+    "team": "Red Bull",
+    "position": 6,
+    "points": 168.0,
+    "starts": 20,
+    "wins": 2,
+    "podiums": 4,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2016,
+    "team": "Red Bull",
+    "position": 5,
+    "points": 204.0,
+    "starts": 21,
+    "wins": 1,
+    "podiums": 7,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2015,
+    "team": "Toro Rosso",
+    "position": 12,
+    "points": 49.0,
+    "starts": 19,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 3
+ },
+ {
+  "driver_id": "hulkenberg",
+  "full_name": "Nico H\u00fclkenberg",
+  "constructor_id": "audi",
+  "team_name": "Audi",
+  "team_color": "#FF2D00",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.3458,
+    "se": 0.2251,
+    "grid_rank": 13,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 74,
+    "rating_low": 65,
+    "rating_high": 83,
+    "tier": "Good"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.1741,
+    "se": 0.1766,
+    "grid_rank": 10,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 75,
+    "rating_low": 66,
+    "rating_high": 84,
+    "tier": "Good"
+   },
+   {
+    "trait": "starts",
+    "value": -0.3589,
+    "se": 0.3234,
+    "grid_rank": 4,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 81,
+    "rating_low": 70,
+    "rating_high": 92,
+    "tier": "Strong"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": -0.0722,
+    "se": 0.0629,
+    "grid_rank": 3,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "little data",
+    "rating": 89,
+    "rating_low": 73,
+    "rating_high": 99,
+    "tier": "Strong"
+   },
+   {
+    "trait": "consistency",
+    "value": 1.9297,
+    "se": 8.1962,
+    "grid_rank": 16,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 70,
+    "rating_low": 61,
+    "rating_high": 79,
+    "tier": "Good"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0357,
+    "se": 0.0176,
+    "grid_rank": 5,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 78,
+    "rating_low": 42,
+    "rating_high": 99,
+    "tier": "Good"
+   },
+   {
+    "trait": "wet_skill",
+    "value": -0.1475,
+    "se": 0.3162,
+    "grid_rank": 7,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 79,
+    "rating_low": 58,
+    "rating_high": 99,
+    "tier": "Good"
+   }
+  ],
+  "overall": 77,
+  "overall_tier": "Good",
+  "strengths": [
+   "tyre_wear",
+   "starts"
+  ],
+  "weaknesses": [
+   "consistency",
+   "quali_pace"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "German",
+   "country_code": "DEU",
+   "permanent_number": 27,
+   "date_of_birth": "1987-08-19"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 7,
+    "season": 2018
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 0,
+   "podiums": 1,
+   "poles": 1,
+   "sprint_wins": 0,
+   "starts": 275
+  },
+  "rates": {
+   "win_rate": 0.0,
+   "podium_rate": 0.0036,
+   "pole_rate": 0.0036
+  },
+  "teams": [
+   "Williams",
+   "Force India",
+   "Sauber",
+   "Renault",
+   "Racing Point",
+   "Aston Martin",
+   "Haas F1 Team",
+   "Audi"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Audi",
+    "position": 15,
+    "points": 14.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Sauber",
+    "position": 11,
+    "points": 51.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Haas F1 Team",
+    "position": 11,
+    "points": 41.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "Haas F1 Team",
+    "position": 16,
+    "points": 9.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2022,
+    "team": "Aston Martin",
+    "position": 22,
+    "points": 0.0,
+    "starts": 2,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2020,
+    "team": "Racing Point",
+    "position": 15,
+    "points": 10.0,
+    "starts": 3,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2019,
+    "team": "Renault",
+    "position": 14,
+    "points": 37.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2018,
+    "team": "Renault",
+    "position": 7,
+    "points": 69.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2017,
+    "team": "Renault",
+    "position": 10,
+    "points": 43.0,
+    "starts": 20,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2016,
+    "team": "Force India",
+    "position": 9,
+    "points": 72.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2015,
+    "team": "Force India",
+    "position": 10,
+    "points": 58.0,
+    "starts": 19,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2014,
+    "team": "Force India",
+    "position": 9,
+    "points": 96.0,
+    "starts": 19,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2013,
+    "team": "Sauber",
+    "position": 10,
+    "points": 51.0,
+    "starts": 19,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2012,
+    "team": "Force India",
+    "position": 11,
+    "points": 63.0,
+    "starts": 20,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2010,
+    "team": "Williams",
+    "position": 14,
+    "points": 22.0,
+    "starts": 19,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 27
+ },
+ {
+  "driver_id": "bearman",
+  "full_name": "Oliver Bearman",
+  "constructor_id": "haas",
+  "team_name": "Haas F1 Team",
+  "team_color": "#9C9FA2",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.4625,
+    "se": 0.2728,
+    "grid_rank": 10,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 78,
+    "rating_low": 67,
+    "rating_high": 89,
+    "tier": "Good"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.2191,
+    "se": 0.2066,
+    "grid_rank": 9,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 77,
+    "rating_low": 67,
+    "rating_high": 87,
+    "tier": "Good"
+   },
+   {
+    "trait": "starts",
+    "value": -0.1143,
+    "se": 0.3767,
+    "grid_rank": 13,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 75,
+    "rating_low": 63,
+    "rating_high": 87,
+    "tier": "Good"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.0068,
+    "se": 0.0508,
+    "grid_rank": 12,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 73,
+    "rating_low": 60,
+    "rating_high": 86,
+    "tier": "Good"
+   },
+   {
+    "trait": "consistency",
+    "value": -2.2898,
+    "se": 8.5989,
+    "grid_rank": 11,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 74,
+    "rating_low": 64,
+    "rating_high": 84,
+    "tier": "Good"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0395,
+    "se": 0.0166,
+    "grid_rank": 12,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 72,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Good"
+   },
+   {
+    "trait": "wet_skill",
+    "value": -0.0829,
+    "se": 0.2381,
+    "grid_rank": 11,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 76,
+    "rating_low": 60,
+    "rating_high": 92,
+    "tier": "Good"
+   }
+  ],
+  "overall": 76,
+  "overall_tier": "Good",
+  "strengths": [
+   "quali_pace",
+   "race_pace"
+  ],
+  "weaknesses": [
+   "error_rate",
+   "tyre_wear"
+  ],
+  "rating_can_move": true,
+  "bio": {
+   "nationality": "British",
+   "country_code": "GBR",
+   "permanent_number": 87,
+   "date_of_birth": "2005-05-08"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 13,
+    "season": 2026
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "sprint_wins": 0,
+   "starts": 50
+  },
+  "rates": {
+   "win_rate": 0.0,
+   "podium_rate": 0.0,
+   "pole_rate": 0.0
+  },
+  "teams": [
+   "Ferrari",
+   "Haas F1 Team"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Haas F1 Team",
+    "position": 13,
+    "points": 23.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Haas F1 Team",
+    "position": 13,
+    "points": 41.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Haas F1 Team",
+    "position": 18,
+    "points": 7.0,
+    "starts": 3,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 87
+ },
+ {
+  "driver_id": "piastri",
+  "full_name": "Oscar Piastri",
+  "constructor_id": "mclaren",
+  "team_name": "McLaren",
+  "team_color": "#F47600",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.4641,
+    "se": 0.2709,
+    "grid_rank": 9,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 78,
+    "rating_low": 67,
+    "rating_high": 89,
+    "tier": "Good"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.1561,
+    "se": 0.2117,
+    "grid_rank": 12,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 74,
+    "rating_low": 63,
+    "rating_high": 85,
+    "tier": "Good"
+   },
+   {
+    "trait": "starts",
+    "value": 0.0462,
+    "se": 0.37,
+    "grid_rank": 16,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 71,
+    "rating_low": 59,
+    "rating_high": 83,
+    "tier": "Good"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": -0.011,
+    "se": 0.0531,
+    "grid_rank": 8,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 77,
+    "rating_low": 63,
+    "rating_high": 91,
+    "tier": "Good"
+   },
+   {
+    "trait": "consistency",
+    "value": 3.8669,
+    "se": 8.4575,
+    "grid_rank": 20,
+    "grid_size": 22,
+    "verdict": "probably worse",
+    "data": "some data",
+    "rating": 68,
+    "rating_low": 58,
+    "rating_high": 78,
+    "tier": "Average"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0364,
+    "se": 0.0163,
+    "grid_rank": 7,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 77,
+    "rating_low": 43,
+    "rating_high": 99,
+    "tier": "Good"
+   },
+   {
+    "trait": "wet_skill",
+    "value": 0.0758,
+    "se": 0.2303,
+    "grid_rank": 20,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 67,
+    "rating_low": 52,
+    "rating_high": 82,
+    "tier": "Average"
+   }
+  ],
+  "overall": 74,
+  "overall_tier": "Good",
+  "strengths": [
+   "quali_pace",
+   "error_rate"
+  ],
+  "weaknesses": [
+   "wet_skill",
+   "consistency"
+  ],
+  "rating_can_move": true,
+  "bio": {
+   "nationality": "Australian",
+   "country_code": "AUS",
+   "permanent_number": 81,
+   "date_of_birth": "2001-04-06"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 3,
+    "season": 2025
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 9,
+   "podiums": 31,
+   "poles": 6,
+   "sprint_wins": 3,
+   "starts": 91
+  },
+  "rates": {
+   "win_rate": 0.0989,
+   "podium_rate": 0.3407,
+   "pole_rate": 0.0659
+  },
+  "teams": [
+   "McLaren"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "McLaren",
+    "position": 7,
+    "points": 167.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 5,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "McLaren",
+    "position": 3,
+    "points": 410.0,
+    "starts": 24,
+    "wins": 7,
+    "podiums": 16,
+    "poles": 6,
+    "sprint_wins": 1,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "McLaren",
+    "position": 4,
+    "points": 292.0,
+    "starts": 24,
+    "wins": 2,
+    "podiums": 8,
+    "poles": 0,
+    "sprint_wins": 1,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "McLaren",
+    "position": 9,
+    "points": 97.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 2,
+    "poles": 0,
+    "sprint_wins": 1,
+    "so_far": false
+   }
+  ],
+  "car_number": 81
+ },
+ {
+  "driver_id": "gasly",
+  "full_name": "Pierre Gasly",
+  "constructor_id": "alpine",
+  "team_name": "Alpine F1 Team",
+  "team_color": "#00A1E8",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.4519,
+    "se": 0.2231,
+    "grid_rank": 11,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 78,
+    "rating_low": 69,
+    "rating_high": 87,
+    "tier": "Good"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.276,
+    "se": 0.1862,
+    "grid_rank": 7,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 79,
+    "rating_low": 70,
+    "rating_high": 88,
+    "tier": "Good"
+   },
+   {
+    "trait": "starts",
+    "value": -0.2685,
+    "se": 0.3176,
+    "grid_rank": 8,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 79,
+    "rating_low": 69,
+    "rating_high": 89,
+    "tier": "Good"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.0265,
+    "se": 0.0549,
+    "grid_rank": 19,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 69,
+    "rating_low": 55,
+    "rating_high": 83,
+    "tier": "Average"
+   },
+   {
+    "trait": "consistency",
+    "value": -15.7366,
+    "se": 7.9185,
+    "grid_rank": 2,
+    "grid_size": 22,
+    "verdict": "probably better",
+    "data": "some data",
+    "rating": 86,
+    "rating_low": 77,
+    "rating_high": 95,
+    "tier": "Strong"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0382,
+    "se": 0.0173,
+    "grid_rank": 10,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 74,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Good"
+   },
+   {
+    "trait": "wet_skill",
+    "value": -0.1098,
+    "se": 0.2644,
+    "grid_rank": 9,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 77,
+    "rating_low": 59,
+    "rating_high": 95,
+    "tier": "Good"
+   }
+  ],
+  "overall": 78,
+  "overall_tier": "Good",
+  "strengths": [
+   "consistency",
+   "race_pace"
+  ],
+  "weaknesses": [
+   "tyre_wear",
+   "error_rate"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "French",
+   "country_code": "FRA",
+   "permanent_number": 10,
+   "date_of_birth": "1996-02-07"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 7,
+    "season": 2019
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 1,
+   "podiums": 5,
+   "poles": 1,
+   "sprint_wins": 0,
+   "starts": 200
+  },
+  "rates": {
+   "win_rate": 0.005,
+   "podium_rate": 0.025,
+   "pole_rate": 0.005
+  },
+  "teams": [
+   "Toro Rosso",
+   "Red Bull",
+   "AlphaTauri",
+   "Alpine F1 Team"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Alpine F1 Team",
+    "position": 10,
+    "points": 52.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2025,
+    "team": "Alpine F1 Team",
+    "position": 18,
+    "points": 22.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Alpine F1 Team",
+    "position": 10,
+    "points": 42.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "Alpine F1 Team",
+    "position": 11,
+    "points": 62.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2022,
+    "team": "AlphaTauri",
+    "position": 14,
+    "points": 23.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2021,
+    "team": "AlphaTauri",
+    "position": 9,
+    "points": 110.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2020,
+    "team": "AlphaTauri",
+    "position": 10,
+    "points": 75.0,
+    "starts": 17,
+    "wins": 1,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2019,
+    "team": "Toro Rosso",
+    "position": 7,
+    "points": 95.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2018,
+    "team": "Toro Rosso",
+    "position": 15,
+    "points": 29.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2017,
+    "team": "Toro Rosso",
+    "position": 21,
+    "points": 0.0,
+    "starts": 5,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 10
+ },
+ {
+  "driver_id": "rafael_camara",
+  "full_name": "Rafael Camara",
+  "constructor_id": "haas",
+  "team_name": "Haas F1 Team",
+  "team_color": "#9C9FA2",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.1338,
+    "se": 0.3563,
+    "grid_rank": 19,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 68,
+    "rating_low": 54,
+    "rating_high": 82,
+    "tier": "Average"
+   },
+   {
+    "trait": "race_pace",
+    "value": 0.0005,
+    "se": 0.1861,
+    "grid_rank": 18,
+    "grid_size": 22,
+    "verdict": "probably worse",
+    "data": "some data",
+    "rating": 68,
+    "rating_low": 59,
+    "rating_high": 77,
+    "tier": "Average"
+   },
+   {
+    "trait": "starts",
+    "value": 0.2013,
+    "se": 0.4762,
+    "grid_rank": 20,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 67,
+    "rating_low": 51,
+    "rating_high": 83,
+    "tier": "Average"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.0,
+    "se": 0.05,
+    "grid_rank": 9,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 75,
+    "rating_low": 62,
+    "rating_high": 88,
+    "tier": "Good"
+   },
+   {
+    "trait": "consistency",
+    "value": 3.7106,
+    "se": 9.2353,
+    "grid_rank": 19,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 68,
+    "rating_low": 57,
+    "rating_high": 79,
+    "tier": "Average"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0431,
+    "se": 0.03,
+    "grid_rank": 22,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 66,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Average"
+   },
+   {
+    "trait": "wet_skill",
+    "value": 0.0,
+    "se": 0.25,
+    "grid_rank": 14,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 71,
+    "rating_low": 54,
+    "rating_high": 88,
+    "tier": "Good"
+   }
+  ],
+  "overall": 69,
+  "overall_tier": "Average",
+  "strengths": [
+   "tyre_wear",
+   "wet_skill"
+  ],
+  "weaknesses": [
+   "error_rate",
+   "starts"
+  ],
+  "rating_can_move": true,
+  "bio": {
+   "nationality": "Brazilian",
+   "country_code": "BRA",
+   "permanent_number": 51,
+   "date_of_birth": "2005-05-05"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 25,
+    "season": 2026
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 0,
+   "podiums": 0,
+   "poles": 0,
+   "sprint_wins": 0,
+   "starts": 4
+  },
+  "rates": {
+   "win_rate": 0.0,
+   "podium_rate": 0.0,
+   "pole_rate": 0.0
+  },
+  "teams": [
+   "Haas F1 Team"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Haas F1 Team",
+    "position": 25,
+    "points": 0.0,
+    "starts": 4,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 51
+ },
+ {
+  "driver_id": "perez",
+  "full_name": "Sergio P\u00e9rez",
+  "constructor_id": "cadillac",
+  "team_name": "Cadillac F1 Team",
+  "team_color": "#AAAAAD",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.3485,
+    "se": 0.2188,
+    "grid_rank": 12,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 75,
+    "rating_low": 66,
+    "rating_high": 84,
+    "tier": "Good"
+   },
+   {
+    "trait": "race_pace",
+    "value": -0.4927,
+    "se": 0.1751,
+    "grid_rank": 2,
+    "grid_size": 22,
+    "verdict": "clearly better",
+    "data": "some data",
+    "rating": 87,
+    "rating_low": 78,
+    "rating_high": 96,
+    "tier": "Strong"
+   },
+   {
+    "trait": "starts",
+    "value": -0.2464,
+    "se": 0.312,
+    "grid_rank": 9,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 78,
+    "rating_low": 68,
+    "rating_high": 88,
+    "tier": "Good"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.003,
+    "se": 0.0611,
+    "grid_rank": 10,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 74,
+    "rating_low": 58,
+    "rating_high": 90,
+    "tier": "Good"
+   },
+   {
+    "trait": "consistency",
+    "value": -2.803,
+    "se": 8.3947,
+    "grid_rank": 10,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 74,
+    "rating_low": 64,
+    "rating_high": 84,
+    "tier": "Good"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0373,
+    "se": 0.0183,
+    "grid_rank": 8,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 75,
+    "rating_low": 40,
+    "rating_high": 99,
+    "tier": "Good"
+   },
+   {
+    "trait": "wet_skill",
+    "value": 0.1575,
+    "se": 0.286,
+    "grid_rank": 22,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 63,
+    "rating_low": 44,
+    "rating_high": 82,
+    "tier": "Average"
+   }
+  ],
+  "overall": 79,
+  "overall_tier": "Good",
+  "strengths": [
+   "race_pace",
+   "starts"
+  ],
+  "weaknesses": [
+   "wet_skill",
+   "consistency"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "Mexican",
+   "country_code": "MEX",
+   "permanent_number": 11,
+   "date_of_birth": "1990-01-26"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 2,
+    "season": 2023
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 6,
+   "podiums": 39,
+   "poles": 3,
+   "sprint_wins": 1,
+   "starts": 304
+  },
+  "rates": {
+   "win_rate": 0.0197,
+   "podium_rate": 0.1283,
+   "pole_rate": 0.0099
+  },
+  "teams": [
+   "Sauber",
+   "McLaren",
+   "Force India",
+   "Racing Point",
+   "Red Bull",
+   "Cadillac F1 Team"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Cadillac F1 Team",
+    "position": 24,
+    "points": 0.0,
+    "starts": 23,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Red Bull",
+    "position": 8,
+    "points": 152.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 4,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "Red Bull",
+    "position": 2,
+    "points": 285.0,
+    "starts": 22,
+    "wins": 2,
+    "podiums": 9,
+    "poles": 2,
+    "sprint_wins": 1,
+    "so_far": false
+   },
+   {
+    "season": 2022,
+    "team": "Red Bull",
+    "position": 3,
+    "points": 305.0,
+    "starts": 22,
+    "wins": 2,
+    "podiums": 11,
+    "poles": 1,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2021,
+    "team": "Red Bull",
+    "position": 4,
+    "points": 190.0,
+    "starts": 22,
+    "wins": 1,
+    "podiums": 5,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2020,
+    "team": "Racing Point",
+    "position": 4,
+    "points": 125.0,
+    "starts": 15,
+    "wins": 1,
+    "podiums": 2,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2019,
+    "team": "Racing Point",
+    "position": 10,
+    "points": 52.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2018,
+    "team": "Force India",
+    "position": 8,
+    "points": 62.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2017,
+    "team": "Force India",
+    "position": 7,
+    "points": 100.0,
+    "starts": 20,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2016,
+    "team": "Force India",
+    "position": 7,
+    "points": 101.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 2,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2015,
+    "team": "Force India",
+    "position": 9,
+    "points": 78.0,
+    "starts": 19,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2014,
+    "team": "Force India",
+    "position": 10,
+    "points": 59.0,
+    "starts": 18,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2013,
+    "team": "McLaren",
+    "position": 11,
+    "points": 49.0,
+    "starts": 19,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2012,
+    "team": "Sauber",
+    "position": 10,
+    "points": 66.0,
+    "starts": 20,
+    "wins": 0,
+    "podiums": 3,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2011,
+    "team": "Sauber",
+    "position": 16,
+    "points": 14.0,
+    "starts": 17,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 11
+ },
+ {
+  "driver_id": "bottas",
+  "full_name": "Valtteri Bottas",
+  "constructor_id": "cadillac",
+  "team_name": "Cadillac F1 Team",
+  "team_color": "#AAAAAD",
+  "traits": [
+   {
+    "trait": "quali_pace",
+    "value": -0.2861,
+    "se": 0.2221,
+    "grid_rank": 15,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 73,
+    "rating_low": 64,
+    "rating_high": 82,
+    "tier": "Good"
+   },
+   {
+    "trait": "race_pace",
+    "value": 0.1557,
+    "se": 0.1796,
+    "grid_rank": 22,
+    "grid_size": 22,
+    "verdict": "clearly worse",
+    "data": "some data",
+    "rating": 62,
+    "rating_low": 53,
+    "rating_high": 71,
+    "tier": "Average"
+   },
+   {
+    "trait": "starts",
+    "value": 0.4389,
+    "se": 0.3315,
+    "grid_rank": 21,
+    "grid_size": 22,
+    "verdict": "clearly worse",
+    "data": "some data",
+    "rating": 61,
+    "rating_low": 50,
+    "rating_high": 72,
+    "tier": "Average"
+   },
+   {
+    "trait": "tyre_wear",
+    "value": 0.0726,
+    "se": 0.066,
+    "grid_rank": 22,
+    "grid_size": 22,
+    "verdict": "probably worse",
+    "data": "little data",
+    "rating": 60,
+    "rating_low": 43,
+    "rating_high": 77,
+    "tier": "Average"
+   },
+   {
+    "trait": "consistency",
+    "value": 10.6344,
+    "se": 8.8782,
+    "grid_rank": 22,
+    "grid_size": 22,
+    "verdict": "probably worse",
+    "data": "some data",
+    "rating": 62,
+    "rating_low": 52,
+    "rating_high": 72,
+    "tier": "Average"
+   },
+   {
+    "trait": "error_rate",
+    "value": 0.0319,
+    "se": 0.0159,
+    "grid_rank": 3,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "some data",
+    "rating": 84,
+    "rating_low": 51,
+    "rating_high": 99,
+    "tier": "Strong"
+   },
+   {
+    "trait": "wet_skill",
+    "value": -0.0076,
+    "se": 0.2808,
+    "grid_rank": 13,
+    "grid_size": 22,
+    "verdict": "not clear",
+    "data": "little data",
+    "rating": 72,
+    "rating_low": 53,
+    "rating_high": 91,
+    "tier": "Good"
+   }
+  ],
+  "overall": 66,
+  "overall_tier": "Average",
+  "strengths": [
+   "error_rate",
+   "quali_pace"
+  ],
+  "weaknesses": [
+   "tyre_wear",
+   "starts"
+  ],
+  "rating_can_move": false,
+  "bio": {
+   "nationality": "Finnish",
+   "country_code": "FIN",
+   "permanent_number": 77,
+   "date_of_birth": "1989-08-28"
+  },
+  "honours": {
+   "titles": [],
+   "best": {
+    "position": 2,
+    "season": 2020
+   }
+  },
+  "totals": {
+   "titles": 0,
+   "wins": 10,
+   "podiums": 67,
+   "poles": 19,
+   "sprint_wins": 2,
+   "starts": 268
+  },
+  "rates": {
+   "win_rate": 0.0373,
+   "podium_rate": 0.25,
+   "pole_rate": 0.0709
+  },
+  "teams": [
+   "Williams",
+   "Mercedes",
+   "Alfa Romeo",
+   "Sauber",
+   "Cadillac F1 Team"
+  ],
+  "badges": [],
+  "rising": null,
+  "career": [
+   {
+    "season": 2026,
+    "team": "Cadillac F1 Team",
+    "position": 23,
+    "points": 0.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2024,
+    "team": "Sauber",
+    "position": 22,
+    "points": 0.0,
+    "starts": 24,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2023,
+    "team": "Alfa Romeo",
+    "position": 15,
+    "points": 10.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2022,
+    "team": "Alfa Romeo",
+    "position": 10,
+    "points": 49.0,
+    "starts": 22,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2021,
+    "team": "Mercedes",
+    "position": 3,
+    "points": 226.0,
+    "starts": 22,
+    "wins": 1,
+    "podiums": 11,
+    "poles": 3,
+    "sprint_wins": 2,
+    "so_far": false
+   },
+   {
+    "season": 2020,
+    "team": "Mercedes",
+    "position": 2,
+    "points": 223.0,
+    "starts": 17,
+    "wins": 2,
+    "podiums": 11,
+    "poles": 5,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2019,
+    "team": "Mercedes",
+    "position": 2,
+    "points": 326.0,
+    "starts": 21,
+    "wins": 4,
+    "podiums": 15,
+    "poles": 5,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2018,
+    "team": "Mercedes",
+    "position": 5,
+    "points": 247.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 8,
+    "poles": 2,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2017,
+    "team": "Mercedes",
+    "position": 3,
+    "points": 305.0,
+    "starts": 20,
+    "wins": 3,
+    "podiums": 13,
+    "poles": 4,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2016,
+    "team": "Williams",
+    "position": 8,
+    "points": 85.0,
+    "starts": 21,
+    "wins": 0,
+    "podiums": 1,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2015,
+    "team": "Williams",
+    "position": 5,
+    "points": 136.0,
+    "starts": 18,
+    "wins": 0,
+    "podiums": 2,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2014,
+    "team": "Williams",
+    "position": 4,
+    "points": 186.0,
+    "starts": 19,
+    "wins": 0,
+    "podiums": 6,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   },
+   {
+    "season": 2013,
+    "team": "Williams",
+    "position": 17,
+    "points": 4.0,
+    "starts": 19,
+    "wins": 0,
+    "podiums": 0,
+    "poles": 0,
+    "sprint_wins": 0,
+    "so_far": false
+   }
+  ],
+  "car_number": 77
+ }
+]

@@ -1,0 +1,425 @@
+{
+ "race_brief": {
+  "event": "2027 Bahrain Grand Prix",
+  "stages": {
+   "pre_weekend": {
+    "headline": "Verstappen leads Bahrain forecast, with Antonelli close behind",
+    "body": "Max Verstappen is our favourite for the Bahrain Grand Prix. The Red Bull driver wins in 39% of our simulations. Andrea Kimi Antonelli of Mercedes is the main challenger, with a 26% chance of victory. He also has the best podium chance of the top two, at 51%.\n\nCharles Leclerc of Ferrari wins in 12% of our simulations, and Lando Norris of McLaren in 9%. This forecast was made before the weekend, using the model only. Track temperature is 28C, and we have no wet-weather chances yet. Worth watching: Isack Hadjar. He takes pole in 23% of our simulations, but wins in only 3%.",
+    "key_points": [
+     "Max Verstappen wins in 39% of 10,000 simulations",
+     "Andrea Kimi Antonelli has a 24% pole chance and a 51% podium chance",
+     "Isack Hadjar: 23% pole chance, just 3% win chance"
+    ],
+    "facts_hash": "f0c4c281cff625ee",
+    "model": "claude-sonnet-5-5",
+    "written_at": "2026-12-07T11:42:33+00:00"
+   }
+  }
+ },
+ "podium_why": {
+  "event": "2027 Bahrain Grand Prix",
+  "stages": {
+   "pre_weekend": {
+    "max_verstappen": {
+     "headline": "Why Max Verstappen is the favourite in Bahrain",
+     "body": "Max Verstappen wins in 39% of our simulations, ahead of Andrea Kimi Antonelli on 26%. He ranks 1st of 22 for race pace. Antonelli has the better pole chance, 24% against 17%, but also a higher 10% retirement risk than Verstappen's 8%.",
+     "facts_hash": "7b5529fcde74d184",
+     "model": "claude-sonnet-5-5",
+     "written_at": "2026-12-07T11:42:43+00:00"
+    },
+    "antonelli": {
+     "headline": "Why Antonelli sits second favourite in Bahrain",
+     "body": "Andrea Kimi Antonelli wins in 26% of our simulations, behind Max Verstappen on 39% but well clear of Charles Leclerc on 12%. His pole chance is 24%, against 17% for Verstappen. One-lap pace ranks 3 on the grid, while his starts rank 18, and his retirement risk is 10%.",
+     "facts_hash": "1ee2599f4d28917e",
+     "model": "claude-sonnet-5-5",
+     "written_at": "2026-12-07T11:42:55+00:00"
+    },
+    "leclerc": {
+     "headline": "Why Leclerc sits third favourite in Bahrain",
+     "body": "Charles Leclerc wins in 12% of our simulations, behind Andrea Kimi Antonelli on 26%, who also has a 24% pole chance to Leclerc's 4%. Lando Norris trails on 9% for the win. Leclerc's edge is his starts, ranked 1 on the grid, but tyre management, ranked 14, holds him back.",
+     "facts_hash": "1464195e8f2c23e3",
+     "model": "claude-sonnet-5-5",
+     "written_at": "2026-12-07T11:43:00+00:00"
+    }
+   }
+  }
+ },
+ "reviews": [
+  {
+   "headline": "Verstappen wins in Abu Dhabi, as our early forecasts suggested",
+   "verdict": "good call",
+   "body": "Max Verstappen won the 2026 Abu Dhabi Grand Prix. He was our favourite before the weekend, winning in 39% of our simulations. After practice that rose to 43%. He delivered both times. After qualifying, we switched to Andrea Kimi Antonelli at 37%. He finished third. Verstappen started fourth and was rated at 15%, third in our ranking, so the final forecast only half-saw this. Two of the three podium drivers were picked at every stage. The biggest surprise was Oscar Piastri. We expected him around position 6.1 after qualifying, and he finished second. Arvid Lindblad was the biggest miss in the other direction: we expected 10.9, and he retired. Overall, a solid forecast. Verstappen's win from fourth on the grid was the part the late model rated as a long shot.",
+   "facts_hash": "3ea1894838d1bf58",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:43:10+00:00",
+   "race": "2026 Abu Dhabi Grand Prix",
+   "race_date": "2026-12-06"
+  },
+  {
+   "headline": "Antonelli wins; our final favourite Russell finished second",
+   "verdict": "good call",
+   "body": "Andrea Kimi Antonelli won the 2026 Qatar Grand Prix, with George Russell second and Oscar Piastri third. Before the weekend, our model made Max Verstappen the favourite at 26%. He finished 4. Antonelli had a 19% chance and ranked 3rd. After practice, Antonelli became our favourite at 31% and won. After qualifying, Russell took over at 50% and finished 2. Antonelli started from 2nd and was rated at 23%, ranked 2nd. Our podium picks went from 1 right to 2 right at the later stages. The biggest surprise was Arvid Lindblad, who retired and finished 22nd. Our expected positions for him were 10.4, 9.9 and 9.9 at the three stages. Russell's 50% was a strong call that did not quite land, but the model rated the winner highly throughout.",
+   "facts_hash": "0586810546e1c108",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-04T14:58:10+00:00",
+   "race": "2026 Qatar Grand Prix",
+   "race_date": "2026-11-29"
+  }
+ ],
+ "title": {
+  "drivers": {
+   "headline": "Title race wide open: Verstappen leads our forecast at 36%, with 24 races left",
+   "body": "No points are on the board yet, and 680 are still available, so nothing is decided. Max Verstappen wins the title in 36% of our simulations. Andrea Kimi Antonelli has 24% and Charles Leclerc 23%. Lando Norris has 9%. A win at the Bahrain Grand Prix would lift Verstappen to 77%, Leclerc to 68% and Antonelli to 65%. Miss the podium there and Verstappen drops to 12%, Antonelli to 8% and Leclerc to 6%. Second and third are just as open, with Antonelli at 17% for P2 and Leclerc at 16% for P3.",
+   "facts_hash": "687bd23122772bd6",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:43:18+00:00"
+  },
+  "constructors": {
+   "headline": "Constructors' title wide open with 24 races left and no points yet",
+   "body": "The season has not started in the standings, so every team sits on 0 points. With 24 races left and 1182 points still available, nothing is decided. Red Bull wins the title in 34% of our simulations. Mercedes follows on 26%, Ferrari on 24% and McLaren on 15%. Second place is just as tight: Red Bull 27%, Mercedes 26%, Ferrari 26%, McLaren 20%. Third is even closer. McLaren has a 25% chance, Ferrari 24%, Mercedes 23% and Red Bull 21%. RB F1 Team has 3%, Audi 2% and Alpine F1 Team 1%. Next up is the Bahrain Grand Prix. There is a 0% chance the title is settled there.",
+   "facts_hash": "f8e366ef76670dbe",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:43:27+00:00"
+  }
+ },
+ "drivers": {
+  "albon": {
+   "summary": "Alexander Albon is a tyre-saving, wet-weather specialist at Williams who is less sharp over one lap and more error-prone.",
+   "strengths": [
+    "Elite tyre management (91, 2nd on the grid)",
+    "Strong in the wet (83, 3rd)"
+   ],
+   "weaknesses": [
+    "Crashes and spins (67, 21st)",
+    "Qualifying pace (69, 18th)"
+   ],
+   "uncertainty": "The facts do not say how many races of data sit behind these ratings, but his race pace rating of 74 is the closest to the grid average of 75.",
+   "facts_hash": "0266920d738cb92f",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:43:34+00:00"
+  },
+  "antonelli": {
+   "summary": "Andrea Kimi Antonelli is a quick qualifier who looks after his tyres well, but he loses ground at race starts and in the wet.",
+   "strengths": [
+    "One-lap (qualifying) pace, rated 84, 3rd on the grid",
+    "Tyre management, rated 80, 5th on the grid"
+   ],
+   "weaknesses": [
+    "Pace in the wet, rated 68, 19th on the grid",
+    "Starts, rated 68, 18th on the grid"
+   ],
+   "uncertainty": "With few races of data so far, these ratings can still move a lot.",
+   "facts_hash": "c7c915a8f0165c59",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:43:39+00:00"
+  },
+  "arvid_lindblad": {
+   "summary": "A tyre-savvy driver who handles the wet well but is still finding steady, quick pace over a race distance.",
+   "strengths": [
+    "Tyre management (73, 11th on the grid)",
+    "Pace in the wet (71, 14th)"
+   ],
+   "weaknesses": [
+    "Lap-to-lap consistency (66, 21st)",
+    "Race pace (66, 20th)"
+   ],
+   "uncertainty": "Tyre management, rated 73, is the rating closest to the grid average, so it is the one that tells us least about where he stands against the field.",
+   "facts_hash": "4f17ed5dbba7261d",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:43:48+00:00"
+  },
+  "sainz": {
+   "summary": "Carlos Sainz is a steady, tyre-smart racer who delivers consistent laps, though he is more error-prone than most of the grid.",
+   "strengths": [
+    "lap-to-lap consistency, rating 84 (3rd of 22)",
+    "tyre management, rating 82 (4th of 22)"
+   ],
+   "weaknesses": [
+    "avoiding crashes and spins, rating 68 (20th of 22)",
+    "pace in the wet, rating 77 (10th of 22)"
+   ],
+   "uncertainty": "Pace in the wet at 77 is the rating closest to the grid average of 75.",
+   "facts_hash": "67bbc461397c859c",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:43:58+00:00"
+  },
+  "leclerc": {
+   "summary": "Charles Leclerc is a Strong all-rounder at Ferrari who wins places at the start and is quick over a race, but he is less sharp on tyre wear and on keeping the car clean.",
+   "strengths": [
+    "Starts: rated 91, ranked 1 of 22",
+    "Race pace: rated 85, ranked 3 of 22"
+   ],
+   "weaknesses": [
+    "Tyre management: rated 72, ranked 14 of 22",
+    "Avoiding crashes and spins: rated 74, ranked 9 of 22"
+   ],
+   "uncertainty": "The ratings are out of 100 against a grid average of 75, and lap-to-lap consistency and avoiding crashes and spins, both rated 74, sit closest to that average.",
+   "facts_hash": "68464bc3d11d74a8",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:44:06+00:00"
+  },
+  "alonso": {
+   "summary": "Fernando Alonso is a clean, wet-weather and tyre-saving racer whose raw one-lap and race speed are less dominant than his racecraft.",
+   "strengths": [
+    "avoiding crashes and spins: 99, grid rank 1",
+    "pace in the wet: 99, grid rank 1"
+   ],
+   "weaknesses": [
+    "one-lap (qualifying) pace: 73, grid rank 14",
+    "race pace: 74, grid rank 13"
+   ],
+   "uncertainty": "The data does not say which rating sits closest to the grid average, and no flag shows how many races sit behind these ratings.",
+   "facts_hash": "e3dd1db7a24ad9e6",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:44:13+00:00"
+  },
+  "colapinto": {
+   "summary": "A driver who gains ground at the start and looks after his tyres, but who struggles to find speed over one lap and can be error-prone.",
+   "strengths": [
+    "Starts: rated 78, 10th on the grid",
+    "Tyre management: rated 70, 16th on the grid"
+   ],
+   "weaknesses": [
+    "One-lap pace: rated 60, 22nd on the grid",
+    "Avoiding crashes and spins: rated 68, 18th on the grid"
+   ],
+   "uncertainty": "Race pace, lap-to-lap consistency and pace in the wet, all rated 69, are not far from the rest of the grid in the data, but the ratings do not say which of them is closest to the grid average of 75.",
+   "facts_hash": "86f62e3d1ea2e1fe",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:44:22+00:00"
+  },
+  "bortoleto": {
+   "summary": "Gabriel Bortoleto is a steady, tidy driver who rates well for consistency and a single quick lap, but loses ground at race starts and in the wet.",
+   "strengths": [
+    "lap-to-lap consistency (73, grid rank 12)",
+    "one-lap (qualifying) pace (72, grid rank 16)"
+   ],
+   "weaknesses": [
+    "starts (68, grid rank 19)",
+    "pace in the wet (69, grid rank 16)"
+   ],
+   "uncertainty": "With only a few races of data behind them, these ratings can still move a lot.",
+   "facts_hash": "d37991b2ff97efc4",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:44:29+00:00"
+  },
+  "russell": {
+   "summary": "George Russell is a clean, sharp qualifier who rarely makes mistakes, but he gives ground on Sundays in race pace and tyre care.",
+   "strengths": [
+    "Avoiding crashes and spins: 82, ranked 4th",
+    "One-lap (qualifying) pace: 80, ranked 5th"
+   ],
+   "weaknesses": [
+    "Tyre management: 68, ranked 20th",
+    "Race pace: 68, ranked 19th"
+   ],
+   "uncertainty": "The data doesn't flag few races, so the rating closest to the grid average of 75 is pace in the wet, at 78.",
+   "facts_hash": "0fd38235dca15a40",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:44:43+00:00"
+  },
+  "hadjar": {
+   "summary": "Isack Hadjar is a quick qualifier with solid race pace, but he is less sharp in the wet and less steady lap to lap.",
+   "strengths": [
+    "one-lap (qualifying) pace, rated 86, 2nd on the grid",
+    "race pace, rated 80, 6th on the grid"
+   ],
+   "weaknesses": [
+    "pace in the wet, rated 69, 18th on the grid",
+    "lap-to-lap consistency, rated 69, 18th on the grid"
+   ],
+   "uncertainty": "There is still little data on Isack Hadjar, so these ratings can still move a lot.",
+   "facts_hash": "9378a2e013da9802",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:44:48+00:00"
+  },
+  "stroll": {
+   "summary": "Lance Stroll is a steady, tidy racer who gets away well at the start but gives ground over one lap and on tyre wear.",
+   "strengths": [
+    "lap-to-lap consistency, rated 78 (7th on the grid)",
+    "starts, rated 76 (12th on the grid)"
+   ],
+   "weaknesses": [
+    "one-lap (qualifying) pace, rated 61 (21st on the grid)",
+    "tyre management, rated 65 (21st on the grid)"
+   ],
+   "uncertainty": "His starts rating of 76 is the one closest to the grid average of 75, so that is where he looks most like a typical driver on today's grid.",
+   "facts_hash": "e85abb47fdbae882",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:45:02+00:00"
+  },
+  "norris": {
+   "summary": "A quick, wet-weather-capable racer for McLaren whose Sunday pace is a step above his rating overall, but who loses ground at the start and on tyre wear.",
+   "strengths": [
+    "Race pace, rated 82 (4th of 22)",
+    "Pace in the wet, rated 79 (4th of 22)"
+   ],
+   "weaknesses": [
+    "Starts, rated 58 (22nd of 22)",
+    "Tyre management, rated 70 (17th of 22)"
+   ],
+   "uncertainty": "With few races of data so far, these ratings can still move a lot.",
+   "facts_hash": "2b3a2c0cf36e921b",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:45:08+00:00"
+  },
+  "hamilton": {
+   "summary": "A clean, wet-weather-sharp driver who rarely makes mistakes but gives ground when it comes to looking after tyres and staying consistent lap to lap.",
+   "strengths": [
+    "Avoiding crashes and spins: 91, rank 2",
+    "Pace in the wet: 79, rank 6"
+   ],
+   "weaknesses": [
+    "Tyre management: 69, rank 18",
+    "Lap-to-lap consistency: 71, rank 15"
+   ],
+   "uncertainty": "The data doesn't say how the ratings are changing, but race pace at 74 sits closest to the grid average of 75.",
+   "facts_hash": "8b47d4a9b7859754",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:45:15+00:00"
+  },
+  "lawson": {
+   "summary": "Liam Lawson is a lap-one and tyre-saving racer who gives up ground over a single lap and in the wet.",
+   "strengths": [
+    "Starts: rated 81, 5th on the grid",
+    "Tyre management: rated 79, 6th on the grid"
+   ],
+   "weaknesses": [
+    "One-lap pace: rated 62, 20th on the grid",
+    "Wet pace: rated 66, 21st on the grid"
+   ],
+   "uncertainty": "The data does not say how many races sit behind these ratings, but lap-to-lap consistency at 76 is closest to the grid average of 75.",
+   "facts_hash": "1acc19ca4e103380",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:45:22+00:00"
+  },
+  "max_verstappen": {
+   "summary": "An elite all-rounder at Red Bull who is relentlessly quick and consistent, but less dominant at looking after tyres and keeping the car out of trouble.",
+   "strengths": [
+    "Lap-to-lap consistency, rated 99 (grid rank 1)",
+    "Race pace, rated 95 (grid rank 1)"
+   ],
+   "weaknesses": [
+    "Tyre management, rated 72 (grid rank 13)",
+    "Avoiding crashes and spins, rated 74 (grid rank 11)"
+   ],
+   "uncertainty": "The grid average is 75, and avoiding crashes and spins at 74 is the rating closest to it.",
+   "facts_hash": "60da0b782ec31cff",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:45:28+00:00"
+  },
+  "hulkenberg": {
+   "summary": "Nico H\u00fclkenberg is a tyre-saving racer who gets away well at the start, but he is less sharp over one lap and less steady from lap to lap.",
+   "strengths": [
+    "tyre management, rated 89 (3rd on the grid)",
+    "starts, rated 81 (4th on the grid)"
+   ],
+   "weaknesses": [
+    "lap-to-lap consistency, rated 70 (16th on the grid)",
+    "one-lap pace, rated 74 (13th on the grid)"
+   ],
+   "uncertainty": "Race pace, rated 75, is the rating closest to the grid average of 75.",
+   "facts_hash": "ad23db3d376aeff7",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:45:35+00:00"
+  },
+  "bearman": {
+   "summary": "Oliver Bearman is a solid, balanced driver at Haas F1 Team whose best ratings are in qualifying and race pace, with a little less polish on tyres and keeping the car out of trouble.",
+   "strengths": [
+    "One-lap (qualifying) pace, rated 78, 10th on the grid",
+    "Race pace, rated 77, 9th on the grid"
+   ],
+   "weaknesses": [
+    "Avoiding crashes and spins, rated 72, 12th on the grid",
+    "Tyre management, rated 73, 12th on the grid"
+   ],
+   "uncertainty": "With few races of data so far, these ratings can still move a lot.",
+   "facts_hash": "2f5716d1438da64e",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:45:46+00:00"
+  },
+  "piastri": {
+   "summary": "Oscar Piastri is a clean, quick-over-one-lap McLaren driver whose weak spots are wet-weather pace and lap-to-lap consistency.",
+   "strengths": [
+    "One-lap (qualifying) pace, rated 78, 9th on the grid",
+    "Avoiding crashes and spins, rated 77, 7th on the grid"
+   ],
+   "weaknesses": [
+    "Pace in the wet, rated 67, 20th on the grid",
+    "Lap-to-lap consistency, rated 68, 20th on the grid"
+   ],
+   "uncertainty": "With few races of data so far, these ratings can still move a lot.",
+   "facts_hash": "20900e99eb2df6bc",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:45:57+00:00"
+  },
+  "gasly": {
+   "summary": "Pierre Gasly is a consistent, solid racer who is strong from lap to lap, but tyre management is his weak spot.",
+   "strengths": [
+    "lap-to-lap consistency, rated 86 (2nd on the grid)",
+    "race pace, rated 79 (7th on the grid)"
+   ],
+   "weaknesses": [
+    "tyre management, rated 69 (19th on the grid)",
+    "avoiding crashes and spins, rated 74 (10th on the grid)"
+   ],
+   "uncertainty": "His rating closest to the grid average is avoiding crashes and spins, at 74.",
+   "facts_hash": "d0900572366ea12f",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:46:15+00:00"
+  },
+  "rafael_camara": {
+   "summary": "Rafael Camara is an all-round average driver whose best work comes in looking after tyres, while crashes and lap-one starts hold him back.",
+   "strengths": [
+    "tyre management, rated 75 (9th on the grid)",
+    "pace in the wet, rated 71 (14th)"
+   ],
+   "weaknesses": [
+    "avoiding crashes and spins, rated 66 (22nd)",
+    "starts, rated 67 (20th)"
+   ],
+   "uncertainty": "With few races of data so far, these ratings can still move a lot.",
+   "facts_hash": "3e4ceaa0f62d8819",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:46:21+00:00"
+  },
+  "perez": {
+   "summary": "Sergio P\u00e9rez is a strong race-day performer who gains ground at the start, but he struggles when the track is wet and can be uneven from lap to lap.",
+   "strengths": [
+    "Race pace, rated 87 (2nd of 22)",
+    "Starts, rated 78 (9th of 22)"
+   ],
+   "weaknesses": [
+    "Pace in the wet, rated 63 (22nd of 22)",
+    "Lap-to-lap consistency, rated 74 (10th of 22)"
+   ],
+   "uncertainty": "The facts don't say whether the data covers few races, so we can't tell how much these ratings might still move; the one-lap pace and avoiding crashes ratings, both 75, sit exactly at the grid average of 75.",
+   "facts_hash": "3c92cc8a1a824f98",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:46:32+00:00"
+  },
+  "bottas": {
+   "summary": "A clean, careful driver who qualifies better than he races, with race pace, starts, tyre management and consistency all ranking at or near the bottom of the grid.",
+   "strengths": [
+    "Avoiding crashes and spins: 84, 3rd on the grid",
+    "One-lap pace: 73, 15th on the grid"
+   ],
+   "weaknesses": [
+    "Tyre management: 60, 22nd on the grid",
+    "Starts: 61, 21st on the grid"
+   ],
+   "uncertainty": "The few_races_of_data flag is not given, but the closest rating to the grid average of 75 is one-lap pace at 73.",
+   "facts_hash": "56dd8cbcbb0d9bb8",
+   "model": "claude-sonnet-5-5",
+   "written_at": "2026-12-07T11:46:47+00:00"
+  }
+ },
+ "generated_at": "2026-12-08T11:39:18+00:00",
+ "run": {
+  "written": 0,
+  "reused": 29,
+  "failed": 0,
+  "usd": 0.0,
+  "calls": []
+ }
+}
