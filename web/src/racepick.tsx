@@ -204,10 +204,10 @@ export function GlobeIntro() {
 
   if (!on) return null;
   if (cine) {
-    if (!gone) return null; // the lights are still on
+    // mounted behind the red lights so the globe, photos and footage are ready when they go out
     return (
       <Suspense fallback={null}>
-        <CineIntro race={cine} onRelease={() => releaseIntro()} onDone={() => { done.current = true; setOn(false); }} />
+        <CineIntro race={cine} go={gone} onRelease={() => releaseIntro()} onDone={() => { done.current = true; setOn(false); }} />
       </Suspense>
     );
   }

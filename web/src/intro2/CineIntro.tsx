@@ -26,7 +26,14 @@ const NIGHT = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Ma
 type Boxes = Record<string, number[][]>;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export default function CineIntro({ race, onRelease, onDone }: { race: CineRace; onRelease: () => void; onDone: () => void }) {
+/** go: false while the red lights are still on (the globe, its landing photos and the
+ *  footage all load behind the lights), true when they go out. */
+export default function CineIntro({ race, onRelease, onDone, go = true }: { race: CineRace; onRelease: () => void; onDone: () => void; go?: boolean }) {
+  const goRef = useRef(go);
+  goRef.current = go;
+  const untilGo = () => new Promise<void>((r) => { const t = () => (goRef.current ? r() : setTimeout(t, 50)); t(); });
+  // all four clips buffered and their decoders warm, so the cuts never stall
+  const vidsReady = useRef<Promise<unknown>>(Promise.resolve());
   const mapBox = useRef<HTMLDivElement>(null);
   const vids = useRef<Record<string, HTMLVideoElement | null>>({});
   const screen = useRef<HTMLDivElement>(null);
@@ -46,9 +53,23 @@ export default function CineIntro({ race, onRelease, onDone }: { race: CineRace;
     setTimeout(onDone, 650);
   };
 
-  // footage and screen positions load while the globe flies
+  // footage and screen positions load while the lights are on and the globe flies
   useEffect(() => {
     fetch("/video/screens.json").then((r) => r.json()).then((j) => { boxes.current = j.boxes; }).catch(() => undefined);
+    vidsReady.current = Promise.all(CLIPS.map((c) => {
+      const v = vids.current[c];
+      if (!v) return Promise.resolve();
+      v.preload = "auto";
+      v.load();
+      return new Promise<void>((resolve) => {
+        const ok = () => {
+          // play a moment muted, then rewind: the decoder is ready when the shot starts
+          v.muted = true;
+          v.play().then(() => { v.pause(); v.currentTime = 0; }).catch(() => undefined).finally(resolve);
+        };
+        if (v.readyState >= 4) ok(); else v.addEventListener("canplaythrough", ok, { once: true });
+      });
+    }));
   }, []);
 
   // ---------------------------------------------------------------- the satellite globe
@@ -63,7 +84,26 @@ export default function CineIntro({ race, onRelease, onDone }: { race: CineRace;
       interactive: false,
       attributionControl: { compact: true },
       fadeDuration: 150,
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+      renderWorldCopies: false,
     });
+    // a hidden second map visits the landing spot at several zoom levels first, so the
+    // close-up satellite photos are already downloaded when the camera dives
+    const warmBox = document.createElement("div");
+    warmBox.style.cssText = "position:fixed;left:-9999px;top:0;width:640px;height:400px;pointer-events:none;";
+    document.body.appendChild(warmBox);
+    const warm = new maplibregl.Map({
+      container: warmBox, style: `https://api.maptiler.com/maps/satellite/style.json?key=${KEY}`,
+      center: [race.lon, race.lat], zoom: 5, interactive: false, attributionControl: false, pixelRatio: 1,
+    });
+    (async () => {
+      await Promise.race([new Promise((r) => warm.once("load", r)), wait(4000)]);
+      for (const z of [7, 9.5, 11.5, 13, 14.2, 15.4]) {
+        if (dead) return;
+        warm.jumpTo({ center: [race.lon, race.lat], zoom: z, pitch: z > 13 ? 62 : 30, bearing: 32 });
+        await Promise.race([new Promise((r) => warm.once("idle", r)), wait(1800)]);
+      }
+    })().finally(() => { try { warm.remove(); warmBox.remove(); } catch { /* fine */ } });
     map.on("style.load", () => {
       try { map.setProjection({ type: "globe" }); } catch { /* older engine: flat map */ }
       try {
@@ -81,6 +121,7 @@ export default function CineIntro({ race, onRelease, onDone }: { race: CineRace;
 
     (async () => {
       await Promise.race([new Promise((r) => map.once("idle", r)), wait(3500)]);
+      await untilGo(); // the globe was built behind the red lights
       if (dead) return;
       // spin west to east onto the race
       map.easeTo({ center: [race.lon, Math.max(-30, Math.min(40, race.lat))], zoom: portrait ? 1.3 : 2.1, duration: 2600, easing: (t) => t * t * (3 - 2 * t) });
@@ -93,31 +134,36 @@ export default function CineIntro({ race, onRelease, onDone }: { race: CineRace;
       setStage("dive");
       // one continuous camera move from orbit down onto the circuit, tilting as it lands
       map.flyTo({ center: [race.lon, race.lat], zoom: 15.4, pitch: 62, bearing: 32, duration: 4600, curve: 1.55, essential: true });
-      await wait(4300);
+      await Promise.all([wait(4300), Promise.race([vidsReady.current, wait(1500)])]);
       if (dead) return;
       setStage("film");
     })();
-    return () => { dead = true; marker.remove(); map.remove(); };
+    return () => { dead = true; marker.remove(); map.remove(); try { warm.remove(); warmBox.remove(); } catch { /* fine */ } };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------------------------------------------------------------- the footage
   useEffect(() => {
-    if (stage !== "film") return;
-    let raf = 0, cur: Clip = "drone", startedNext = false;
+    if (stage !== "film" || !go) return;
+    let raf = 0, cur: Clip = "drone", startedNext = false, rolling = false;
     const v0 = vids.current.drone;
-    v0?.play().catch(() => undefined);
+    if (v0) { v0.muted = !sound; v0.currentTime = 0; v0.play().catch(() => undefined); }
     const tick = () => {
       const v = vids.current[cur];
       if (v) {
         const d = v.duration || 3;
         // cross-fade into the next shot just before this one ends
         const i = CLIPS.indexOf(cur);
+        // roll the next shot a beat early (hidden), so it's already moving when it fades in
+        if (!rolling && i < CLIPS.length - 1 && v.currentTime >= d - FADE - 0.15) {
+          rolling = true;
+          const nv = vids.current[CLIPS[i + 1]];
+          if (nv) { nv.muted = !sound; nv.currentTime = 0; nv.play().catch(() => undefined); }
+        }
         if (!startedNext && i < CLIPS.length - 1 && v.currentTime >= d - FADE) {
           startedNext = true;
           const next = CLIPS[i + 1];
-          vids.current[next]?.play().catch(() => undefined);
           setClip(next);
-          setTimeout(() => { cur = next; startedNext = false; }, FADE * 1000);
+          setTimeout(() => { cur = next; startedNext = false; rolling = false; }, FADE * 1000);
         }
         // the live forecast sits on the wheel's screen, frame by frame
         const el = screen.current, bx = boxes.current?.[`${cur}${sfx}`];
@@ -138,7 +184,7 @@ export default function CineIntro({ race, onRelease, onDone }: { race: CineRace;
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [stage]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [stage, go]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     for (const c of CLIPS) { const v = vids.current[c]; if (v) v.muted = !sound; }
@@ -158,7 +204,7 @@ export default function CineIntro({ race, onRelease, onDone }: { race: CineRace;
 
   // drawn at the top level of the page, above the menu and everything else
   return createPortal(
-    <div className={`cine2 ${stage}`} aria-hidden>
+    <div className={`cine2 ${stage}${go ? "" : " waiting"}`} aria-hidden>
       <div ref={mapBox} className="cine2-map" />
       <div className="cine2-film">
         {CLIPS.map((c) => (
