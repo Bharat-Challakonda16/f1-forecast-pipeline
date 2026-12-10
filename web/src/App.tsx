@@ -6,6 +6,7 @@ import { type Meta, useData } from "./data";
 import { LightsOut, ScrollCar, ShiftLights, reduced } from "./motion";
 import ChatDock from "./pages/Ask";
 import { GlobeIntro } from "./racepick";
+import World from "./world/World";
 import { LabTab, RaceTab, SeasonTab, TrustTab } from "./pages/hubs";
 import Learn from "./pages/Learn";
 import Play from "./pages/Play";
@@ -88,6 +89,7 @@ export default function App() {
 
   return (
     <div className="shell">
+      <World />
       <ShiftLights />
       <header className="topnav">
         <ScrollCar />

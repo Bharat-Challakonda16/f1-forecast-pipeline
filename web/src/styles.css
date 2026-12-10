@@ -1430,6 +1430,18 @@ input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn, .cta, .race-switch { transform: translate(var(--mx, 0), var(--my, 0)); transition: transform 0.15s ease-out, box-shadow 0.2s, background 0.2s, border-color 0.2s; }
 .btn:active:not(:disabled), .race-switch:active { transform: translate(var(--mx, 0), var(--my, 0)) scale(0.96); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 35%, transparent), 0 0 18px color-mix(in srgb, var(--brand) 40%, transparent); }
 
+/* ---------------------------------------------------------------- the garage world behind pages */
+.world { position: fixed; inset: 0; z-index: 0; opacity: 0; transition: opacity 1.2s ease-out; pointer-events: none; }
+.world.ready { opacity: 1; }
+.world canvas { display: block; width: 100% !important; height: 100% !important; }
+/* the content column stays dark and readable; the garage shows around it */
+.world-veil { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(14, 14, 18, 0.05) 0%, rgba(14, 14, 18, 0.84) calc(50% - 560px), rgba(14, 14, 18, 0.88) 50%, rgba(14, 14, 18, 0.84) calc(50% + 560px), rgba(14, 14, 18, 0.05) 100%),
+    linear-gradient(180deg, rgba(14, 14, 18, 0.1), rgba(14, 14, 18, 0.45)); }
+.shell > main, .shell > .topnav { position: relative; z-index: 1; }
+.shell > .topnav { z-index: 30; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
