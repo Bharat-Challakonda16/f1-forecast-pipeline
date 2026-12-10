@@ -1,10 +1,59 @@
 // The globe in use: the opening (after the five lights, spin to the next race and dive into
 // its page) and the race picker (spin the globe, pick any coming race).
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { type CalendarRace, type Future, type NextRace, type Tracks, raceKey, useData } from "./data";
 import { Globe, type GlobeHandle, type GlobePin, easeIn, easeInOut, loadEarth } from "./globe";
 import { holdForIntro, lightsOn, reduced, releaseIntro } from "./motion";
+import { introPlan, markIntroSeen, preloadCinematic } from "./intro/IntroFilm";
+import type { CineInput } from "./intro/film";
+
+const Cinematic = lazy(() => import("./intro/IntroFilm"));
+
+const eraOf = (season: number): CineInput["era"] => (season >= 2026 ? "2026" : season >= 2022 ? "2022" : "2021");
+const darker = (hex: string, k = 0.35) => {
+  const n = parseInt(hex.replace("#", ""), 16);
+  const c = (v: number) => Math.round(v * k).toString(16).padStart(2, "0");
+  return `#${c((n >> 16) & 255)}${c((n >> 8) & 255)}${c(n & 255)}`;
+};
+
+/** Everything the film needs, from the published files (null if something is missing). */
+function filmInput(race: NextRace, tracks: Tracks, short: boolean): Omit<CineInput, "sound"> | null {
+  const ev = race.event;
+  const outline = tracks.outlines?.[ev.circuit_id];
+  const spot = tracks.locations?.[ev.circuit_id];
+  const rows = race.forecasts?.[race.latest_stage] ?? [];
+  if (!outline || outline.x.length < 20 || !rows.length) return null;
+  const top = [...rows].sort((a, b) => (b.p_win ?? 0) - (a.p_win ?? 0));
+  const fav = top[0];
+  // local start time: night if the race starts after dusk
+  const startUtc = (ev as { race_start_utc?: string }).race_start_utc;
+  // races run after dark (used when the start time isn't published yet)
+  let night = ["bahrain", "jeddah", "las_vegas", "marina_bay", "losail", "yas_marina"].includes(ev.circuit_id);
+  if (startUtc && spot) {
+    const d = new Date(startUtc);
+    const local = (d.getUTCHours() + d.getUTCMinutes() / 60 + spot.lon / 15 + 48) % 24;
+    night = local >= 17.5 || local < 6;
+  }
+  const color = fav.team_color && /^#[0-9a-f]{6}$/i.test(fav.team_color) ? fav.team_color : "#e10600";
+  return {
+    outline: { x: outline.x, y: outline.y },
+    era: eraOf(ev.season),
+    colors: { primary: color, secondary: darker(color), accent: "#ffffff" },
+    night,
+    rain: (race.weather?.p_wet_race ?? 0) >= 0.4,
+    short,
+    screen: {
+      race: ev.event_name,
+      round: `ROUND ${ev.round}`,
+      date: raceDay(ev.race_date, true),
+      top: top.slice(0, 3).map((r) => ({
+        code: r.code ?? "", name: r.full_name, team: r.team_name ?? "", color: r.team_color ?? "#888",
+        pct: `${Math.round((r.p_win ?? 0) * 100)}%`,
+      })),
+    },
+  };
+}
 
 export type PlacedRace = CalendarRace & { key: string; lat: number; lon: number; next: boolean };
 
@@ -54,7 +103,9 @@ export function GlobeIntro() {
     if (go) { holdForIntro(); loadEarth(); } // the Earth photo loads while the lights are on
     return go;
   });
-  const [phase, setPhase] = useState<"wait" | "spin" | "lock" | "leave">("wait");
+  const [phase, setPhase] = useState<"wait" | "spin" | "lock" | "leave" | "film">("wait");
+  const plan = useRef(introPlan());
+  const [film, setFilm] = useState<Omit<CineInput, "sound"> | null>(null);
   const [gone, setGone] = useState(false); // the lights are out
   const race = useData<NextRace>("next_race");
   const tracks = useData<Tracks>("tracks");
@@ -77,6 +128,11 @@ export function GlobeIntro() {
 
   const ev = race?.event;
   const spot = ev ? tracks?.locations?.[ev.circuit_id] : undefined;
+  const filmIn = useMemo(() => (on && plan.current.full && race && tracks ? filmInput(race, tracks, plan.current.short) : null), [on, race, tracks]);
+  const preloaded = useRef<Promise<unknown> | null>(null);
+  useEffect(() => {
+    if (filmIn && !preloaded.current) preloaded.current = preloadCinematic(filmIn.era).catch(() => undefined);
+  }, [filmIn]);
 
   // nothing to fly to (or the files are slow): show the page
   useEffect(() => {
@@ -101,6 +157,16 @@ export function GlobeIntro() {
       setPhase("lock");
       await wait(1100);
       if (dead) return;
+      if (filmIn) {
+        // dive through the clouds onto the track; the film takes over
+        markIntroSeen();
+        await Promise.race([preloaded.current, wait(1500)]);
+        if (dead) return;
+        setPhase("film");
+        setFilm(filmIn);
+        await G.fly({ lon, lat: spot.lat, zoom: 9 }, 700, easeIn);
+        return;
+      }
       setPhase("leave");
       releaseIntro(); // the page animates in behind the dive
       await G.fly({ lon, lat: spot.lat, zoom: 9 }, 800, easeIn);
@@ -109,7 +175,7 @@ export function GlobeIntro() {
       setOn(false);
     })();
     return () => { dead = true; };
-  }, [on, gone, spot]);
+  }, [on, gone, spot]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!on || !gone) return;
@@ -135,6 +201,11 @@ export function GlobeIntro() {
           <strong>{ev.event_name}</strong>
           <span>{ev.circuit_name ?? ev.circuit_id} · {raceDay(ev.race_date)}</span>
         </div>
+      )}
+      {film && (
+        <Suspense fallback={null}>
+          <Cinematic input={film} onRelease={() => releaseIntro()} onDone={() => { done.current = true; setOn(false); }} />
+        </Suspense>
       )}
       <button type="button" className="globe-skip" onClick={finish} tabIndex={-1}>Skip ›</button>
     </div>

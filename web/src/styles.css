@@ -1350,6 +1350,35 @@ th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; colo
   .stage-overlay { top: 6px; right: 6px; transform: scale(0.8); transform-origin: top right; }
 }
 
+/* ---------------------------------------------------------------- the opening film */
+.cine { position: fixed; inset: 0; z-index: 95; background: #02050a; opacity: 0; transition: opacity 0.35s ease-out; }
+.cine.ready { opacity: 1; }
+.cine.leaving { opacity: 0; transition: opacity 0.6s ease-in; pointer-events: none; }
+.cine-stage { position: absolute; inset: 0; }
+.cine-stage canvas { display: block; width: 100% !important; height: 100% !important; }
+.cine-flash { position: absolute; inset: 0; background: radial-gradient(circle, #fff 0%, #cfeaff 40%, rgba(127, 211, 255, 0) 75%); opacity: 0; pointer-events: none; }
+.cine.ready .cine-flash { animation: cine-flash 0.7s ease-out; }
+@keyframes cine-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+.cine-bars i { position: absolute; left: 0; right: 0; height: 7vh; background: #000; transition: transform 0.8s ease-out; pointer-events: none; }
+.cine-bars i:first-child { top: 0; transform: translateY(-100%); } .cine-bars i:last-child { bottom: 0; transform: translateY(100%); }
+.cine.ready .cine-bars i { transform: none; }
+.cine.leaving .cine-bars i:first-child { transform: translateY(-100%); } .cine.leaving .cine-bars i:last-child { transform: translateY(100%); }
+.cine-hud { position: absolute; right: 24px; top: calc(7vh + 16px); display: flex; align-items: center; gap: 18px; padding: 8px 18px; border-radius: 10px; background: rgba(2, 6, 12, 0.55); border: 1px solid rgba(127, 211, 255, 0.25); color: #fff; font-variant-numeric: tabular-nums; transition: opacity 0.3s; pointer-events: none; backdrop-filter: blur(4px); }
+.cine-speed b { font-size: 1.9rem; font-weight: 900; } .cine-speed span { margin-left: 4px; font-size: 0.75rem; color: #8fb3cf; }
+.cine-gear { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; background: #e10600; font-size: 1.6rem; font-weight: 900; }
+.cine-sectors { display: flex; gap: 4px; }
+.cine-sectors i { width: 26px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); }
+.cine-sectors i.done { background: #b14cff; } .cine-sectors i.now { background: #ffd25a; animation: pulse-bar 0.6s ease-in-out infinite alternate; }
+@keyframes pulse-bar { to { opacity: 0.4; } }
+.cine-sound { position: absolute; left: 16px; bottom: calc(7vh + 12px); z-index: 2; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 1rem; cursor: pointer; }
+.globe-intro.film .globe-card { opacity: 0; transition: opacity 0.3s; }
+.globe-skip { z-index: 96; }
+.replay-intro { margin-left: 6px; padding: 0; border: 0; background: none; color: var(--accent-ink); font: inherit; font-size: inherit; cursor: pointer; text-decoration: underline; }
+@media (max-width: 600px) {
+  .cine-hud { gap: 10px; padding: 6px 12px; right: 10px; }
+  .cine-speed b { font-size: 1.4rem; } .cine-gear { width: 34px; height: 34px; font-size: 1.2rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;

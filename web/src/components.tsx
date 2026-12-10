@@ -160,7 +160,11 @@ export function Footer({ meta }: { meta?: Meta | null }) {
           {meta.model_version} · {meta.sims.toLocaleString()} simulations per stage.{" "}
         </>
       )}
-      {DISCLAIMER} {AI_NOTE}
+      {DISCLAIMER} {AI_NOTE}{" "}
+      <button type="button" className="replay-intro" onClick={() => {
+        try { localStorage.removeItem("pitwall_intro_day"); sessionStorage.removeItem("lights-out"); } catch { /* fine */ }
+        window.location.assign("/");
+      }}>▶ Replay intro</button>
     </footer>
   );
 }

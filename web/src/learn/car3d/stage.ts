@@ -10,11 +10,11 @@ import { LIVERIES, type Livery } from "./content";
 import { CARS, CORNERED, EXPLODE, type Era, type PartId, SIDED, type Wheel, classify, wholeMesh } from "./parts";
 
 interface Bucket { part: PartId; tone: PartId; side: number; corner: number; pos: Float32Array; nrm: Float32Array }
-interface Built { era: Era; buckets: Bucket[]; L: number; H: number; W: number; wheels: Wheel[] }
+export interface Built { era: Era; buckets: Bucket[]; L: number; H: number; W: number; wheels: Wheel[] }
 
 const cache = new Map<Era, Promise<Built>>();
 
-function loadCar(era: Era): Promise<Built> {
+export function loadCar(era: Era): Promise<Built> {
   let p = cache.get(era);
   if (!p) {
     p = build(era);
@@ -213,6 +213,65 @@ export interface StageOptions {
   onPick: (part: PartId | null) => void;
   onLoad?: (era: Era) => void;
   interactive?: boolean;
+}
+
+export type Paint = { uPrimary: { value: THREE.Color }; uSecondary: { value: THREE.Color }; uAccent: { value: THREE.Color }; uLen: { value: number } };
+
+/** Livery paint (see CarStage): drawn in the shader from the car-frame position. */
+export function applyPaint(mat: THREE.MeshStandardMaterial, paint: Paint) {
+    mat.customProgramCacheKey = () => "livery";
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, paint);
+      sh.vertexShader = sh.vertexShader
+        .replace("#include <common>", `#include <common>
+varying vec3 vCar;`)
+        .replace("#include <begin_vertex>", `#include <begin_vertex>
+vCar = position;`);
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", `#include <common>
+varying vec3 vCar;
+uniform vec3 uPrimary;
+uniform vec3 uSecondary;
+uniform vec3 uAccent;
+uniform float uLen;`)
+        .replace("#include <color_fragment>", `#include <color_fragment>
+          float tt = (uLen * 0.5 - vCar.x) / uLen;
+          float line = 0.30 + 0.12 * tt + 0.025 * sin(tt * 9.0);
+          vec3 col = mix(uSecondary, uPrimary, smoothstep(line - 0.01, line + 0.01, vCar.y));
+          float pin = 1.0 - smoothstep(0.004, 0.01, abs(vCar.y - line - 0.03));
+          col = mix(col, uAccent, pin * 0.85);
+          float stripe = (1.0 - smoothstep(0.045, 0.06, abs(vCar.z))) * step(0.5, vCar.y);
+          col = mix(col, uAccent, stripe);
+          col = mix(col, uAccent, smoothstep(0.085, 0.06, tt));
+          diffuseColor.rgb = col;`);
+    };
+  }
+
+export function newPaint(primary: string, secondary: string, accent: string, len: number): Paint {
+  return { uPrimary: { value: new THREE.Color(primary) }, uSecondary: { value: new THREE.Color(secondary) }, uAccent: { value: new THREE.Color(accent) }, uLen: { value: len } };
+}
+
+/** The whole car as one group (car frame: x forward, y up), painted. Wheel meshes are
+ *  returned so the caller can spin them. */
+export function carGroup(built: Built, paint: Paint, wing: string) {
+  const group = new THREE.Group();
+  const wheels: { mesh: THREE.Mesh; centre: THREE.Vector3 }[] = [];
+  for (const b of built.buckets) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(b.pos, 3));
+    geo.setAttribute("normal", new THREE.BufferAttribute(b.nrm, 3));
+    const pal = PALETTE[b.tone];
+    const mat = new THREE.MeshStandardMaterial({ color: pal.color, metalness: pal.metal, roughness: pal.rough, side: THREE.DoubleSide });
+    if (PAINTED.has(b.tone)) applyPaint(mat, paint);
+    if (b.tone === "frontwing" || b.tone === "rearwing") mat.color.set(wing);
+    const mesh = new THREE.Mesh(geo, mat);
+    group.add(mesh);
+    if (b.part === "wheels") {
+      const w = built.wheels[b.corner === -1 ? 1 : 0] ?? built.wheels[0];
+      if (w) wheels.push({ mesh, centre: new THREE.Vector3(built.L / 2 - w.u * built.L, w.h * built.H, 0) });
+    }
+  }
+  return { group, wheels };
 }
 
 export type View = "iso" | "side" | "top" | "front" | "rear" | "wheel" | "cockpit" | "low" | "follow";
@@ -443,32 +502,7 @@ export class CarStage {
    *  down the middle and a coloured nose tip, all drawn in the shader from the car-frame
    *  position (so the paint stays put when the parts fly apart). */
   private painted(mat: THREE.MeshStandardMaterial) {
-    mat.customProgramCacheKey = () => "livery";
-    mat.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, this.paint);
-      sh.vertexShader = sh.vertexShader
-        .replace("#include <common>", `#include <common>
-varying vec3 vCar;`)
-        .replace("#include <begin_vertex>", `#include <begin_vertex>
-vCar = position;`);
-      sh.fragmentShader = sh.fragmentShader
-        .replace("#include <common>", `#include <common>
-varying vec3 vCar;
-uniform vec3 uPrimary;
-uniform vec3 uSecondary;
-uniform vec3 uAccent;
-uniform float uLen;`)
-        .replace("#include <color_fragment>", `#include <color_fragment>
-          float tt = (uLen * 0.5 - vCar.x) / uLen;
-          float line = 0.30 + 0.12 * tt + 0.025 * sin(tt * 9.0);
-          vec3 col = mix(uSecondary, uPrimary, smoothstep(line - 0.01, line + 0.01, vCar.y));
-          float pin = 1.0 - smoothstep(0.004, 0.01, abs(vCar.y - line - 0.03));
-          col = mix(col, uAccent, pin * 0.85);
-          float stripe = (1.0 - smoothstep(0.045, 0.06, abs(vCar.z))) * step(0.5, vCar.y);
-          col = mix(col, uAccent, stripe);
-          col = mix(col, uAccent, smoothstep(0.085, 0.06, tt));
-          diffuseColor.rgb = col;`);
-    };
+    applyPaint(mat, this.paint);
   }
 
   setLivery(id: string) {
