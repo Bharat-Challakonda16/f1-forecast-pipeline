@@ -154,13 +154,9 @@ export function tilt() {
 /** Five red lights come on one by one, then go out and the site appears. Once per visit
  *  (browser session); a click or key skips it. */
 export function LightsOut() {
+  // every time the site is opened (each full page load), the lights and the opening play
   const [step, setStep] = useState(() => {
-    try {
-      if (reduced() || sessionStorage.getItem("lights-out")) return -1;
-      sessionStorage.setItem("lights-out", "1");
-    } catch {
-      return -1;
-    }
+    if (reduced() || window.location.pathname.startsWith("/intro-preview")) return -1;
     document.documentElement.classList.add("lights-on");
     return 0;
   });

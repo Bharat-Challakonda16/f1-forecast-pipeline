@@ -7,8 +7,7 @@ export const today = () => new Date().toISOString().slice(0, 10);
 
 /** Full film once a day; slow devices get the short cut. */
 export function introPlan(): { full: boolean; short: boolean } {
-  let seen = false;
-  try { seen = localStorage.getItem(INTRO_DAY_KEY) === today(); } catch { /* no storage: play */ }
+  const seen = false; // the full opening plays on every visit
   const nav = navigator as Navigator & { deviceMemory?: number };
   const short = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4 || Math.min(window.innerWidth, window.innerHeight) < 500;
   return { full: !seen, short };

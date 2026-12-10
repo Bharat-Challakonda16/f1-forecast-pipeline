@@ -1,7 +1,7 @@
 // The globe in use: the opening (after the five lights, spin to the next race and dive into
 // its page) and the race picker (spin the globe, pick any coming race).
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { type CalendarRace, type Future, type NextRace, type Tracks, raceKey, useData } from "./data";
 import { Globe, type GlobeHandle, type GlobePin, easeIn, easeInOut, loadEarth } from "./globe";
 import { holdForIntro, lightsOn, reduced, releaseIntro } from "./motion";
@@ -101,9 +101,8 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** After the lights go out (first visit of a session, on the Race page): the globe spins to
  *  the next race, locks on to its pin, then dives in as the page appears. */
 export function GlobeIntro() {
-  const loc = useLocation();
   const [on, setOn] = useState(() => {
-    const go = lightsOn() && loc.pathname === "/" && !/[?&](view|race)=/.test(loc.search) && !reduced();
+    const go = lightsOn() && !reduced(); // every page the visitor opens the site on
     if (go) { holdForIntro(); loadEarth(); } // the Earth photo loads while the lights are on
     return go;
   });
