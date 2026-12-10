@@ -136,8 +136,12 @@ export function Segmented<T extends string | number>({
   onChange: (v: T) => void;
   label: string;
 }) {
+  // a rotary dial: the pointer turns to the chosen position
+  const i = Math.max(0, options.findIndex((o) => o.value === value));
+  const angle = options.length > 1 ? -70 + (140 * i) / (options.length - 1) : 0;
   return (
     <div className="seg" role="group" aria-label={label}>
+      <span className="seg-knob" aria-hidden style={{ ["--a" as string]: `${angle}deg` }}><i /></span>
       {options.map((o) => (
         <button
           key={String(o.value)}

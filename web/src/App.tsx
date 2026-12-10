@@ -1,6 +1,7 @@
 import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
-import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Footer } from "./components";
+import { WheelBar, WheelNav, useCarControls } from "./controls";
 import { type Meta, useData } from "./data";
 import { LightsOut, ScrollCar, ShiftLights, reduced } from "./motion";
 import ChatDock from "./pages/Ask";
@@ -16,17 +17,17 @@ const icon = (d: ReactNode) => (
 );
 
 const TABS = [
-  { to: "/", label: "Race", el: <RaceTab />,
+  { to: "/", label: "Race", color: "#e10600", el: <RaceTab />,
     icon: icon(<><path d="M5 21V4" /><path d="M5 4h13l-2.5 4L18 12H5" /></>) },
-  { to: "/season", label: "Season", el: <SeasonTab />,
+  { to: "/season", label: "Season", color: "#ffd25a", el: <SeasonTab />,
     icon: icon(<><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 3M16 6h3a3 3 0 0 1-3 3" /><path d="M12 13v4M8 20h8" /></>) },
-  { to: "/play", label: "Play", el: <Play />,
+  { to: "/play", label: "Play", color: "#3fe39b", el: <Play />,
     icon: icon(<><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.8" fill="currentColor" /></>) },
-  { to: "/lab", label: "Lab", el: <LabTab />,
+  { to: "/lab", label: "Lab", color: "#3d9bff", el: <LabTab />,
     icon: icon(<><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" /><path d="M7.5 15h9" /></>) },
-  { to: "/learn", label: "Learn", el: <Learn />,
+  { to: "/learn", label: "Learn", color: "#ff8000", el: <Learn />,
     icon: icon(<><path d="M3 9l9-4 9 4-9 4z" /><path d="M7 11v4.5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V11" /><path d="M21 9v5" /></>) },
-  { to: "/trust", label: "Trust", el: <TrustTab />,
+  { to: "/trust", label: "Trust", color: "#e8ebf0", el: <TrustTab />,
     icon: icon(<><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></>) },
 ];
 
@@ -74,6 +75,7 @@ function ThemeButton() {
 
 export default function App() {
   const meta = useData<Meta>("meta");
+  useCarControls();
   const loc = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -84,14 +86,6 @@ export default function App() {
     document.title = current && current.to !== "/" ? `${current.label} · Pitwall AI` : "Pitwall AI";
   }, [current, loc.pathname]);
 
-  const links = (cls: string) =>
-    TABS.map((t) => (
-      <NavLink key={t.to} to={t.to} end={t.to === "/"} className={cls}>
-        {t.icon}
-        <span>{t.label}</span>
-      </NavLink>
-    ));
-
   return (
     <div className="shell">
       <ShiftLights />
@@ -100,7 +94,7 @@ export default function App() {
         <Link to="/" className="brand">
           <span className="brand-mark" aria-hidden /> Pitwall AI
         </Link>
-        <nav className="tabs" aria-label="Main">{links("tab")}</nav>
+        <WheelNav tabs={TABS} />
         <ThemeButton />
       </header>
       <main>
@@ -119,7 +113,7 @@ export default function App() {
         </div>
         <Footer meta={meta} />
       </main>
-      <nav className="bottombar" aria-label="Main">{links("btab")}</nav>
+      <WheelBar tabs={TABS} />
       <ChatDock />
       <LightsOut />
       {/* after the lights: spin the globe to the next race (reads the class LightsOut sets) */}

@@ -1379,6 +1379,57 @@ th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; colo
   .cine-speed b { font-size: 1.4rem; } .cine-gear { width: 34px; height: 34px; font-size: 1.2rem; }
 }
 
+/* ---------------------------------------------------------------- steering-wheel menu */
+.wheel-nav { flex: 1; display: flex; justify-content: center; align-items: center; align-self: center; }
+.wn-grip { width: 20px; height: 42px; border-radius: 12px; background: linear-gradient(180deg, #1d2027, #0a0b0e); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.wn-face { position: relative; display: flex; align-items: center; gap: 10px; margin: 0 -6px; padding: 9px 14px 6px; border-radius: 12px 12px 22px 22px; background: linear-gradient(180deg, #1b1e24, #0d0f13); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 18px rgba(0, 0, 0, 0.45); z-index: 1; }
+.wn-leds { position: absolute; top: 3px; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; pointer-events: none; }
+.wn-leds i { width: 8px; height: 3px; border-radius: 2px; background: #20262e; animation: led-sweep 1s ease-out calc(var(--i) * 32ms) both; }
+.wn-leds i.g { --lc: #3fe39b; } .wn-leds i.r { --lc: #ff2a1f; } .wn-leds i.b { --lc: #3d7bff; }
+@keyframes led-sweep { 0% { background: #20262e; } 35% { background: var(--lc); box-shadow: 0 0 6px var(--lc); } 100% { background: #20262e; } }
+.wn-buttons { display: flex; gap: 4px; }
+.wn-btn { display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; color: #a9a9b4; text-decoration: none; font-weight: 700; font-size: 0.76rem; letter-spacing: 0.07em; text-transform: uppercase; transition: color 0.2s; }
+.wn-cap { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: var(--c); background: radial-gradient(circle at 35% 30%, #30353d, #111317); border: 2px solid color-mix(in srgb, var(--c) 45%, #000); transition: box-shadow 0.25s, transform 0.12s, background 0.25s, color 0.25s; }
+.wn-cap svg { width: 14px; height: 14px; }
+.wn-btn:hover { color: #fff; }
+.wn-btn:hover .wn-cap { box-shadow: 0 0 10px color-mix(in srgb, var(--c) 60%, transparent); }
+.wn-btn:active .wn-cap { transform: scale(0.88); }
+.wn-btn.active { color: #fff; }
+.wn-btn.active .wn-cap { background: var(--c); color: #0b0c0f; border-color: #fff; box-shadow: 0 0 14px var(--c), inset 0 0 3px rgba(255, 255, 255, 0.8); }
+.wn-screen { min-width: 70px; padding: 3px 8px; border-radius: 4px; background: #04070b; border: 1px solid #263240; color: #3fe39b; font: 700 0.7rem ui-monospace, Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; text-align: center; animation: lcd-in 0.45s steps(4); }
+@keyframes lcd-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 1120px) { .wn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .wn-btn { padding: 4px; } }
+@media (max-width: 820px) { .wheel-nav { display: none; } }
+
+/* phones: wheel buttons in the bottom bar */
+.wheel-bar { position: fixed; }
+.wheel-bar .wn-leds { top: 1px; }
+.wheel-bar a.btab .wn-cap { width: 30px; height: 30px; }
+.wheel-bar a.btab .wn-cap svg { width: 16px; height: 16px; }
+.wheel-bar a.btab.active::before { display: none; }
+.wheel-bar a.btab.active .wn-cap { background: var(--c); color: #0b0c0f; border-color: #fff; box-shadow: 0 0 12px var(--c); }
+.wheel-bar a.btab:active .wn-cap { transform: scale(0.88); }
+
+/* switches become rotary dials */
+.seg { align-items: center; }
+.seg-knob { position: relative; flex: none; width: 26px; height: 26px; margin: 0 6px 0 6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #50555e, #15171b); border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4); }
+.seg-knob::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 255, 255, 0.12) 0 4deg, transparent 4deg 30deg); }
+.seg-knob i { position: absolute; left: 50%; top: 3px; width: 2px; height: 9px; margin-left: -1px; border-radius: 1px; background: var(--brand); box-shadow: 0 0 4px var(--brand); transform-origin: 50% 10px; transform: rotate(var(--a)); transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+/* sliders fill like a throttle trace */
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #3fe39b, #ffd25a 55%, #e10600) 0 0 / var(--v, 50%) 100% no-repeat, color-mix(in srgb, var(--grid) 80%, #000); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: #fff; border: 3px solid var(--brand); box-shadow: 0 0 8px rgba(225, 6, 0, 0.55); transition: transform 0.15s; }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.2); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--grid) 80%, #000); }
+input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #3fe39b, #ffd25a 55%, #e10600); }
+input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--brand); box-shadow: 0 0 8px rgba(225, 6, 0, 0.55); }
+input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* buttons lean towards the pointer and press in with a glow */
+.btn, .cta, .race-switch { transform: translate(var(--mx, 0), var(--my, 0)); transition: transform 0.15s ease-out, box-shadow 0.2s, background 0.2s, border-color 0.2s; }
+.btn:active:not(:disabled), .race-switch:active { transform: translate(var(--mx, 0), var(--my, 0)) scale(0.96); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 35%, transparent), 0 0 18px color-mix(in srgb, var(--brand) 40%, transparent); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
