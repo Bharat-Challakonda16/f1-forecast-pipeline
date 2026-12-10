@@ -62,6 +62,12 @@ export default function World() {
   }, [loc.pathname]);
 
   useEffect(() => {
+    const lab = (e: Event) => { const d = (e as CustomEvent<{ wet: number; temp: number }>).detail; eng.current?.setLab(d.wet, d.temp); };
+    window.addEventListener("pitwall-lab", lab);
+    return () => window.removeEventListener("pitwall-lab", lab);
+  }, []);
+
+  useEffect(() => {
     const vis = () => eng.current?.setPaused(document.hidden || /^\/learn\/.+/.test(window.location.pathname));
     document.addEventListener("visibilitychange", vis);
     return () => document.removeEventListener("visibilitychange", vis);

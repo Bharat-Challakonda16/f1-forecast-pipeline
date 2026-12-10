@@ -6,6 +6,7 @@ import { RaceControl } from "../motion";
 import { RacePicker } from "../racepick";
 import FutureRace from "./FutureRace";
 import { InfoTip, Podium, type PodiumEntry, TrackOutline } from "../ui";
+import { Podium3D, Track3D } from "../race3d/Race3D";
 
 const KINDS: Record<string, string> = {
   injury_illness: "Injury / illness",
@@ -139,7 +140,11 @@ export default function NextRace() {
         {outline && (
           <div className={`track-box${mood === "wet" ? " raining" : ""}`}>
             {mood === "wet" && <span className="rain" aria-hidden />}
-            <TrackOutline outline={outline} label={`${ev.circuit_name ?? ev.circuit_id} layout`} weather={mood} />
+            <Track3D outline={outline} label={`${ev.circuit_name ?? ev.circuit_id} layout`}
+              wet={mood === "wet"} hot={mood === "hot"}
+              night={["bahrain", "jeddah", "las_vegas", "marina_bay", "losail", "yas_marina"].includes(ev.circuit_id)}
+              color={podium[0]?.color ?? "#e10600"}
+              fallback={<TrackOutline outline={outline} label={`${ev.circuit_name ?? ev.circuit_id} layout`} weather={mood} />} />
             <p className="caption">
               {(outline.length_m / 1000).toFixed(2)} km{race.laps ? ` · ${race.laps} laps` : ""}
             </p>
@@ -156,6 +161,8 @@ export default function NextRace() {
         />
       )}
 
+      <Podium3D era={ev.season >= 2026 ? "2026" : ev.season >= 2022 ? "2022" : "2021"} label="The three highest win chances as cars on a podium"
+        cars={podium.map((e) => (e ? { color: e.color ?? "#888", label: `${e.name.split(" ").slice(-1)[0]} · ${e.big}` } : null))} />
       <Podium entries={podium} onPick={openDriver} label="The three highest win chances" />
       <p className="caption" style={{ textAlign: "center" }}>
         The three highest chances to win. Tap a driver for their profile, or ⓘ for why they're there.

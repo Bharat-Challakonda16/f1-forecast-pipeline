@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
+import { Podium3D } from "../race3d/Race3D";
 import { post } from "../api";
 import { type DriverProfile, useData } from "../data";
 import { DriverPic, Podium, type PodiumEntry, lastName } from "../ui";
@@ -142,6 +143,10 @@ export default function Play() {
                   </button>
                 ))}
               </div>
+              {pick.some(Boolean) && (
+                <Podium3D era="2026" label="Your podium picks as cars"
+                  cars={pick.map((id) => (id ? { color: prof(id)?.team_color ?? "#e10600", label: lastName(nm(id)) } : null))} />
+              )}
             </div>
             <div>
               <h3>The model's podium</h3>

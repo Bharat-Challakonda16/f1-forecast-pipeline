@@ -1,4 +1,5 @@
 // The five top-level tabs. Each is a switch over the pages it holds (see hub.tsx).
+import { SeasonCalendar } from "../season3d/Season3D";
 import { Hub } from "../hub";
 import About from "./About";
 import { Backtest, LiveRecordPage } from "./Accuracy";
@@ -21,6 +22,7 @@ export const SeasonTab = () => (
     { id: "drivers-title", label: "Drivers' title", el: <Championship kind="drivers" /> },
     { id: "constructors", label: "Constructors", el: <Championship kind="constructors" /> },
     { id: "drivers", label: "Driver profiles", el: <Drivers /> },
+    { id: "calendar", label: "Calendar", el: <SeasonCalendar /> },
   ]} />
 );
 

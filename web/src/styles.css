@@ -1442,6 +1442,32 @@ input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .shell > main, .shell > .topnav { position: relative; z-index: 1; }
 .shell > .topnav { z-index: 30; }
 
+/* ---------------------------------------------------------------- 3D on the pages */
+.track3d { width: 100%; aspect-ratio: 1; min-height: 160px; cursor: grab; border-radius: 10px; }
+.track3d canvas { display: block; width: 100% !important; height: 100% !important; }
+.podium3d { position: relative; margin: 18px auto 0; max-width: 760px; }
+.podium3d-canvas { width: 100%; aspect-ratio: 2.6; cursor: grab; border-radius: 12px; background: radial-gradient(ellipse at 50% 80%, rgba(225, 6, 0, 0.16), transparent 65%); }
+.podium3d-canvas canvas { display: block; width: 100% !important; height: 100% !important; }
+.podium3d-labels { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; margin-top: -6px; font-weight: 800; font-size: 0.85rem; color: var(--ink-2); }
+.podium3d-labels .p1 { color: var(--ink); }
+.tower3d-wrap { perspective: 1200px; margin: 14px 0 20px; }
+.tower3d { --rx: 0deg; --ry: 0deg; transform-style: preserve-3d; transform: rotateX(calc(6deg + var(--rx))) rotateY(var(--ry)); transition: transform 0.35s ease-out; display: grid; gap: 4px; max-width: 640px; }
+.tower3d-head { display: grid; grid-template-columns: 40px 1fr 70px; padding: 0 12px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; color: var(--muted); }
+.tower3d-head span:last-child { text-align: right; }
+.tower3d-row { position: relative; display: grid; grid-template-columns: 40px minmax(110px, 180px) 1fr 60px; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--border); border-left: 5px solid var(--c); border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 16%, var(--surface)), var(--surface) 55%); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transform: translateZ(calc((10 - var(--i)) * 3px)); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3); animation: tower-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; animation-delay: calc(var(--i) * 60ms); transition: transform 0.2s, border-color 0.2s; }
+.tower3d-row:hover { transform: translateZ(calc((10 - var(--i)) * 3px + 14px)); border-color: var(--c); }
+.tower3d-row b { font-size: 1.1rem; font-weight: 900; font-style: italic; }
+.t3-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t3-bar { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--grid) 80%, transparent); overflow: hidden; }
+.t3-bar i { display: block; height: 100%; width: var(--w); background: var(--c); box-shadow: 0 0 10px var(--c); animation: grow-x 0.9s ease-out backwards; animation-delay: calc(var(--i) * 60ms + 0.2s); }
+@keyframes grow-x { from { width: 0; } }
+.t3-pct { text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; }
+@keyframes tower-in { from { opacity: 0; transform: translateZ(0) translateX(-40px) rotateY(-20deg); } }
+.calendar-globe { position: relative; height: min(70vh, 620px); border-radius: 14px; overflow: hidden; border: 1px solid rgba(127, 211, 255, 0.2); background: radial-gradient(ellipse at 50% 40%, #0c1a30, #03060b 70%); }
+.calendar-globe .globe { position: absolute; inset: 0; }
+.calendar-globe .caption { position: absolute; left: 14px; bottom: 8px; margin: 0; color: #8fb3cf; }
+@media (max-width: 600px) { .tower3d-row { grid-template-columns: 30px 1fr 52px; } .t3-bar { display: none; } .podium3d-canvas { aspect-ratio: 1.6; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;

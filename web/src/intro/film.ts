@@ -35,7 +35,7 @@ const smooth = (a: number, b: number, t: number) => { const x = Math.min(1, Math
 interface Pose { p: THREE.Vector3; f: THREE.Vector3 }
 
 /** The circuit as an even line of points, with a realistic speed for every point. */
-function buildPath(outline: { x: number[]; y: number[] }) {
+export function buildPath(outline: { x: number[]; y: number[] }) {
   const pts = outline.x.map((x, i) => new THREE.Vector3(x, 0, -outline.y[i]));
   const c = new THREE.Box3().setFromPoints(pts).getCenter(new THREE.Vector3());
   pts.forEach((p) => p.sub(c).setY(0));
@@ -59,9 +59,9 @@ function buildPath(outline: { x: number[]; y: number[] }) {
   const box = new THREE.Box3().setFromPoints(P);
   return { P, T, R, v, n, len, ds, size: box.getSize(new THREE.Vector3()) };
 }
-type Path = ReturnType<typeof buildPath>;
+export type Path = ReturnType<typeof buildPath>;
 
-function poseAt(path: Path, s: number): Pose & { v: number; r: number } {
+export function poseAt(path: Path, s: number): Pose & { v: number; r: number } {
   const x = ((s % path.len) + path.len) % path.len / path.ds;
   const i = Math.floor(x), j = (i + 1) % path.n, f = x - i;
   return {
@@ -73,7 +73,7 @@ function poseAt(path: Path, s: number): Pose & { v: number; r: number } {
 }
 
 /** Asphalt, glowing edges with red-white kerbs in the corners, tyre marks, start line. */
-function buildTrack(path: Path, night: boolean, rain: boolean) {
+export function buildTrack(path: Path, night: boolean, rain: boolean) {
   const { P, T, R, n } = path;
   const ribbon = (offA: number, offB: number, y: number, color: (i: number) => THREE.Color | null) => {
     const pos: number[] = [], col: number[] = [], idx: number[] = [];
@@ -161,7 +161,7 @@ function buildGround(size: number, night: boolean) {
 }
 
 /** Floodlights along the outside of the track (night races). */
-function buildFloodlights(path: Path) {
+export function buildFloodlights(path: Path) {
   const n = Math.floor(path.n / 14), pos = new Float32Array(n * 3);
   for (let k = 0; k < n; k++) {
     const i = k * 14, t = path.T[i];

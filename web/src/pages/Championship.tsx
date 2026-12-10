@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useState } from "react";
+import { TimingTower3D } from "../season3d/Season3D";
 import { useNavigate } from "react-router-dom";
 import { Loading, Missing, Pct, Team, pct } from "../components";
 import { type DriverProfile, type Insights, type Season, useData } from "../data";
@@ -86,6 +87,10 @@ export default function Championship({ kind }: { kind: "drivers" | "constructors
           ? `${left} race weekend${left > 1 ? "s" : ""} left · up to ${MAX_POINTS[kind] * left} points still to win${kind === "drivers" ? " (plus sprints)" : ""}`
           : "The season is complete."}
       </p>
+      {kind === "drivers" && rows.length > 0 && (
+        <TimingTower3D onOpen={open}
+          rows={[...rows].sort((a, b) => b.p_title - a.p_title).slice(0, 10).map((r) => ({ id: r.id, name: r.name, color: r.color, chance: r.p_title, points: r.current_points }))} />
+      )}
       {title?.headline && (
         <p className="ai-headline">
           <strong>{title.headline}</strong>{" "}

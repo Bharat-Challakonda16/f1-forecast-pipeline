@@ -84,7 +84,7 @@ export function useCalendar(): PlacedRace[] | undefined {
   }, [race, future, tracks]);
 }
 
-const pinsOf = (cal: PlacedRace[]): GlobePin[] =>
+export const pinsOf = (cal: PlacedRace[]): GlobePin[] =>
   cal.map((r) => ({ id: r.key, lat: r.lat, lon: r.lon, label: short(r.event_name), kind: r.next ? "next" : "future" }));
 
 /** Longitude to fly to: the same place, the short way round from where the globe is. */

@@ -51,6 +51,7 @@ export class World {
   private tunnel: THREE.LineSegments | null = null;
   private monitors: { tex: THREE.CanvasTexture; draw: (m: Monitor | null, t: number) => void }[] = [];
   private data: Monitor | null = null;
+  private lab = { wet: 0, temp: 30 };
 
   constructor(private host: HTMLElement, private still: boolean) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "low-power" });
@@ -197,6 +198,16 @@ export class World {
     this.scene.add(stand);
   }
 
+  /** What-if weather from the Lab: rain falls through the tunnel, heat turns the air orange. */
+  setLab(wet: number, temp: number) {
+    this.lab = { wet, temp };
+    if (this.tunnel) {
+      const heat = Math.max(0, Math.min(1, (temp - 30) / 30));
+      (this.tunnel.material as THREE.LineBasicMaterial).color.set(0x7fd3ff).lerp(new THREE.Color(0xff8a3c), heat);
+    }
+    this.kick();
+  }
+
   setMonitor(m: Monitor | null) { this.data = m; this.monitors.forEach((mo) => mo.draw(m, this.t)); }
 
   go(st: Station, instant = false) {
@@ -253,8 +264,10 @@ export class World {
         const x = SPOT.lab.x + 4 - (((u + this.t * 0.35) % 1) * 9);
         // lift over the car
         const over = Math.abs(x - SPOT.lab.x) < 2.8 && Math.abs(z) < 1 ? Math.max(0, 1.05 - y) * Math.cos(((x - SPOT.lab.x) / 2.8) * Math.PI / 2) : 0;
-        pa.setXYZ(i * 2, x, y + over, z * 1.6);
-        pa.setXYZ(i * 2 + 1, x + 0.25, y + over, z * 1.6);
+        // rain: streaks also fall
+        const fall = this.lab.wet * (((u * 7 + this.t * 0.9) % 1) * 1.2);
+        pa.setXYZ(i * 2, x, y + over - fall, z * 1.6);
+        pa.setXYZ(i * 2 + 1, x + 0.25 - this.lab.wet * 0.15, y + over - fall + this.lab.wet * 0.2, z * 1.6);
       }
       pa.needsUpdate = true;
     }

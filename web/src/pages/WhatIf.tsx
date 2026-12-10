@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { post, useAi } from "../api";
 import { PairedBars } from "../charts";
 import { pct } from "../components";
@@ -60,6 +60,10 @@ export default function WhatIf() {
   const prof = (id: string) => profiles?.find((p) => p.driver_id === id);
   const baseWet = Math.round(100 * (info?.circuit.p_wet_race ?? 0));
   const baseTemp = Math.round(info?.circuit.track_temp_c ?? 35);
+  // the garage's wind tunnel (behind the page) shows the weather you set
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("pitwall-lab", { detail: { wet: (wet ?? baseWet) / 100, temp: temp ?? baseTemp } }));
+  }, [wet, temp, baseWet, baseTemp]);
   const teamColor = (tid: string) => race?.forecasts?.[race.latest_stage]?.find((r) => r.constructor_id === tid)?.team_color;
 
   const settings = () => {
