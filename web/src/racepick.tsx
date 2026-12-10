@@ -7,8 +7,12 @@ import { Globe, type GlobeHandle, type GlobePin, easeIn, easeInOut, loadEarth } 
 import { holdForIntro, lightsOn, reduced, releaseIntro } from "./motion";
 import { introPlan, markIntroSeen, preloadCinematic } from "./intro/IntroFilm";
 import type { CineInput } from "./intro/film";
+import type { CineRace } from "./intro2/CineIntro";
 
 const Cinematic = lazy(() => import("./intro/IntroFilm"));
+const CineIntro = lazy(() => import("./intro2/CineIntro"));
+// the first drawn film (intro/film.ts), kept switchable while the new opening settles
+const OLD_FILM = false as boolean;
 
 const eraOf = (season: number): CineInput["era"] => (season >= 2026 ? "2026" : season >= 2022 ? "2022" : "2021");
 const darker = (hex: string, k = 0.35) => {
@@ -128,7 +132,22 @@ export function GlobeIntro() {
 
   const ev = race?.event;
   const spot = ev ? tracks?.locations?.[ev.circuit_id] : undefined;
-  const filmIn = useMemo(() => (on && plan.current.full && race && tracks ? filmInput(race, tracks, plan.current.short) : null), [on, race, tracks]);
+  // the old drawn film is retired; the satellite + footage opening (CineIntro) plays instead
+  const filmIn = useMemo(() => (OLD_FILM && race && tracks ? filmInput(race, tracks, plan.current.short) : null), [race, tracks]);
+  const cine = useMemo<CineRace | null>(() => {
+    if (!on || !plan.current.full || !race || !spot) return null;
+    const rows = [...(race.forecasts[race.latest_stage] ?? [])].sort((a, b) => b.p_win - a.p_win);
+    if (!rows.length) return null;
+    return {
+      name: race.event.event_name, round: `ROUND ${race.event.round}`, date: raceDay(race.event.race_date, true), lat: spot.lat, lon: spot.lon,
+      top: rows.slice(0, 3).map((r) => ({ name: r.full_name, team: r.team_name, color: r.team_color ?? "#888", pct: `${Math.round(r.p_win * 100)}%` })),
+    };
+  }, [on, race, spot]);
+  useEffect(() => {
+    if (!cine) return;
+    markIntroSeen();
+    import("./intro2/CineIntro").catch(() => undefined); // load it while the lights are on
+  }, [cine]);
   const preloaded = useRef<Promise<unknown> | null>(null);
   useEffect(() => {
     if (filmIn && !preloaded.current) preloaded.current = preloadCinematic(filmIn.era).catch(() => undefined);
@@ -136,14 +155,14 @@ export function GlobeIntro() {
 
   // nothing to fly to (or the files are slow): show the page
   useEffect(() => {
-    if (!on || !gone) return;
+    if (!on || !gone || cine) return;
     if (race === null || tracks === null || (race && tracks && !spot)) { finish(); return; }
     const t = setTimeout(() => { if (!spot) finish(); }, 2500);
     return () => clearTimeout(t);
   }, [on, gone, race, tracks, spot]);
 
   useEffect(() => {
-    if (!on || !gone || !spot) return;
+    if (!on || !gone || !spot || cine) return;
     let dead = false;
     (async () => {
       const G = g.current;
@@ -178,13 +197,21 @@ export function GlobeIntro() {
   }, [on, gone, spot]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!on || !gone) return;
+    if (!on || !gone || cine) return;
     const k = () => finish();
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [on, gone]);
 
   if (!on) return null;
+  if (cine) {
+    if (!gone) return null; // the lights are still on
+    return (
+      <Suspense fallback={null}>
+        <CineIntro race={cine} onRelease={() => releaseIntro()} onDone={() => { done.current = true; setOn(false); }} />
+      </Suspense>
+    );
+  }
   return (
     <div className={`globe-intro ${phase}`} aria-hidden>
       <Globe
