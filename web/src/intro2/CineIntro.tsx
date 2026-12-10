@@ -41,6 +41,7 @@ export default function CineIntro({ race, onRelease, onDone, go = true }: { race
   const [clip, setClip] = useState<Clip>("drone");
   const [sound, setSound] = useState(() => { try { return localStorage.getItem("pitwall_sound") === "1"; } catch { return false; } });
   const boxes = useRef<Boxes | null>(null);
+  const stopMaps = useRef<() => void>(() => undefined);
   const done = useRef(false);
   const portrait = typeof window !== "undefined" && window.innerHeight > window.innerWidth;
   const sfx = portrait ? "-v" : "";
@@ -96,10 +97,12 @@ export default function CineIntro({ race, onRelease, onDone, go = true }: { race
       container: warmBox, style: `https://api.maptiler.com/maps/satellite/style.json?key=${KEY}`,
       center: [race.lon, race.lat], zoom: 5, interactive: false, attributionControl: false, pixelRatio: 1,
     });
+    let warmStopped = false;
+    const stopWarm = () => { warmStopped = true; };
     (async () => {
       await Promise.race([new Promise((r) => warm.once("load", r)), wait(4000)]);
       for (const z of [7, 9.5, 11.5, 13, 14.2, 15.4]) {
-        if (dead) return;
+        if (dead || warmStopped) return;
         warm.jumpTo({ center: [race.lon, race.lat], zoom: z, pitch: z > 13 ? 62 : 30, bearing: 32 });
         await Promise.race([new Promise((r) => warm.once("idle", r)), wait(1800)]);
       }
@@ -132,18 +135,25 @@ export default function CineIntro({ race, onRelease, onDone, go = true }: { race
       await wait(1000);
       if (dead) return;
       setStage("dive");
+      stopWarm();
       // one continuous camera move from orbit down onto the circuit, tilting as it lands
       map.flyTo({ center: [race.lon, race.lat], zoom: 15.4, pitch: 62, bearing: 32, duration: 4600, curve: 1.55, essential: true });
       await Promise.all([wait(4300), Promise.race([vidsReady.current, wait(1500)])]);
       if (dead) return;
       setStage("film");
     })();
-    return () => { dead = true; marker.remove(); map.remove(); try { warm.remove(); warmBox.remove(); } catch { /* fine */ } };
+    let warmDone = false, mapDone = false;
+    const killWarm = () => { if (warmDone) return; warmDone = true; try { warm.remove(); warmBox.remove(); } catch { /* fine */ } };
+    const killMap = () => { if (mapDone) return; mapDone = true; try { marker.remove(); map.remove(); } catch { /* fine */ } };
+    // the footage needs the whole graphics card: no map may keep drawing underneath it
+    stopMaps.current = () => { killWarm(); setTimeout(killMap, 450); };
+    return () => { dead = true; killWarm(); killMap(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------------------------------------------------------------- the footage
   useEffect(() => {
     if (stage !== "film" || !go) return;
+    stopMaps.current();
     let raf = 0, cur: Clip = "drone", startedNext = false, rolling = false;
     const v0 = vids.current.drone;
     if (v0) { v0.muted = !sound; v0.currentTime = 0; v0.play().catch(() => undefined); }

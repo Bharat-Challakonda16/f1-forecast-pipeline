@@ -764,6 +764,11 @@ export class CarStage {
   private frame = (now: number) => {
     this.raf = 0;
     if (!this.visible) return;
+    // the opening is playing on top: don't compete with it for the graphics card
+    if (document.documentElement.classList.contains("lights-on")) {
+      setTimeout(() => { if (!this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); } }, 300);
+      return;
+    }
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     this.t += dt;
