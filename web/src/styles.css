@@ -1468,6 +1468,43 @@ input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
 .calendar-globe .caption { position: absolute; left: 14px; bottom: 8px; margin: 0; color: #8fb3cf; }
 @media (max-width: 600px) { .tower3d-row { grid-template-columns: 30px 1fr 52px; } .t3-bar { display: none; } .podium3d-canvas { aspect-ratio: 1.6; } }
 
+/* ---------------------------------------------------------------- new opening (satellite + footage) */
+.cine2 { position: fixed; inset: 0; z-index: 120; background: #000; transition: opacity 0.6s ease-in; }
+.cine2.out { opacity: 0; pointer-events: none; }
+.cine2-map, .cine2 .cine2-map.maplibregl-map { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.5s, filter 0.5s; }
+.cine2.film .cine2-map, .cine2.out .cine2-map { opacity: 0; }
+.cine2 .maplibregl-ctrl-attrib { font-size: 10px; opacity: 0.6; }
+.cine2-film { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s; }
+.cine2.film .cine2-film, .cine2.out .cine2-film { opacity: 1; }
+.cine2-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.28s linear; }
+.cine2-film video.on { opacity: 1; }
+.cine2-flash { position: absolute; inset: 0; background: radial-gradient(circle, #fff, rgba(255, 255, 255, 0.6) 40%, transparent 75%); opacity: 0; pointer-events: none; }
+.cine2.film .cine2-flash { animation: c2-flash 0.6s ease-out; }
+@keyframes c2-flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+.cine2-bars i { position: absolute; left: 0; right: 0; height: 6vh; background: #000; pointer-events: none; z-index: 3; }
+.cine2-bars i:first-child { top: 0; } .cine2-bars i:last-child { bottom: 0; }
+.cine2-pin { position: relative; width: 0; height: 0; }
+.cine2-pin i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #e10600; box-shadow: 0 0 0 0 rgba(225, 6, 0, 0.7); animation: c2-pulse 1.1s ease-out infinite; }
+@keyframes c2-pulse { to { box-shadow: 0 0 0 26px rgba(225, 6, 0, 0); } }
+.cine2-pin span { position: absolute; left: 16px; top: -40px; white-space: nowrap; padding: 6px 12px; border-radius: 6px; background: rgba(5, 8, 14, 0.82); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font: 800 1rem "Titillium Web", system-ui; animation: fade-up 0.4s ease-out; }
+.cine2-pin span b { display: block; font-size: 0.62rem; letter-spacing: 0.14em; color: #ff6b74; }
+.cine2.dive .cine2-pin span, .cine2.film .cine2-pin, .cine2.out .cine2-pin { opacity: 0; transition: opacity 0.6s; }
+/* the forecast on the wheel's screen (sized to the screen: cqh units) */
+.cine2-screen { position: absolute; left: 0; top: 0; z-index: 2; container-type: size; overflow: hidden; border-radius: 0.6%; background: #0b0d12; color: #fff; padding: 4cqh 5cqw; box-sizing: border-box; opacity: 0; font-family: "Titillium Web", system-ui, sans-serif; box-shadow: inset 0 0 6cqh rgba(61, 123, 255, 0.35); }
+.cs-bar { position: absolute; left: 0; right: 0; top: 0; height: 2.2cqh; background: #d81a28; }
+.cs-kick { margin: 3cqh 0 0; color: #ff6b74; font-weight: 800; font-size: 5.5cqh; letter-spacing: 0.12em; }
+.cs-name { margin: 0.5cqh 0 0; font-weight: 900; font-size: 11cqh; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-date { margin: 0.5cqh 0 2.5cqh; color: #bdbdc7; font-size: 5cqh; }
+.cs-row { display: grid; grid-template-columns: 12cqw 1fr auto; align-items: center; gap: 2cqw; height: 15cqh; margin-top: 2cqh; padding: 0 3cqw; border-left: 1.2cqw solid var(--c); border-radius: 1cqh; background: #17171c; animation: c2-row 0.5s ease-out backwards; animation-delay: calc(0.6s + var(--i) * 0.12s); }
+@keyframes c2-row { from { opacity: 0; transform: translateX(-6cqw); } }
+.cs-pos { color: #8b8b97; font-weight: 800; font-size: 6cqh; }
+.cs-driver b { display: block; font-size: 6.5cqh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cs-driver small { color: #8b8b97; font-size: 4cqh; }
+.cs-pct { font-weight: 900; font-size: 8cqh; }
+.cine2-sound, .cine2-skip { position: absolute; z-index: 4; bottom: calc(6vh + 14px); border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.45); color: #fff; cursor: pointer; font: inherit; }
+.cine2-sound { left: 16px; width: 38px; height: 38px; border-radius: 50%; }
+.cine2-skip { right: 16px; padding: 7px 16px; border-radius: 999px; }
+.intro-preview { padding: 30px 0; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;

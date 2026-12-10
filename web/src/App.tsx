@@ -7,6 +7,7 @@ import { LightsOut, ScrollCar, ShiftLights, reduced } from "./motion";
 import ChatDock from "./pages/Ask";
 import { GlobeIntro } from "./racepick";
 import World from "./world/World";
+import IntroPreview from "./intro2/IntroPreview";
 import { LabTab, RaceTab, SeasonTab, TrustTab } from "./pages/hubs";
 import Learn from "./pages/Learn";
 import Play from "./pages/Play";
@@ -110,6 +111,7 @@ export default function App() {
               <Route key={from} path={from} element={<Navigate to={to} replace />} />
             ))}
             <Route path="/learn/:topic" element={<Learn />} />
+            <Route path="/intro-preview" element={<IntroPreview />} />
             <Route path="*" element={<p>Page not found. <Link to="/">Go to the next race</Link>.</p>} />
           </Routes>
         </div>
