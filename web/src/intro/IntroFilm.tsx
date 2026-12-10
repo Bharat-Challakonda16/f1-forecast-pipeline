@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CineInput } from "./film";
 
-export const INTRO_DAY_KEY = "pitwall_intro_day";
+export const INTRO_DAY_KEY = "pitwall_intro_v2_day"; // v2: the satellite + footage opening (everyone sees it once more)
 const SOUND_KEY = "pitwall_sound";
 export const today = () => new Date().toISOString().slice(0, 10);
 
